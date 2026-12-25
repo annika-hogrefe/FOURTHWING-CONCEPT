@@ -58,7 +58,7 @@ Lowercase with underscores:
 
 ## Performance targets
 
-Starting points, to be revised after tests on the project computer.
+For final versions only. The laptop uses the lighter versions in `06_low_spec_pipeline.md`.
 
 | Level | Base faces | Textures |
 | --- | --- | --- |
@@ -137,7 +137,6 @@ No modelling starts before gates 1 to 3 are approved.
 
 ## Needed from the project owner
 
-- Computer: graphics card, memory and operating system
 - Target length and number of dragons on screen
 - Where the film will be shown
 

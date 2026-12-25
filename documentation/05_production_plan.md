@@ -45,6 +45,12 @@ Tested in the cloud session with a neutral jointed tube, not a dragon.
 is about 35 hours for a plain tube, and detailed creatures will take longer. The session is
 also temporary. Final rendering needs a computer with a graphics card.
 
+## Project computer
+
+ASUS ZenBook Flip 15 UX562FAC: Core i5-10210U, 8 GB memory, integrated graphics. It cannot
+render the final film or hold complex scenes. The proposed workflow uses light proxies on the
+laptop and leaves final rendering to a stronger computer. See `06_low_spec_pipeline.md`.
+
 ## Feasibility of procedural creature modelling
 
 | Task | Automation |
@@ -91,5 +97,5 @@ Stages 2 to 6 have no owner yet if they are to be the book's dragons.
 ## Open decisions
 
 1. Who creates the book's dragons, or whether the film uses original dragons.
-2. The computer for final rendering.
+2. A stronger computer or render farm for final rendering.
 3. Film length and number of creatures on screen.
