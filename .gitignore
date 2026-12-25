@@ -53,3 +53,9 @@ desktop.ini
 .vscode/
 .idea/
 *.swp
+
+# Film reference media: copyrighted, kept locally and never uploaded
+/concept/references/dune-cinematography/images/*
+/concept/references/dune-cinematography/videos/*
+!/concept/references/dune-cinematography/images/.gitkeep
+!/concept/references/dune-cinematography/videos/.gitkeep
