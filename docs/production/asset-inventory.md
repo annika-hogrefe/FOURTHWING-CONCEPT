@@ -97,8 +97,8 @@ All of this depends on final rendered clips (B1-B5).
 
 | Asset | Priority | Status | Notes |
 |---|---|---|---|
-| Tairn: fully open wings | Critical | [!] | Present wings are modelled half open (B3) |
-| Tairn: flight rig | Critical | [!] | Never tested open or flapping (B3) |
+| Tairn: fully open wings | Critical | [~] | Three shapes built and tested in three positions; owner chooses one |
+| Tairn: flight rig | Critical | [~] | 50 bones; holds wings up, level and down. No movement tested (B3) |
 | Tairn: flight animation | Critical | [!] | Depends on the two rows above (B4) |
 | Tairn: underside detail | Medium | [ ] | Probably little needed: dark against the light |
 | Soldiers, light and near versions | High | [ ] | Navy-blue uniforms in the books |

@@ -141,6 +141,37 @@ HEAD_AT = (10.15, 0, 8.80)                                        # head hangs l
 HEAD_TILT = Matrix.Rotation(math.radians(30), 3, "X")             # and looks down
 
 
+FLIGHT = False                    # True: open wings, tucked legs, stretched neck and tail
+WING = "broad"
+# Open wing shapes to choose from. For each finger: tip, then the point it bends through (forward, side, up).
+WINGS = {
+    "broad": dict(el=(-.5, 5.6, 9.2), wr=(2.3, 8.9, 9.8), hip=(-5.6, 1.0, 6.5), scallop=.17, thick=1.0, fingers=(
+        ((-2.2, 20.2, 8.9), (2.0, 14.8, 10.3)), ((-6.6, 17.4, 8.4), (-1.4, 13.8, 10.0)),
+        ((-9.4, 12.8, 7.9), (-3.4, 11.4, 9.6)), ((-9.6, 7.9, 7.4), (-3.8, 8.9, 9.1)))),
+    "long": dict(el=(-.7, 5.9, 9.2), wr=(2.0, 9.9, 9.9), hip=(-4.6, 1.1, 6.7), scallop=.14, thick=1.0, fingers=(
+        ((-4.0, 23.2, 9.1), (1.5, 17.0, 10.5)), ((-6.3, 19.4, 8.6), (-1.0, 15.4, 10.1)),
+        ((-7.6, 14.2, 8.1), (-2.5, 12.6, 9.7)), ((-7.4, 8.9, 7.6), (-2.8, 9.9, 9.2)))),
+    "heavy": dict(el=(-.6, 5.5, 9.3), wr=(2.9, 8.7, 10.1), hip=(-7.6, .7, 5.7), scallop=.25, thick=1.25, fingers=(
+        ((-4.6, 19.6, 8.3), (2.3, 15.6, 10.6)), ((-9.6, 17.0, 7.8), (-1.6, 14.4, 10.3)),
+        ((-12.4, 12.4, 7.3), (-4.0, 11.6, 9.9)), ((-12.6, 7.4, 6.8), (-4.6, 8.7, 9.3)))),
+}
+MACE_NECK = P(-16.5, 0, 2.95)
+TAIL_END = (-18.2, 0, 4.7)
+
+
+def set_flight():
+    """Switch the same dragon to his flying shape. Head, torso, materials and bone names stay the same."""
+    global FLIGHT, NECK, HEAD_AT, HEAD_TILT, TAIL, MACE, MACE_NECK, TAIL_END
+    FLIGHT = True
+    NECK = [(3.2, 0, 7.4, 2.15, 2.45), (5.1, 0, 8.25, 1.78, 2.05), (7.0, 0, 8.95, 1.50, 1.68),
+            (8.9, 0, 9.35, 1.38, 1.48), (10.6, 0, 9.45, 1.32, 1.36), (12.0, 0, 9.30, 1.22, 1.20)]
+    HEAD_AT = (11.95, 0, 9.28)
+    HEAD_TILT = Matrix.Rotation(math.radians(10), 3, "X")
+    TAIL = [(-5.8, 0, 5.45, 1.50, 1.65), (-8.0, 0, 5.25, 1.10, 1.20), (-10.2, 0, 5.0, .82, .87),
+            (-12.4, 0, 4.9, .54, .56), (-14.4, 0, 5.05, .44, .45), (-16.0, 0, 5.4, .37, .38), (-17.1, 0, 5.7, .35, .35)]
+    MACE, MACE_NECK, TAIL_END = P(-17.6, 0, 5.85), P(-16.5, 0, 5.5), (-18.5, 0, 6.05)
+
+
 BULK = 0.88                       # size of the muscle groups
 MUZZLE = 0.62                     # length of the snout in front of the eyes
 
@@ -199,6 +230,9 @@ def jaw_share(p):
 
 
 def leg_front(s):
+    if FLIGHT:                                        # folded under the chest
+        return [(3.1, s * 1.6, 6.6, 1.22, 1.50), (2.0, s * 2.15, 5.3, 1.10, 1.40), (.5, s * 2.35, 4.75, .82, 1.00),
+                (1.5, s * 2.3, 4.15, .60, .66), (2.5, s * 2.25, 3.95, .54, .52), (3.0, s * 2.25, 3.85, .76, .38)]
     k = 0.75 if s > 0 else -0.95                      # near and far legs are staggered
     return [(3.1, s * 1.6, 6.9, 1.22, 1.62), (2.8 + k * .3, s * 2.2, 5.3, 1.12, 1.48),
             (2.0 + k * .8, s * 2.5, 3.75, .84, 1.02), (2.45 + k, s * 2.5, 2.05, .59, .67),
@@ -206,6 +240,10 @@ def leg_front(s):
 
 
 def leg_back(s):
+    if FLIGHT:                                        # trailing beside the tail
+        return [(-4.7, s * 1.35, 6.0, 1.28, 1.70), (-5.1, s * 1.9, 5.2, 1.20, 1.55), (-5.5, s * 2.15, 4.35, .96, 1.15),
+                (-7.0, s * 2.15, 4.2, .64, .76), (-8.2, s * 2.1, 4.3, .54, .58), (-9.1, s * 2.1, 4.2, .52, .44),
+                (-9.7, s * 2.1, 4.1, .74, .36)]
     k = -0.95 if s > 0 else 0.75
     return [(-4.7, s * 1.35, 6.2, 1.28, 1.80), (-4.2 + k * .3, s * 1.95, 4.95, 1.24, 1.72),
             (-3.3 + k * .8, s * 2.35, 3.5, .96, 1.22), (-4.6 + k, s * 2.35, 2.25, .64, .78),
@@ -215,6 +253,11 @@ def leg_back(s):
 
 def wing_points(s):
     """Half-open wing: arm back and up, forearm to a high wrist, fingers swept back."""
+    if FLIGHT:                                        # fully open, see WINGS
+        o = WINGS[WING]
+        side = lambda q: (q[0], s * q[1], q[2])
+        sh, el, wr = (1.4, s * 1.7, 8.1), side(o["el"]), side(o["wr"])
+        return sh, el, wr, [spline([wr, side(mid), side(tip)], 12) for tip, mid in o["fingers"]]
     d = 0.0 if s > 0 else -0.8
     sh, el, wr = (1.3, s * 1.7, 8.0), (-1.9 + d, s * 3.1, 10.9), (1.2 + d, s * 4.1, 12.6)
     tips = [(-10.6 + d, s * 5.4, 8.0), (-9.6 + d, s * 5.6, 5.5), (-7.5 + d, s * 5.1, 4.0),
@@ -249,12 +292,27 @@ def body_mesh(coll, mats):
                 (-3.5 + bk * .4, 2.55, 4.75, (1.25, .82, 1.70)), # front of the thigh
                 (-5.1 + bk * .4, 2.40, 4.85, (1.00, .78, 1.45)), # back of the thigh
                 (-4.35 + bk * .9, 2.75, 2.95, (.80, .55, 1.05))):  # calf
-            m.ball(P(f, s * w * .96, u), [q * BULK for q in size])
-        for foot, k in ((leg_front(s)[-1], .5), (leg_back(s)[-1], .5)):
+            if not (FLIGHT and w > 2.3):                         # limb muscles belong to the standing pose
+                m.ball(P(f, s * w * .96, u), [q * BULK for q in size])
+        for foot, k in ((leg_front(s)[-1], 1), (leg_back(s)[-1], -1 if FLIGHT else 1)):       # k: way the toes point
+            low = foot[2] if FLIGHT else .40
             for t in (-.34, -.11, .12, .34):
-                m.tube([(foot[0] - .1, foot[1] + t * 1.0, .38, .25, .25),
-                        (foot[0] + .60 - abs(t) * .5, foot[1] + t * 1.95, .36, .22, .25),
-                        (foot[0] + 1.50 - abs(t) * .9, foot[1] + t * 2.8, .22, .20, .20)], 10, 4)
+                m.tube([(foot[0] - .1 * k, foot[1] + t * 1.0, low - .02, .25, .25),
+                        (foot[0] + k * (.60 - abs(t) * .5), foot[1] + t * 1.95, low - .04, .22, .25),
+                        (foot[0] + k * (1.50 - abs(t) * .9), foot[1] + t * 2.8, low - .18, .20, .20)], 10, 4)
+        if FLIGHT:                                               # arm grows out of the body, with its muscles
+            sh, el, wr, _ = wing_points(s)
+            on = lambda a, b, k, f=0, u=0: [q + (w - q) * k + e for q, w, e in zip(a, b, (f, 0, u))]
+            m.tube([(.9, s * .5, 7.5, 1.7, 1.75), (*sh, 1.50, 1.62), (*on(sh, el, .35, 0, .12), 1.02, 1.16),
+                    (*on(sh, el, .72, 0, .08), .70, .80), (*el, .50, .56)], 18, 7)
+            m.tube([(*el, .50, .56), (*on(el, wr, .30, 0, .06), .60, .68), (*on(el, wr, .70), .40, .45), (*wr, .36, .40)], 16, 7)
+            m.ball(P(*on(sh, el, .10, .35, .35)), (1.45, 1.35, 1.15))         # top of the shoulder
+            m.tube([(3.0, s * .5, 6.3, 1.3, 1.0), (2.5, s * 1.45, 6.75, 1.25, .95), (*on(sh, el, .22, .45, -.45), 1.0, .85),
+                    (*on(sh, el, .55, .1, -.12), .55, .50)], 16, 7)           # chest muscle that pulls the wing down
+            m.ball(P(*on(sh, el, .42, -.45, .05)), (.75, 1.35, .80))          # back of the upper arm
+            m.tube([(-3.8, s * .75, 7.35, .35, .30), (-1.9, s * .95, 7.75, .85, .62), (0, s * 1.2, 7.95, 1.1, .85),
+                    (*sh, 1.0, 1.0)], 14, 7)                                  # shoulder blade
+            m.ball(P(*wr), (.46, .42, .46))
     # Thick ridges of scale where the neck meets the shoulders
     for k in (.10, .17, .24):
         p, t, up, h, w = curve_at(NECK, k)
@@ -277,6 +335,8 @@ def body_mesh(coll, mats):
         head = smooth(-.2, .7, (p - P(*HEAD_AT)).dot(HEAD_TILT @ Vector((0, -1, 0))))
         # Broad plates along the throat, chest and belly
         under = smooth(.35, .75, n.dot(Vector((0, -.55, -.83)))) * smooth(4.2, 5.0, p.z) * (1 - head) * (1 - smooth(6.5, 7.5, p.y))
+        if FLIGHT:
+            under *= 1 - smooth(2.0, 2.8, abs(p.x))            # no belly plates under the arms
         along = (p.z * 1.25 - p.y * .75) * 1.55
         plate = under * ((along % 1.0) ** 2 * .085)
         big = noise.noise(p * 0.9) * 0.085 + noise.noise(p * 2.3) * 0.050
@@ -348,13 +408,13 @@ def details(coll, mats, body):
         z = 1 - 2 * (i + .5) / 26
         a = i * 2.39996
         d = Vector((math.sqrt(1 - z * z) * math.cos(a), math.sqrt(1 - z * z) * math.sin(a), z))
-        if d.dot((P(-16.5, 0, 2.95) - MACE).normalized()) < .78:
+        if d.dot((MACE_NECK - MACE).normalized()) < .78:
             m.spike(MACE + d * .84, d, 1.02 + random.uniform(-.12, .16), .28)
     for s in (1, -1):
-        for foot, big in ((leg_front(s)[-1], 1.0), (leg_back(s)[-1], .9)):
+        for foot, big, k in ((leg_front(s)[-1], 1.0, 1), (leg_back(s)[-1], .9, -1 if FLIGHT else 1)):
             for t in (-.34, -.11, .12, .34):
-                m.spike(P(foot[0] + 1.52 - abs(t) * .9, foot[1] + t * 2.85, .26),
-                        Vector((t * .3, -1, -.12)), 1.25 * big, .22, Vector((0, 0, -.30)))
+                m.spike(P(foot[0] + k * (1.52 - abs(t) * .9), foot[1] + t * 2.85, (foot[2] if FLIGHT else .40) - .14),
+                        Vector((t * .3, -k, -.12)), 1.25 * big, .22, Vector((0, 0, -.30)))
         _, el, wr, _ = wing_points(s)
         m.spike(P(*wr), Vector((s * .15, -.80, .62)), 1.6, .34, Vector((0, -.05, -.62)))
         m.spike(P(*el), Vector((s * .1, 1, .1)), .6, .18)
@@ -485,6 +545,131 @@ def head(coll, mats, rig):
     return ob, det
 
 
+def share(ob, lists):
+    """Give every point its own list of (bone, weight)."""
+    for i, pairs in enumerate(lists):
+        for name, w in pairs:
+            if w > .004:
+                (ob.vertex_groups.get(name) or ob.vertex_groups.new(name=name)).add([i], w, "ADD")
+
+
+def open_wing(coll, mats, s):
+    """Fully open wing. Each point is tied to the bones beside it, so the skin folds without tearing."""
+    o, x = WINGS[WING], "L" if s > 0 else "R"
+    sh, el, wr, fingers = wing_points(s)
+
+    def at(line, k):
+        q = min(len(line) - 2, int(k * (len(line) - 1)))
+        return P(*line[q][:3]).lerp(P(*line[q + 1][:3]), k * (len(line) - 1) - q)
+
+    def finger(i, k, w=1.0):                                      # the outer half of a finger bends late
+        tip = smooth(.25, .80, k)
+        return [(f"wing_finger_{i + 1}.{x}", w * (1 - tip)), (f"wing_tip_{i + 1}.{x}", w * tip)]
+    m, ties = Mesh(), []
+    for i, c in enumerate(fingers):
+        big = (.34, .27, .25, .25)[i] * o["thick"]
+        keys = []
+        for j in range(0, 25, 2):
+            k = j / 24
+            knuckle = .05 * math.exp(-((k - .5) / .05) ** 2)
+            q = big * (1 - .80 * k ** .8) + knuckle
+            keys.append((*c[j], q, q * 1.1))
+        start, rows = len(m.v), spline(keys, 2)
+        for a, q in enumerate(rows):                              # own tube: Mesh.tube twists when it points sideways
+            t = (P(*rows[min(a + 1, len(rows) - 1)][:3]) - P(*rows[max(a - 1, 0)][:3])).normalized()
+            across = t.cross(Vector((0, 0, 1))).normalized()
+            for b in range(10):
+                g = math.tau * b / 10
+                m.v.append(P(*q[:3]) + across * math.cos(g) * q[3] + across.cross(t) * math.sin(g) * q[4])
+                m.anchor.append(P(*q[:3]))
+                ties.append(finger(i, a / (len(rows) - 1)))
+        m.f += [(start + a * 10 + b, start + a * 10 + (b + 1) % 10, start + a * 10 + 10 + (b + 1) % 10, start + a * 10 + 10 + b)
+                for a in range(len(rows) - 1) for b in range(10)]
+        m.f += [tuple(range(start + 9, start - 1, -1)), tuple(range(len(m.v) - 10, len(m.v)))]
+        m.mat += [0] * ((len(rows) - 1) * 10 + 2)
+    bones = m.object(f"GEO_tairn_wing_{x}", coll, mats)
+    share(bones, ties)
+
+    verts, faces, ties = [], [], []
+
+    def sheet(nu, nv, point, tie):
+        start = len(verts)
+        for i in range(nu + 1):
+            for j in range(nv + 1):
+                verts.append(point(i / nu, j / nv))
+                ties.append(tie(i / nu, j / nv))
+        faces.extend((start + i * (nv + 1) + j, start + i * (nv + 1) + j + 1, start + (i + 1) * (nv + 1) + j + 1,
+                      start + (i + 1) * (nv + 1) + j) for i in range(nu) for j in range(nv))
+
+    for n in range(3):                                            # skin between the fingers
+        def reach(u, t, n=n):
+            q = 1 - o["scallop"] * math.sin(math.pi * t) ** .8
+            if s > 0:                                             # old tears on the scarred wing
+                q -= sum(d * .75 * math.exp(-((t - c) / w) ** 2) for c, w, d in SCARS.get(n, ()))
+            return u * (q + noise.noise(Vector((t * 9, n * 3.1, s))) * .012 * math.sin(math.pi * t))
+
+        def point(u, t, n=n):
+            k = reach(u, t)
+            p = at(fingers[n], k).lerp(at(fingers[n + 1], k), t)
+            p.z += math.sin(math.pi * t) * (.60 * math.sin(math.pi * min(1, k) ** .8) + .03 * math.sin(k * 23 + t * 4))
+            return p
+        sheet(30, 20, point, lambda u, t, n=n: finger(n, reach(u, t), 1 - t) + finger(n + 1, reach(u, t), t))
+
+    # One sheet from the last finger, behind the whole arm, to the flank and hip
+    hip = P(o["hip"][0], s * o["hip"][1], o["hip"][2])
+    root = P(1.2, s * 1.2, 7.9)
+    flank = [P(*q) for q in spline([(1.2, s * 1.2, 7.9), (-2.0, s * 1.25, 7.5), (o["hip"][0], s * o["hip"][1], o["hip"][2])], 12)]
+    arm, tip = [P(*wr), P(*el), P(*sh)], P(*fingers[3][-1])
+    bend = (arm[0] - arm[1]).length / ((arm[0] - arm[1]).length + (arm[1] - arm[2]).length)
+
+    def front(t):
+        if t < bend:
+            return arm[0].lerp(arm[1], t / bend)
+        return arm[1].lerp(root, (t - bend) / (1 - bend))
+
+    def rear(t):
+        return tip.lerp(hip, t) + Vector((0, -1, .12)) * o["scallop"] * 14 * math.sin(math.pi * t) ** .85
+
+    def along(u):
+        q = min(len(flank) - 2, int(u * (len(flank) - 1)))
+        return flank[q].lerp(flank[q + 1], u * (len(flank) - 1) - q)
+
+    def inner(u, t):
+        p = front(t) * (1 - u) + rear(t) * u + at(fingers[3], u) * (1 - t) + along(u) * t
+        p -= (arm[0] * (1 - t) + root * t) * (1 - u) + (tip * (1 - t) + hip * t) * u
+        p.z += math.sin(math.pi * t) * (.55 * math.sin(math.pi * u ** .8) + .03 * math.sin(u * 19 + t * 5))
+        return p
+
+    def inner_tie(u, t):
+        a, b, c = (smooth(m0 + (m1 - m0) * u - w0 - (w1 - w0) * u, m0 + (m1 - m0) * u + w0 + (w1 - w0) * u, t)
+                   for m0, m1, w0, w1 in ((.05, .30, .05, .30), (bend, .52, .07, .32), (.90, .74, .09, .26)))
+        b, c = min(a, b), min(a, b, c)
+        return finger(3, u, 1 - a) + [(f"wing_fore.{x}", a - b), (f"wing_arm.{x}", b - c), ("chest", c)]
+    sheet(34, 40, inner, inner_tie)
+
+    # Skin in front of the arm, from the base of the neck to the wrist
+    neck = P(3.4, s * 1.2, 8.0)
+
+    def fore(u, t):
+        edge = neck.lerp(arm[0], t) + Vector((0, .75, -.10)) * math.sin(math.pi * t)
+        back = root.lerp(arm[1], t / (1 - bend)) if t < 1 - bend else arm[1].lerp(arm[0], (t - 1 + bend) / bend)
+        return edge.lerp(back, u) + Vector((0, 0, .22 * math.sin(math.pi * u) * math.sin(math.pi * t)))
+
+    def fore_tie(u, t):
+        a, b = 1 - smooth(.0, .30, t), smooth(1 - bend - .10 - .2 * (1 - u), 1 - bend + .10 + .2 * (1 - u), t)
+        b = min(b, 1 - a)
+        return [("chest", a), (f"wing_arm.{x}", 1 - a - b), (f"wing_fore.{x}", b)]
+    sheet(8, 24, fore, fore_tie)
+    me = bpy.data.meshes.new("skin")
+    me.from_pydata(verts, [], faces)
+    me.materials.append(mats[0])
+    me.polygons.foreach_set("use_smooth", [True] * len(faces))
+    skin = bpy.data.objects.new(f"GEO_tairn_skin_{x}", me)
+    coll.objects.link(skin)
+    share(skin, ties)
+    return bones, skin
+
+
 def wing(coll, mats, s):
     sh, el, wr, fingers = wing_points(s)
     m = Mesh()
@@ -595,7 +780,7 @@ def skeleton(coll):
         a, b, c = TAIL[i], TAIL[i + 1], None
         bone(f"tail_{i + 1}", a, b, parent, a[4])
         parent = f"tail_{i + 1}"
-    bone("tail_mace", TAIL[-1], (-18.2, 0, 4.7), parent, .95)
+    bone("tail_mace", TAIL[-1], TAIL_END, parent, .95)
     for s, x in ((1, "L"), (-1, "R")):
         for kind, keys, cuts, par in (("front", leg_front(s), (0, 2, 3, 5), "spine"),
                                       ("back", leg_back(s), (0, 2, 4, 6), "hips")):
@@ -604,9 +789,13 @@ def skeleton(coll):
                 bone(f"{kind}_{part}.{x}", keys[a], keys[b], parent, keys[a][4])
                 parent = f"{kind}_{part}.{x}"
         sh, el, wr, fingers = wing_points(s)
-        bone(f"wing_arm.{x}", sh, el, "chest", .4)
-        bone(f"wing_fore.{x}", el, wr, f"wing_arm.{x}", .3)
+        bone(f"wing_arm.{x}", sh, el, "chest", .9 if FLIGHT else .4)
+        bone(f"wing_fore.{x}", el, wr, f"wing_arm.{x}", .5 if FLIGHT else .3)
         for i, c in enumerate(fingers):
+            if FLIGHT:                                            # two joints, so that a finger can curve
+                bone(f"wing_finger_{i + 1}.{x}", c[0], c[12], f"wing_fore.{x}", .3)
+                bone(f"wing_tip_{i + 1}.{x}", c[12], c[-1], f"wing_finger_{i + 1}.{x}", .3)
+                continue
             bone(f"wing_finger_{i + 1}.{x}", c[0], c[-1], f"wing_fore.{x}", .3)
     for e in arm.edit_bones:
         if e.name != "root":
@@ -729,18 +918,22 @@ def build():
     trunk = [n for n in names if not n.startswith("wing")]
     body = body_mesh(coll, mats)
     remember_rest(body)
-    bind(body, rig, size, trunk)
+    bind(body, rig, size, trunk + [n for n in names if FLIGHT and n[:8] in ("wing_arm", "wing_for")])
     det, anchors = details(coll, mats, body)
     remember_rest(det)
     bind(det, rig, size, names, anchors, 9.0)
     parts = [body, det, *head(coll, mats, rig)]
     for sgn, x in ((1, "L"), (-1, "R")):
         w = [n for n in names if n.startswith("wing") and n.endswith(x)]
-        bones, sk = wing(coll, mats, sgn)
+        bones, sk = (open_wing if FLIGHT else wing)(coll, mats, sgn)
         sk.data.materials[0] = membrane
         for ob in (bones, sk):
             remember_rest(ob)
-            bind(ob, rig, size, w + ["chest"], power=4.0)
+            if FLIGHT:                                            # already tied, point by point
+                ob.parent = rig
+                ob.modifiers.new("Armature", "ARMATURE").object = rig
+            else:
+                bind(ob, rig, size, w + ["chest"], power=4.0)
             parts.append(ob)
         t = sk.modifiers.new("Thickness", "SOLIDIFY")
         t.thickness, t.offset = .035, 0
@@ -773,5 +966,9 @@ def build():
 
 
 if __name__ == "__main__":
+    args = sys.argv[sys.argv.index("--") + 1:]        # OUTPUT.blend, then for the flying version: flight SHAPE
+    if "flight" in args:
+        set_flight()
+        WING = args[args.index("flight") + 1]
     build()
-    bpy.ops.wm.save_as_mainfile(filepath=sys.argv[sys.argv.index("--") + 1], compress=True)
+    bpy.ops.wm.save_as_mainfile(filepath=args[0], compress=True)

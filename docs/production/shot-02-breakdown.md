@@ -124,8 +124,8 @@ be measured. The SHOT 01 result does not apply.
 
 | # | Test | Passes if | If it fails |
 | --- | --- | --- | --- |
-| 1 | Grey layout: boxes for people, a plain marker for Tairn, 8-second preview | Owner likes framing, timing and sense of size | Change numbers; nothing is lost |
-| 2 | Tairn's wings open in three positions, plain grey | No tears, folds or gaps; strong shape from the front | Rework the skin; keep more glide |
+| 1 | Grey layout: boxes for people, a plain marker for Tairn, 8-second preview. **Approved by the owner** | Owner likes framing, timing and sense of size | Change numbers; nothing is lost |
+| 2 | Tairn's wings open in three positions, plain grey. **Tested 25 December 2026 on three shapes; owner to choose** (production plan, section 11) | No tears, folds or gaps; strong shape from the front | Rework the skin; keep more glide |
 | 3 | Flight preview without crowd | He looks heavy, not floating | Slower beat, longer glide |
 | 4 | Crowd still at 4K, with time and memory | No visible repeats; memory fits the render computer | Lighter figures, more layers, denser mist |
 | 5 | 24 frames of the crowd at final size | No shimmering in the ranks | More samples, softer distance |

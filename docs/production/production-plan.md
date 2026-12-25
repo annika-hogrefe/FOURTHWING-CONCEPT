@@ -1,10 +1,10 @@
 # FOURTH WING — THE GATHERING
-## Production Plan · v0.4
+## Production Plan · v0.5
 
 25 December 2026. Sets the two-shot scope given by the project owner. Status and blockers:
 [`production-checklist.md`](production-checklist.md). Assets: [`asset-inventory.md`](asset-inventory.md).
 
-**Nothing for SHOT 02 has been built.** Everything marked *proposal* needs the owner's approval.
+SHOT 02 exists as a grey layout only; SHOT 03 as a test still. Everything marked *proposal* needs the owner's approval.
 
 **Decided by the owner on 25 December 2026**
 - SHOT 01: the moving-clouds version (`sh010_anim_v003.blend`) is the approved visual direction.
@@ -13,7 +13,11 @@
 - **General feeling over exact detail:** the film should have the general vibe of *Fourth Wing*; it
   does not have to match the books closely. Tairn's approved look stays as it is.
 - SHOT 03: the owner suggested a next shot over Tairn's shoulder, looking down. See section 9.
-- **No final render of either shot until both have been evaluated together.**
+- **Overall framing and direction of all three shots approved**, from the rough cut.
+- SHOT 03 is in the film. Tairn's neck and spikes stay prominent, the gathering clearly visible below.
+- **Length: aim for about 18 seconds, 6 + 8 + 4,** unless shortening harms the storytelling. See section 10.
+- **Wings: alternatives are shown before a final design is chosen.** See section 11.
+- **No final render yet.** SHOT 01 stays unchanged.
 
 ## 1. The film
 
@@ -29,8 +33,8 @@
 | Content | Tairn on a mountain ridge; dramatic backlight, mist, moving storm clouds | Tairn flying above a large gathering of soldiers, riders and dragons |
 | Purpose | Reveal him | Show the enormous scale of the gathering, and his size and power |
 | Files | `sh010`, visual direction approved | `sh020` *(proposed name)*, breakdown written, not built |
-| Length | 8 seconds in the draft | 6–10 seconds *(proposal)* |
-| Together | | 14–18 seconds, 336–432 frames; with SHOT 03, see section 9 |
+| Length | About 6 seconds | About 8 seconds |
+| Together | | With SHOT 03 (about 4 seconds): about 18 seconds, 432 frames |
 
 ## 2. SHOT 02: camera *(option A chosen)*
 
@@ -176,7 +180,7 @@ Steps 4 and 6 are the points where the plan could still fail, so they come befor
 4. Mostly infantry in navy, mostly riders in black, or a mix?
 5. Is SHOT 02 at the same time and place as SHOT 01?
 
-## 9. SHOT 03 — OVER HIS SHOULDER *(owner's idea, 25 December 2026; details are proposals)*
+## 9. SHOT 03 — OVER HIS SHOULDER *(composition approved by the owner; numbers are proposals)*
 
 **Picture:** we fly just behind Tairn's neck and look down past his head at the ranks far below.
 SHOT 02 shows him as the crowd sees him; SHOT 03 shows the crowd as he sees it.
@@ -186,8 +190,8 @@ shapes. No shot file exists.
 
 | Topic | Finding or proposal |
 | --- | --- |
-| Length | About 4 seconds. With 8 + 8 seconds before it, the film is 20 seconds, the upper limit |
-| Camera | 26 mm lens, about 27 m above his feet and to the side of his neck, moving with him |
+| Length | About 4 seconds |
+| Camera | 26 mm lens, about 28 m above his feet, behind and beside his neck, moving with him |
 | Movement | He glides and slowly turns his head to look down. No wingbeat needed |
 | Reuse | Open wings and flight pose from SHOT 02; the same crowd blocks |
 | Crowd | Seen from above, so the block pattern is clear and mist hides less. More ground needed |
@@ -196,3 +200,36 @@ shapes. No shot file exists.
 
 **Dependency:** it needs the open wings from SHOT 02, so it comes after the wing test. Its render cost is
 unknown and must be measured separately.
+
+## 10. Timing: 18 seconds
+
+SHOT 01 can become 6 seconds **without changing the shot**: use frames 25–168 of the 192. His head rises
+between about frames 40 and 150, so the whole reveal stays; only a quiet second at each end goes.
+The scene file is untouched. Shown in `rough_cut_v002_18s.mp4`; *awaiting the owner's approval*.
+
+## 11. Open-wing test *(25 December 2026; design not chosen)*
+
+Three shapes on Tairn's own body, each with wings up, level and down, seen from both shot cameras.
+
+| | A. Broad | B. Long | C. Heavy |
+| --- | --- | --- | --- |
+| Wingspan, level | 60 m | 69 m | 59 m |
+| Wing skin, both wings | 761 m² | 737 m² | 935 m² |
+| Character | Balanced bat wing | Slim, gliding | Deep, ragged, hooked tips |
+| Finger bones against the SHOT 01 wing | Up to about a quarter longer | Up to about 15% longer | Up to about 60% longer |
+| Most any piece of skin stretches: level / up / down | 4% / 40% / 12% | 3% / 36% / 16% | 5% / 54% / 7% |
+
+**Results**
+- No tears, gaps or kinks were seen in any of the nine combinations.
+- Shoulder and arm are now one surface with the body, with chest and shoulder-blade muscles. The skin
+  runs unbroken from the last finger to the hip. Each finger has a second joint, so it can curve.
+- SHOT 02: level wings read clearly. His body must fly nearly level; tilted up 13° he seemed to rear up.
+- SHOT 02: at the closest point raised wings leave the picture, so the beat must stay early, far away.
+- SHOT 03: raised wings hide much of the gathering, so he should **glide** there, wings level.
+- The standing model used in SHOT 01 is unchanged: a rebuild matches the approved file within 0.2 mm.
+
+**Limits:** still pictures, plain grey; no flight movement tested. The laptop version has about 5,150
+faces, slightly above the 5,000 target. The fingers would not fold into the standing pose unchanged.
+
+Files: `build_tairn.py` (`flight broad`, `long` or `heavy`) and `test_wing_positions.py`. The three
+models are not stored; the script rebuilds each in under a minute.
