@@ -20,6 +20,10 @@ The goal is to create dragons that feel like living, physically imposing creatur
 
 Dune is a cinematographic reference for composition, atmosphere and scale only. Its creatures, architecture, costumes and setting are not design references.
 
+**Timeline**
+
+The gathering is set in early *Onyx Storm*. It is an original composition, not an event from the books. Continuity notes are in section 7 of `dragon-canon-audit.md`.
+
 ---
 
 ### 2. TAIRN — Black Morningstartail

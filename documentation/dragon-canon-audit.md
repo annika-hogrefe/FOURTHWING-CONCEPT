@@ -185,13 +185,28 @@ UNVERIFIED / NEEDS REVIEW:
 - **Baide's sex:** the books use both "he" (FW p. 239) and "she" (FW p. 261).
 - Dragons not listed here were not checked.
 
-## 7. Unresolved questions
+## 7. Timeline: early *Onyx Storm*
+
+**Project decision:** the gathering takes place in early *Onyx Storm*. The event itself
+remains the project's own composition. The notes below assume a date before the group
+leaves the Continent (around OS ch. 21); the exact chapter is still open.
+
+| Dragon | Status at this point | Reference |
+| --- | --- | --- |
+| Andarna | Present. Irid scorpiontail, normally black. Uses a harness on longer flights | OS ch. 9, p. 94; ch. 11, pp. 113, 116 |
+| Aimsir | **Dead** | IF ch. 65, p. 861 |
+| Deigh, Solas, Baide | **Dead** | Section 6 |
+| Molvic | Alive, but his bond with Aaric is not revealed until later. Leave out or keep unnamed | OS ch. 29, pp. 301-302 |
+| Others in section 6 | No death found before this point; not checked individually | |
+
+Andarna's size here is not given as a fraction. The last estimate, half of Sgaeyl, is from
+IF ch. 59, p. 771. Using it is an ARTISTIC INTERPRETATION requiring approval.
+
+## 8. Unresolved questions
 
 1. Horn shape for Tairn and Codagh.
 2. Facial structure and body proportions for all four dragons.
 3. Andarna's size in *Onyx Storm*.
 4. Whether IF p. 860 is an error or shows weakness in both wings.
 5. Aimsir's tail type.
-6. When the gathering takes place, which decides Andarna's size and presence and which
-   background dragons are alive.
-7. Print page numbers for the edition the project will cite.
+6. Print page numbers for the edition the project will cite.
