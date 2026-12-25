@@ -76,17 +76,52 @@ Starting points, to be revised after tests on the project computer.
 - EXR and colour-managed import into the free version of Resolve is unverified;
   test it with a few frames first.
 
-## Storage and versions
+## Storage and backup
 
-GitHub blocks files over 100 MiB in ordinary Git. Its Git LFS free allowance is
-listed as 10 GiB of storage and 10 GiB of bandwidth a month.
+**APPROVED** on 25 December 2026.
 
-| Content | Proposal | |
+| Where | Content | Enforced by |
 | --- | --- | --- |
-| `.blend` files and selected textures | Git LFS | DECISION |
-| Frame sequences, caches, purchased models | Outside GitHub, with a backup | DECISION |
+| Git LFS | `.blend` files; selected project textures | `.gitattributes` |
+| Normal Git | Documentation, scripts, configuration and other lightweight files | Default |
+| Outside GitHub | Rendered frames, image sequences, simulation caches, temporary files, purchased 3D models | `.gitignore` |
 
-EXR sequences will exceed the free allowance quickly.
+### Rules
+
+- Install Git LFS once on each computer, with `git lfs install`, **before** adding any
+  `.blend` file or texture.
+- Texture rules cover PNG, JPEG, TIFF, TGA, EXR and HDR files inside `assets/`. Commit only
+  the textures the project needs. Images elsewhere, such as `concept/`, use normal Git, so
+  keep them small.
+- Everything in `renders/` is ignored except the `.gitkeep` files.
+- `.vdb` files are ignored as simulation caches everywhere.
+- Put purchased assets in a folder named `purchased`, which is ignored at any level. Git
+  cannot recognise a purchased file anywhere else, including one appended or packed into a
+  `.blend` file.
+- **Do not commit purchased assets unless their licence explicitly permits it.** Record the
+  licence and source of each one in `documentation/`.
+- Check `git status` before each commit.
+
+### Limits
+
+GitHub blocks files over 100 MiB in normal Git. The free Git LFS allowance is listed as
+10 GiB of storage and 10 GiB of bandwidth a month. Each saved version of a `.blend` file
+counts in full, so commit at milestones, not after every save.
+
+### Backups
+
+GitHub is not the only backup, and it holds none of the ignored files.
+
+| Content | Backup |
+| --- | --- |
+| `.blend` files and textures | Separate copy in addition to GitHub |
+| Purchased models, with licences and receipts | Separate copy; they are not on GitHub |
+| Final rendered frames | Separate copy until the film is delivered |
+| Test renders, caches, temporary files | None needed; they can be recreated |
+
+Recommended: keep two copies besides the working one, on different devices, with one in
+another location. Back up after each working day and test restoring a file at each
+approval gate. The backup devices or service are still to be chosen.
 
 ## Approval gates
 
