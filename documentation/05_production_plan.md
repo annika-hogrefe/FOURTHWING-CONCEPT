@@ -33,7 +33,7 @@ Tested in the cloud session with a neutral jointed tube, not a dragon.
 | Armature with automatic weights | Pass |
 | Inverse kinematics | Pass |
 | Looping keyframe animation | Pass |
-| Procedural material | Pass |
+| Procedural material | Partial: the nodes build without errors, but the bump pattern was not visible in the test render. Needs a retest |
 | Save, link and library override | Pass |
 | Rigify | Pass. Animal rigs: bird, cat, horse, shark, wolf, basic quadruped. No dragon |
 | Cycles, 1920 x 1080, 64 samples | 20 seconds a frame |
