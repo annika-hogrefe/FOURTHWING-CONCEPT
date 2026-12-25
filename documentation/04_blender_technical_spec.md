@@ -1,6 +1,7 @@
 # Blender technical specification (draft)
 
 Status: **draft for approval.** Items marked DECISION are not settled.
+The picture settings were approved on 25 December 2026.
 
 ## Software
 
@@ -18,12 +19,12 @@ older scripts and add-ons may need updating.
 
 | Item | Proposal | |
 | --- | --- | --- |
-| Frame rate | 24 fps | DECISION |
-| Resolution | 3840 x 2160 final, 1920 x 1080 tests | DECISION |
-| Aspect ratio | 2.39:1 inside the 16:9 frame | DECISION |
-| Final renderer | Cycles | DECISION |
+| Frame rate | 24 fps | APPROVED |
+| Resolution | 3840 x 2160 final, 1920 x 1080 tests | APPROVED |
+| Aspect ratio | 2.39:1 inside the 16:9 frame | APPROVED |
+| Final renderer | Cycles | APPROVED |
 | Preview renderer | EEVEE or Workbench | |
-| View transform | AgX | DECISION |
+| View transform | AgX | APPROVED |
 
 ## Scene conventions
 
@@ -104,7 +105,6 @@ No modelling starts before gates 1 to 3 are approved.
 - Target length and number of dragons on screen
 - Budget for models
 - Where the film will be shown
-- Point in the story timeline
 
 ## Sources
 
