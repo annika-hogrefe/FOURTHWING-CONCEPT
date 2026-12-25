@@ -265,8 +265,8 @@ models are not stored; the script rebuilds each in under a minute.
 | 2. The take-off | Approved ridge view and head raise (old SHOT 01); he crouches, opens his wings and leaps as lightning strikes. The camera turns over his shoulder and flies with him (old SHOT 03) above the gathering | 10.5 s | `sh010_take_test_v002` |
 | 3. Overhead | The soldiers again; he comes from far away leading the others (old SHOT 02); the camera tilts up and the film ends as he passes above our heads | 10 s | `sh020_overhead_test_v002` |
 
-Total 23.5 seconds, 564 frames. This is over the 10-20 second scope because the owner asked for more time in the last
-shot; the owner has not yet confirmed the longer total.
+Total 23.5 seconds, 564 frames. The owner approved this length on 25 December 2026. It replaces the earlier
+10-20 second scope.
 
 **Also decided by the owner:** rain; a lightning strike as he takes off; **the other dragons fly too, behind
 Tairn in formation, and he is clearly their leader**.
