@@ -1,8 +1,9 @@
 # SHOT 02 — THE GATHERING
 ## Composition and Technical Breakdown · v0.1
 
-25 December 2026. Working name `sh020`. **Planning only: nothing has been built.** Camera angle and
-vision are the owner's. All numbers are proposals, to be confirmed in the grey layout.
+25 December 2026. Working name `sh020`. Camera angle and vision are the
+owner's; composition approved for a grey layout. `sh020_layout_v001.blend` holds plain blocks and
+simple markers only. No final asset has been built.
 
 ![Composition sketch](images/sh020_composition_sketch.png)
 
@@ -134,9 +135,8 @@ be measured. The SHOT 01 result does not apply.
 
 ## 9. Open decisions
 
-1. **Does Violet ride Tairn?** At the end of the shot she would be about 55 pixels tall at 4K, visible
-   but tiny. A simple dark figure would be enough. *Suggested: yes, because it adds scale and suits
-   the story.* Needed before test 3.
+1. ~~Does Violet ride Tairn?~~ **No**, decided by the owner on 25 December 2026. Uniforms and details
+   only need the general vibe of the books.
 2. Do Sgaeyl, Andarna or Codagh appear recognisably? *Suggested: not in the first version.*
 3. Riders nearest the camera and infantry behind, as drawn, or the reverse?
 4. Same place and moment as SHOT 01? *Suggested: yes, minutes later in the valley below the ridge.*

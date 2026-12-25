@@ -93,7 +93,7 @@ All of this depends on final rendered clips (B1-B5).
 
 ### G. SHOT 02 — THE GATHERING
 
-Planning only: **nothing here has been started.** Details: [`production-plan.md`](production-plan.md).
+**Only a grey layout exists; no final asset has been started.** Details: [`production-plan.md`](production-plan.md).
 
 | Asset | Priority | Status | Notes |
 |---|---|---|---|
@@ -110,7 +110,8 @@ Planning only: **nothing here has been started.** Details: [`production-plan.md`
 | Sky, mist, mountains | High | [ ] | Adapt from SHOT 01 |
 | Lighting, with Tairn's shadow on the crowd | High | [ ] | Match SHOT 01 |
 | Camera and move | Critical | [ ] | Over the ranks, chosen by the owner; see `shot-02-breakdown.md` |
-| Violet riding Tairn | To decide | [!] | Owner's decision |
+| Violet riding Tairn | - | - | Not in the film; owner's decision, 25 December 2026 |
+| Grey layout | High | [~] | `sh020_layout_v001.blend`: blocks and markers for timing only |
 
 ### ASSET RULES
 - Prefer simple, efficient assets.

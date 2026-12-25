@@ -1,5 +1,5 @@
 # FOURTH WING — THE GATHERING
-## Production Plan · v0.3
+## Production Plan · v0.4
 
 25 December 2026. Sets the two-shot scope given by the project owner. Status and blockers:
 [`production-checklist.md`](production-checklist.md). Assets: [`asset-inventory.md`](asset-inventory.md).
@@ -9,6 +9,10 @@
 **Decided by the owner on 25 December 2026**
 - SHOT 01: the moving-clouds version (`sh010_anim_v003.blend`) is the approved visual direction.
 - SHOT 02: camera option A, over the ranks. Full design: [`shot-02-breakdown.md`](shot-02-breakdown.md).
+- SHOT 02: composition approved for a grey layout; **Violet does not appear.**
+- **General feeling over exact detail:** the film should have the general vibe of *Fourth Wing*; it
+  does not have to match the books closely. Tairn's approved look stays as it is.
+- SHOT 03: the owner suggested a next shot over Tairn's shoulder, looking down. See section 9.
 - **No final render of either shot until both have been evaluated together.**
 
 ## 1. The film
@@ -26,7 +30,7 @@
 | Purpose | Reveal him | Show the enormous scale of the gathering, and his size and power |
 | Files | `sh010`, visual direction approved | `sh020` *(proposed name)*, breakdown written, not built |
 | Length | 8 seconds in the draft | 6–10 seconds *(proposal)* |
-| Together | | 14–18 seconds, 336–432 frames |
+| Together | | 14–18 seconds, 336–432 frames; with SHOT 03, see section 9 |
 
 ## 2. SHOT 02: camera *(option A chosen)*
 
@@ -166,8 +170,29 @@ Steps 4 and 6 are the points where the plan could still fail, so they come befor
 ## 8. Decisions needed from the owner
 
 1. ~~Camera option A, B or C.~~ Option A, chosen 25 December 2026.
-2. Does **Violet ride Tairn** in SHOT 02? If so, a rider and seat must be made for him.
+2. ~~Does Violet ride Tairn?~~ No, decided 25 December 2026.
 3. Are Sgaeyl, Andarna or Codagh recognisable in the crowd, or only unnamed dragons? Each named
    dragon is an extra character model.
 4. Mostly infantry in navy, mostly riders in black, or a mix?
 5. Is SHOT 02 at the same time and place as SHOT 01?
+
+## 9. SHOT 03 — OVER HIS SHOULDER *(owner's idea, 25 December 2026; details are proposals)*
+
+**Picture:** we fly just behind Tairn's neck and look down past his head at the ranks far below.
+SHOT 02 shows him as the crowd sees him; SHOT 03 shows the crowd as he sees it.
+
+One rough grey still was made to test the angle. It used the present Tairn model with plain wing
+shapes. No shot file exists.
+
+| Topic | Finding or proposal |
+| --- | --- |
+| Length | About 4 seconds. With 8 + 8 seconds before it, the film is 20 seconds, the upper limit |
+| Camera | 26 mm lens, about 27 m above his feet and to the side of his neck, moving with him |
+| Movement | He glides and slowly turns his head to look down. No wingbeat needed |
+| Reuse | Open wings and flight pose from SHOT 02; the same crowd blocks |
+| Crowd | Seen from above, so the block pattern is clear and mist hides less. More ground needed |
+| Tairn | His neck and the back of his head are close to the camera for the first time: **finer scales needed there** |
+| Light | In SHOT 02 the sun is ahead of the camera. Looking the other way it would be behind us, so it must be moved to keep the backlight. A normal film cheat |
+
+**Dependency:** it needs the open wings from SHOT 02, so it comes after the wing test. Its render cost is
+unknown and must be measured separately.
