@@ -23,7 +23,7 @@ this project, with no external source.
 | Distant mountain layers | High | [x] | Same file and review | Script |
 | Background landscape | Medium | [~] | Covered by the mountain layers and mist; may be enough, depends on B1 | Script |
 | Atmospheric mist | High | [x] | Same file and review; no simulation | Script |
-| Sky and clouds | Medium | [~] | Storm-cloud sheet: calm in `sh010_anim_v002.blend`, moving in `sh010_anim_v003.blend`; not approved | Script |
+| Sky and clouds | Medium | [x] | Moving storm clouds in `sh010_anim_v003.blend`; approved by the owner on 25 December 2026 | Script |
 | Ground and rocks | Medium | [~] | Rock is part of the ridge. No separate or close-up ground | Script |
 
 ### B. DRAGONS
@@ -54,7 +54,7 @@ owner's decision. Nothing exists for any of them.
 | Bright backlight | High | [~] | Sun in the reviewed ridge file; final balance with the dragon and sky not approved |
 | Dragon rim lighting | High | [~] | Draft lights on Tairn only; depends on B2 |
 | Atmospheric depth | High | [~] | Works in the reviewed ridge; recheck under the storm sky |
-| Mist movement | Medium | [~] | Animated, very subtle |
+| Mist movement | Medium | [~] | Animated, very subtle; atmosphere approved as a whole |
 | Environmental shadows | Medium | [~] | From the sun only; no separate work done |
 
 ### D. CAMERA
@@ -100,16 +100,16 @@ Planning only: **nothing here has been started.** Details: [`production-plan.md`
 | Tairn: fully open wings | Critical | [!] | Present wings are modelled half open (B3) |
 | Tairn: flight rig | Critical | [!] | Never tested open or flapping (B3) |
 | Tairn: flight animation | Critical | [!] | Depends on the two rows above (B4) |
-| Tairn: underside detail | Medium | [!] | Amount depends on the camera angle (B1) |
-| Soldiers, 3-4 simple figures | High | [ ] | Navy-blue uniforms in the books |
-| Riders, 2-3 simple figures | High | [ ] | Black in the books |
+| Tairn: underside detail | Medium | [ ] | Probably little needed: dark against the light |
+| Soldiers, light and near versions | High | [ ] | Navy-blue uniforms in the books |
+| Riders, light and near versions | High | [ ] | Black in the books |
 | Gathered dragons, 3-4 body types | Critical | [ ] | Different tails and colours; no black ones; not recoloured Tairns |
 | Crowd placement set-up | High | [ ] | Shared copies in distance layers; no simulation |
 | Crowd movement loops | Medium | [ ] | Near the camera only |
 | Valley or plain | High | [ ] | Simple; mostly hidden by crowd and mist |
 | Sky, mist, mountains | High | [ ] | Adapt from SHOT 01 |
 | Lighting, with Tairn's shadow on the crowd | High | [ ] | Match SHOT 01 |
-| Camera and move | Critical | [!] | Options A, B, C need a choice (B1) |
+| Camera and move | Critical | [ ] | Over the ranks, chosen by the owner; see `shot-02-breakdown.md` |
 | Violet riding Tairn | To decide | [!] | Owner's decision |
 
 ### ASSET RULES

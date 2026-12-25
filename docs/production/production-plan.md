@@ -1,10 +1,15 @@
 # FOURTH WING — THE GATHERING
-## Production Plan · v0.2
+## Production Plan · v0.3
 
 25 December 2026. Sets the two-shot scope given by the project owner. Status and blockers:
 [`production-checklist.md`](production-checklist.md). Assets: [`asset-inventory.md`](asset-inventory.md).
 
 **Nothing for SHOT 02 has been built.** Everything marked *proposal* needs the owner's approval.
+
+**Decided by the owner on 25 December 2026**
+- SHOT 01: the moving-clouds version (`sh010_anim_v003.blend`) is the approved visual direction.
+- SHOT 02: camera option A, over the ranks. Full design: [`shot-02-breakdown.md`](shot-02-breakdown.md).
+- **No final render of either shot until both have been evaluated together.**
 
 ## 1. The film
 
@@ -19,19 +24,19 @@
 | --- | --- | --- |
 | Content | Tairn on a mountain ridge; dramatic backlight, mist, moving storm clouds | Tairn flying above a large gathering of soldiers, riders and dragons |
 | Purpose | Reveal him | Show the enormous scale of the gathering, and his size and power |
-| Files | `sh010`, in development | `sh020` *(proposed name)*, not started |
+| Files | `sh010`, visual direction approved | `sh020` *(proposed name)*, breakdown written, not built |
 | Length | 8 seconds in the draft | 6–10 seconds *(proposal)* |
 | Together | | 14–18 seconds, 336–432 frames |
 
-## 2. SHOT 02: camera *(proposal)*
+## 2. SHOT 02: camera *(option A chosen)*
 
 | Option | View | Shows scale by | Cost |
 | --- | --- | --- | --- |
-| **A. Over the ranks** | Camera 15–25 m up, behind the last rows, looking across the crowd into bright mist. Tairn flies in over the ranks and his shadow crosses them | Rows overlapping until they vanish in mist; tiny figures beneath a huge body | **Medium.** Little ground is visible; only the nearest rows need shape |
+| **A. Over the ranks** | Camera slightly above and behind the ranks (first idea 15–25 m; now about 4–5 m), looking across the crowd into bright mist. Tairn flies in over the ranks and his shadow crosses them | Rows overlapping until they vanish in mist; tiny figures beneath a huge body | **Medium.** Little ground is visible; only the nearest rows need shape |
 | B. From the ground | Camera among the soldiers, looking up as he passes and blocks the light | His size against nearby heads | Lowest environment cost, but the gathering is barely seen, and he needs a detailed underside |
 | C. From above | Camera behind and above Tairn, looking down | The full pattern of the gathering | **Highest.** Ground and crowd are visible everywhere, with nowhere to hide repeats |
 
-**Recommended: A.** It shows both the crowd and Tairn. It also needs the least hidden trickery: mist
+**Chosen by the owner: A.** It shows both the crowd and Tairn. It also needs the least hidden trickery: mist
 limits how far the crowd must reach, while the ranks still seem to go on without end.
 
 **Keeping it consistent with SHOT 01**
@@ -88,8 +93,9 @@ million faces used 13 MB. That measured plain mesh only, not a finished render.
 - Movement is limited to a few short loops with different start times, near the camera only.
 - No crowd simulation, cloth simulation or fluid mist.
 
-**Suggested numbers:** 3,000–5,000 people and 40–80 visible dragons, with mist suggesting more.
-The final number is the owner's choice. These counts keep the gathering large; they do not reduce it.
+**Numbers:** the first suggestion of 3,000–5,000 people is too low for the chosen view. The breakdown
+uses about 2,000 separate copies near the camera and whole copied blocks behind them, up to about
+40,000 figures fading into mist, plus about 30 visible dragons.
 
 ## 5. Rendering cost and technical challenges
 
@@ -145,20 +151,21 @@ Each step needs approval before the next.
 
 | Step | Result |
 | --- | --- |
-| 1 | SHOT 01 approved: movement, sky, rest of Tairn's look |
-| 2 | SHOT 02 camera option, length and crowd size chosen |
+| 1 | SHOT 01 visual direction and SHOT 02 camera chosen — **done** |
+| 2 | SHOT 02 breakdown approved |
 | 3 | Grey layout with simple boxes and a moving marker for Tairn, as a short preview |
 | 4 | Tairn's wings opened and tested in three positions: up, level, down |
 | 5 | Flight animation on the light version, as a preview |
 | 6 | Crowd and gathered dragons; one 4K test frame, with time and memory measured |
 | 7 | Render method chosen from real measurements of **both** shots |
-| 8 | Final renders, edit, sound, grade |
+| 8 | Previews of both shots evaluated together by the owner |
+| 9 | Final renders, edit, sound, grade |
 
 Steps 4 and 6 are the points where the plan could still fail, so they come before any detailed work.
 
 ## 8. Decisions needed from the owner
 
-1. Camera option A, B or C.
+1. ~~Camera option A, B or C.~~ Option A, chosen 25 December 2026.
 2. Does **Violet ride Tairn** in SHOT 02? If so, a rider and seat must be made for him.
 3. Are Sgaeyl, Andarna or Codagh recognisable in the crowd, or only unnamed dragons? Each named
    dragon is an extra character model.

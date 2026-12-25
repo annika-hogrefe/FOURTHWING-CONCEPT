@@ -3,7 +3,8 @@
 
 Based on the project owner's planning document. Status checked against the repository on
 25 December 2026. Assets: [`asset-inventory.md`](asset-inventory.md).
-Plan for both shots: [`production-plan.md`](production-plan.md).
+Plan for both shots: [`production-plan.md`](production-plan.md). SHOT 02 design:
+[`shot-02-breakdown.md`](shot-02-breakdown.md).
 
 **Status key**
 - [ ] Not started
@@ -24,15 +25,15 @@ Unless a line names SHOT 02, its status describes SHOT 01.
 
 | ID | Blocker | Holds up | Needed to clear it |
 | --- | --- | --- | --- |
-| B1 | **Shot details not approved.** Two shots are defined; camera, length and crowd size of SHOT 02 are open | All SHOT 02 work; the final asset list | Owner answers section 8 of the production plan |
+| B1 | **Shot details not approved.** Two shots are defined; SHOT 02 camera is chosen; its breakdown is waiting for approval | All SHOT 02 work; the final asset list | Owner approves the breakdown and answers its section 9 |
 | B2 | **Tairn model not fully approved.** The head shape is approved (`v002`, 25 December 2026); the rest of his look is not. Too simple for close-ups | B3, B4, final dragon shot | Owner approves the rest of the look, or lists changes. The shotlist must show how close the camera gets |
 | B3 | **Tairn rig unproven.** The draft has 42 bones and has only been used for one standing pose | B4 | Shotlist states what he must do. **SHOT 02 needs flight: fully open wings, more rig work and new tests** |
 | B4 | **Tairn animation not approved.** A draft exists: breathing, slow head raise, one wing settling | Both shots | Owner reviews the SHOT 01 preview. The SHOT 02 flight does not exist |
-| B5 | **No confirmed way to render the final.** 4K is provisional; the laptop did not complete its render tests. One SHOT 01 frame at 4K: 4 min 19 s, 3.7 GB. **SHOT 02 unknown** | Phase 5 | A SHOT 02 test frame, then the owner chooses where to render |
+| B5 | **No confirmed way to render the final.** 4K is provisional; the laptop did not complete its render tests. One SHOT 01 frame at 4K: 4 min 19 s, 3.7 GB. **SHOT 02 unknown** | Phase 5 | A SHOT 02 test frame, both shots evaluated together, then the owner chooses where to render |
 | B6 | **Blender versions differ.** Approved: 5.2 LTS. Laptop: 5.3.1. The shot has never been opened on the laptop | Work on the laptop | Owner decides on installing 5.2.6; then a test |
 | B7 | **No backup location chosen.** Previews and stills are not in GitHub | Safe archiving | Owner chooses the devices or service |
 | B8 | **No permission or published fan-film policy found** | Public release only | Ask the author or publisher before release |
-| B9 | **No crowd and no other dragons exist** | SHOT 02 | Camera approved, then figures, 3-4 dragon types and a crowd test |
+| B9 | **No crowd and no other dragons exist** | SHOT 02 | Breakdown approved, then figures, 3-4 dragon types and a crowd test |
 
 ### DEPENDENCIES
 
@@ -54,11 +55,13 @@ final dragon shot. Changing the model's proportions means checking rig and anima
 - [~] Finalise the shotlist (10–20 seconds, at least two shots). *Two shots defined by the owner;
   details open: B1.*
 - [~] Agree on the visual direction for each shot. *Misty-ridge look approved for a first shot
-  (`reference-notes.md`). The later storm sky is not approved. SHOT 02: proposal only.*
+  (`reference-notes.md`). SHOT 01 with
+  moving storm clouds approved on 25 December 2026. SHOT 02: vision set by the owner; composition
+  waiting for approval.*
 - [~] Define camera framing, movement and duration. *Provisional draft in `sh010`; depends on B1.*
 - [~] Define the intended emotional impact of each shot. *SHOT 02: scale, size and power. SHOT 01: a
   dramatic reveal; not detailed further.*
-- [~] Create a technical breakdown for every shot. *SHOT 02 proposal in the production plan.*
+- [~] Create a technical breakdown for every shot. *SHOT 02 breakdown v0.1 written, not approved.*
 - [~] Identify shared assets between shots. *First list in the production plan, section 3.*
 
 ### PHASE 2 — ASSET PLANNING
@@ -82,7 +85,8 @@ final dragon shot. Changing the model's proportions means checking rig and anima
 - [~] Establish the camera and composition. *Draft; provisional until B1.*
 - [~] Render low-resolution lighting tests. *Stills and previews exist outside GitHub; more will
   follow the shotlist.*
-- [~] Approve the environment's visual direction. *Ridge accepted; storm sky waiting for the owner.*
+- [x] Approve the environment's visual direction. *SHOT 01: atmosphere, mountains, lighting and moving
+  clouds approved by the owner on 25 December 2026. SHOT 02 not included.*
 
 ### PHASE 4 — SCENE PRODUCTION
 - [~] Create and organise the Blender project. *Folders, naming, Git LFS and linked files are in
@@ -92,14 +96,15 @@ final dragon shot. Changing the model's proportions means checking rig and anima
 - [~] Set up materials and lighting. *Draft.*
 - [!] Animate the required movements. *Draft exists; required movements depend on B1-B4.*
 - [~] Set up final camera movements. *Only a draft slow push-in exists.*
-- [~] Render preview frames. *SHOT 01 previews v004 (calm sky) and v005 (moving clouds) rendered at 960 x 540; waiting for review.*
+- [~] Render preview frames. *SHOT 01 previews v004 (calm sky) and v005 (moving clouds) rendered at 960 x 540 and reviewed;
+  v005 preferred. SHOT 02: none.*
 - [ ] Review and adjust the shots.
 
 ### PHASE 5 — FINAL RENDERING
 - [~] Test render settings. *SHOT 01: 1080p stills and one 4K frame. SHOT 02: nothing tested.*
 - [!] Confirm resolution and aspect ratio. *2.39:1 inside 16:9, 24 fps, Cycles and AgX approved.
   3840 x 2160 approved but provisional: B5.*
-- [!] Render final image sequences. *B1-B5.*
+- [!] Render final image sequences. *B1-B5. The owner has asked for no final render until both shots are evaluated together.*
 - [ ] Check for rendering errors and visual inconsistencies.
 - [ ] Export final video clips.
 
