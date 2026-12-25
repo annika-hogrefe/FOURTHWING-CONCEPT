@@ -20,7 +20,7 @@ the draft shot `sh010` is provisional**, including its framing, duration, pose a
 | ID | Blocker | Holds up | Needed to clear it |
 | --- | --- | --- | --- |
 | B1 | **No approved shotlist** | All final shot work; the final asset list | Owner finalises and approves 1-2 shots |
-| B2 | **Tairn model not approved.** A scripted draft exists, but is too simple for close-ups | B3, B4, final dragon shot | Owner approves the look, or lists changes. The shotlist must show how close the camera gets |
+| B2 | **Tairn model not fully approved.** The head shape is approved (`v002`, 25 December 2026); the rest of his look is not. Too simple for close-ups | B3, B4, final dragon shot | Owner approves the rest of the look, or lists changes. The shotlist must show how close the camera gets |
 | B3 | **Tairn rig unproven.** The draft has 42 bones and has only been used for one standing pose | B4 | Shotlist states what he must do. Flight, walking or fully folding wings would need more rig work and new tests |
 | B4 | **Tairn animation not approved.** A draft exists: breathing, slow head raise, one wing settling | Final dragon shot | Owner reviews the preview; B1-B3 cleared |
 | B5 | **No confirmed way to render the final.** 4K is provisional; the laptop did not complete its render tests | Phase 5 | Owner chooses 1080p or 4K, and where to render |

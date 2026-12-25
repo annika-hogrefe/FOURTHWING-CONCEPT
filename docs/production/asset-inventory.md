@@ -22,7 +22,7 @@ this project, with no external source.
 | Distant mountain layers | High | [x] | Same file and review | Script |
 | Background landscape | Medium | [~] | Covered by the mountain layers and mist; may be enough, depends on B1 | Script |
 | Atmospheric mist | High | [x] | Same file and review; no simulation | Script |
-| Sky and clouds | Medium | [~] | Storm-cloud sheet in `sh010_anim_v001.blend`; not approved | Script |
+| Sky and clouds | Medium | [~] | Storm-cloud sheet in `sh010_anim_v002.blend`; not approved | Script |
 | Ground and rocks | Medium | [~] | Rock is part of the ridge. No separate or close-up ground | Script |
 
 ### B. DRAGONS
@@ -31,11 +31,11 @@ All Tairn rows stay blocked until the owner approves them. Drafts are not finish
 
 | Asset | Priority | Status | What exists | What is missing | Origin |
 |---|---|---|---|---|---|
-| Tairn 3D model | Critical | [!] | Draft `tairn_model_v001.blend`; `tairn_model_v002.blend` tests a rebuilt, broader head | Approval of the new head, then the whole look (B2). Too simple for close-ups | Script |
+| Tairn 3D model | Critical | [!] | Draft `tairn_model_v002.blend`: 197,196 faces, plus a 4,830-face laptop version. **Head shape approved by the owner on 25 December 2026.** `v001` is the older head | Approval of the rest of his look (B2). Too simple for close-ups | Script |
 | Tairn rig | Critical | [!] | Draft, 42 bones, in the same file | Test beyond one standing pose (B3). No flight, walk, wing-fold or face controls | Script |
-| Tairn animation | Critical | [!] | Draft, 192 frames, in `sh010_anim_v001.blend` | Owner's review (B4); movements set by the shotlist (B1) | Script |
+| Tairn animation | Critical | [!] | Draft, 192 frames, in `sh010_anim_v002.blend` | Owner's review (B4); movements set by the shotlist (B1) | Script |
 | Tairn materials and scales | High | [!] | Draft: black scales, dark wing skin, horns | Approval; test at final size | Script |
-| Tairn eyes and details | Medium | [!] | Draft: golden eyes, teeth, claws, spikes, wing scars | Approval. Horn and face shape are not in the books, so they need the owner's decision | Script |
+| Tairn eyes and details | Medium | [!] | Draft: golden eyes, teeth, claws, spikes, wing scars | Approval. Horn and face shape are not in the books; the owner approved them with the head | Script |
 
 **Dependency:** model → rig → animation → final dragon shot. If the draft is rejected, all five
 rows start again; the ridge is not affected.

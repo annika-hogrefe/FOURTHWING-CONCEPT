@@ -42,6 +42,10 @@ claws, large talons and broad leathery wings. Fan art supplied by the owner was 
 general qualities only; no artist's design is copied. The model is built by
 `blender/scripts/build_tairn.py`.
 
+**Head: approved 25 December 2026** (`tairn_model_v002.blend`). Broad, angular skull about 5 m wide,
+blunt wedge-shaped muzzle, heavy jaw and brow, deep-set golden eyes, overlapping scales and
+swept-back horns. Horns and face shape are artistic choices.
+
 ## 3. The shot
 
 - **Place:** standing on the crest at the marker `CH_subject_place`, about 110 m from the camera.
@@ -73,7 +77,7 @@ towards the camera**, then holds, neck arched and looking down over the ridge. O
 | --- | --- |
 | Software | Blender 5.2 LTS; free tools only |
 | Scale | Real size in metres; feet on the ground at the origin; facing -Y; scale applied |
-| File | `assets/dragons/tairn/tairn_model_v001.blend`, one top collection named `CH_tairn` |
+| File | `assets/dragons/tairn/tairn_model_v002.blend`, one top collection named `CH_tairn` |
 | Final version | 80k-200k faces; less is fine if the outline holds |
 | Laptop version | 2k-3k faces, 5k at most, no textures, 40-60 bones |
 | Skeleton | Same bones and names in both versions |
