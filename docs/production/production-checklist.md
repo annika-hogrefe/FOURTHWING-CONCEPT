@@ -1,0 +1,135 @@
+# FOURTH WING — THE GATHERING
+## Production Checklist · v0.1
+
+Based on the project owner's planning document. Status checked against the repository on
+25 December 2026. Assets: [`asset-inventory.md`](asset-inventory.md).
+
+**Status key**
+- [ ] Not started
+- [~] In progress, or a draft exists that the owner has not approved
+- [x] Complete: the result exists **and** the owner approved it
+- [!] Blocked / needs decision
+
+**Scope:** one or two cinematic clips. **The shotlist is not approved yet, so everything about
+the draft shot `sh010` is provisional**, including its framing, duration, pose and sky.
+
+---
+
+### CURRENT BLOCKERS
+
+| ID | Blocker | Holds up | Needed to clear it |
+| --- | --- | --- | --- |
+| B1 | **No approved shotlist** | All final shot work; the final asset list | Owner finalises and approves 1-2 shots |
+| B2 | **Tairn model not approved.** A scripted draft exists, but is too simple for close-ups | B3, B4, final dragon shot | Owner approves the look, or lists changes. The shotlist must show how close the camera gets |
+| B3 | **Tairn rig unproven.** The draft has 42 bones and has only been used for one standing pose | B4 | Shotlist states what he must do. Flight, walking or fully folding wings would need more rig work and new tests |
+| B4 | **Tairn animation not approved.** A draft exists: breathing, slow head raise, one wing settling | Final dragon shot | Owner reviews the preview; B1-B3 cleared |
+| B5 | **No confirmed way to render the final.** 4K is provisional; the laptop did not complete its render tests | Phase 5 | Owner chooses 1080p or 4K, and where to render |
+| B6 | **Blender versions differ.** Approved: 5.2 LTS. Laptop: 5.3.1. The shot has never been opened on the laptop | Work on the laptop | Owner decides on installing 5.2.6; then a test |
+| B7 | **No backup location chosen.** Previews and stills are not in GitHub | Safe archiving | Owner chooses the devices or service |
+| B8 | **No permission or published fan-film policy found** | Public release only | Ask the author or publisher before release |
+
+### DEPENDENCIES
+
+```text
+Shotlist (B1) ──> Tairn model (B2) ──> rig (B3) ──> animation (B4) ──┐
+      ├─────────> environment, light and camera, final version ──────┤
+      └─────────> asset inventory, final version                     v
+Render decision (B5) ─────────────────────────────────> Final render ──> edit, sound, grade
+```
+
+**Critical dependency:** Tairn's model and animation must be resolved before committing to the
+final dragon shot. Changing the model's proportions means checking rig and animation again.
+
+---
+
+### PHASE 1 — PRE-PRODUCTION
+- [!] Finalise the shotlist (1–2 cinematic clips). *In development by the owner: B1.*
+- [~] Agree on the visual direction for each shot. *Misty-ridge look approved for a first shot
+  (`reference-notes.md`). The later storm sky is not approved. Second shot: none defined.*
+- [~] Define camera framing, movement and duration. *Provisional draft in `sh010`; depends on B1.*
+- [ ] Define the intended emotional impact of each shot.
+- [ ] Create a technical breakdown for every shot. *Depends on B1.*
+- [ ] Identify shared assets between shots. *Depends on B1.*
+
+### PHASE 2 — ASSET PLANNING
+- [~] Create a complete asset inventory. *v0.1 exists; complete only after B1.*
+- [~] Identify which assets can be created procedurally in Blender. *First list in the inventory.*
+- [~] Identify which assets require external models or resources. *None used so far. Sound and
+  music are open.*
+- [!] Investigate a feasible way to obtain a Tairn model. *A scripted draft shows one route
+  without cost or external assets; not yet accepted as the solution: B2.*
+- [!] Establish how the dragon can be animated. *Draft rig and movement exist: B3, B4.*
+- [ ] Confirm licensing and permitted use of any external assets. *Nothing to confirm yet: no
+  external 3D assets, textures or sounds are in the repository.*
+
+### PHASE 3 — VISUAL DEVELOPMENT
+- [x] Create a basic mountain environment. *`sh010_layout_v001.blend`; the owner reviewed the
+  preview on 25 December 2026 and chose to keep it as it is.*
+- [x] Establish layered mountain silhouettes. *Same file and review.*
+- [x] Create atmospheric mist. *Same file and review.*
+- [~] Set up backlighting and rim lighting. *The sun is part of the reviewed ridge. The rim lights
+  on Tairn are a draft.*
+- [~] Establish the camera and composition. *Draft; provisional until B1.*
+- [~] Render low-resolution lighting tests. *Stills and previews exist outside GitHub; more will
+  follow the shotlist.*
+- [~] Approve the environment's visual direction. *Ridge accepted; storm sky waiting for the owner.*
+
+### PHASE 4 — SCENE PRODUCTION
+- [~] Create and organise the Blender project. *Folders, naming, Git LFS and linked files are in
+  place; final shot files depend on B1.*
+- [~] Import or create approved assets. *Drafts only; no dragon asset is approved.*
+- [~] Position the dragon in the environment. *Draft.*
+- [~] Set up materials and lighting. *Draft.*
+- [!] Animate the required movements. *Draft exists; required movements depend on B1-B4.*
+- [~] Set up final camera movements. *Only a draft slow push-in exists.*
+- [~] Render preview frames. *8-second preview v003 rendered at 960 x 540; waiting for review.*
+- [ ] Review and adjust the shots.
+
+### PHASE 5 — FINAL RENDERING
+- [~] Test render settings. *Single 1080p stills only. No 4K frame of the dragon shot tested.*
+- [!] Confirm resolution and aspect ratio. *2.39:1 inside 16:9, 24 fps, Cycles and AgX approved.
+  3840 x 2160 approved but provisional: B5.*
+- [!] Render final image sequences. *B1-B5.*
+- [ ] Check for rendering errors and visual inconsistencies.
+- [ ] Export final video clips.
+
+### PHASE 6 — POST-PRODUCTION
+- [ ] Edit the clips together. *DaVinci Resolve may not run well on the laptop's 8 GB; Blender's
+  own editor is the fallback for a rough cut.*
+- [ ] Add sound design and atmospheric audio.
+- [ ] Add music.
+- [ ] Apply final colour grading.
+- [ ] Review pacing and transitions.
+- [ ] Export and archive the finished film. *Archive location: B7. Public release: B8.*
+
+---
+
+### PROJECT RULES
+- Keep the scope to one or two strong cinematic clips.
+- Preserve the approved book-based dragon designs.
+- Use Dune exclusively as a cinematography reference.
+- Prioritise visual quality over technical complexity.
+- Use low-resolution previews wherever possible.
+- Keep large renders, caches and video exports outside GitHub.
+- Do not modify `main` without explicit approval.
+
+---
+
+### EXISTING DECISIONS THIS CHECKLIST FOLLOWS
+
+| Topic | Source in `documentation/` |
+| --- | --- |
+| Picture settings, naming, storage and backup | `04_blender_technical_spec.md` |
+| Laptop findings and limits | `08_laptop_results_analysis.md` |
+| Dragon appearance and canon | `dragon-design-bible.md`, `dragon-canon-audit.md` |
+| Tairn in the draft shot | `09_tairn_model_brief.md` |
+
+### OLDER TEXT THAT NO LONGER MATCHES
+
+Nothing was changed in these files. The owner decides whether to update them.
+
+1. `README.md` says there are no scenes, assets or scripts. There are now drafts of each.
+2. `05_production_plan.md` says Claude will not create the book's dragons and that their owner is
+   open. A Tairn draft was later built at the owner's request.
+3. `05_production_plan.md` plans several creatures and flight tests. The scope is now 1-2 clips.
+4. `06_low_spec_pipeline.md` is still marked as awaiting approval.
