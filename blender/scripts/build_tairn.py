@@ -1,0 +1,650 @@
+"""Build Tairn (model, skeleton, materials, light laptop version) for shot sh010.
+
+  blender --background --factory-startup --python build_tairn.py -- OUTPUT.blend
+
+Sculpted from scratch by script, from documentation/dragon-design-bible.md and
+documentation/09_tairn_model_brief.md. No outside models or images are used.
+Real size in metres, facing -Y, feet at the origin. Points are written (forward, side, up).
+Artistic choices, not canon: horns, cheek spines, face shape, body proportions, height.
+"""
+import math
+import random
+import sys
+
+import bmesh
+import bpy
+from mathutils import Matrix, Vector, noise
+
+VOXEL = 0.065
+SCALE = 1.5                       # shapes below are 12 m tall; the finished dragon is 18 m
+random.seed(7)
+
+
+def P(f, s, u):
+    return Vector((s, -f, u))
+
+
+def smooth(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a)))
+    return t * t * (3 - 2 * t)
+
+
+def spline(keys, n):
+    """Smooth curve through lists of numbers, n steps between each pair."""
+    out = []
+    for i in range(len(keys) - 1):
+        a, b = keys[max(0, i - 1)], keys[i]
+        c, d = keys[i + 1], keys[min(len(keys) - 1, i + 2)]
+        for j in range(n):
+            t = j / n
+            out.append([0.5 * (2 * q + (r - p) * t + (2 * p - 5 * q + 4 * r - s) * t * t
+                               + (3 * q - p - 3 * r + s) * t ** 3)
+                        for p, q, r, s in zip(a, b, c, d)])
+    out.append(list(keys[-1]))
+    return out
+
+
+class Mesh:
+    def __init__(self):
+        self.v, self.f, self.anchor, self.mat = [], [], [], []
+
+    def tube(self, keys, sides=20, n=6, mat=0, anchor=None):
+        """Closed tube. Each key is (forward, side, up, half width, half height)."""
+        rows = spline(keys, n)
+        pts = [P(*r[:3]) for r in rows]
+        start = len(self.v)
+        for i, (r, p) in enumerate(zip(rows, pts)):
+            t = (pts[min(i + 1, len(pts) - 1)] - pts[max(i - 1, 0)]).normalized()
+            side = Vector((1, 0, 0)) - t * t.x
+            side = side.normalized() if side.length > 0.2 else Vector((0, 1, 0))
+            up = side.cross(t)
+            for k in range(sides):
+                a = 2 * math.pi * k / sides
+                self.v.append(p + side * math.cos(a) * max(r[3], .004) + up * math.sin(a) * max(r[4], .004))
+                self.anchor.append(anchor or p)
+        for i in range(len(rows) - 1):
+            for k in range(sides):
+                a, b = start + i * sides + k, start + i * sides + (k + 1) % sides
+                self.f.append((a, b, b + sides, a + sides))
+                self.mat.append(mat)
+        self.f.append(tuple(start + k for k in reversed(range(sides))))
+        self.f.append(tuple(start + (len(rows) - 1) * sides + k for k in range(sides)))
+        self.mat += [mat, mat]
+
+    def spike(self, base, direction, length, radius, bend=Vector((0, 0, 0)), mat=1, sides=8, flat=1.0):
+        d = direction.normalized()
+        keys, sideways = [], d.orthogonal().normalized()
+        start = len(self.v)
+        steps = 6
+        for i in range(steps):
+            t = i / (steps - 1)
+            c = base + d * (length * t - radius * 0.6) + bend * length * t * t
+            r = radius * (1 - t) ** 0.85 + 0.004
+            q = d.cross(Vector((1, 0, 0)))
+            q = q.normalized() if q.length > 0.1 else sideways
+            w = d.cross(q)
+            for k in range(sides):
+                a = 2 * math.pi * k / sides
+                self.v.append(c + q * math.cos(a) * r + w * math.sin(a) * r * flat)
+                self.anchor.append(base)
+        for i in range(steps - 1):
+            for k in range(sides):
+                a, b = start + i * sides + k, start + i * sides + (k + 1) % sides
+                self.f.append((a, b, b + sides, a + sides))
+                self.mat.append(mat)
+        self.f.append(tuple(start + (steps - 1) * sides + k for k in range(sides)))
+        self.mat.append(mat)
+
+    def ball(self, centre, radii, mat=0, seg=18, rings=12):
+        start = len(self.v)
+        for i in range(rings + 1):
+            a = math.pi * i / rings
+            for k in range(seg):
+                b = 2 * math.pi * k / seg
+                self.v.append(centre + Vector((radii[1] * math.sin(a) * math.cos(b),
+                                               radii[0] * math.sin(a) * math.sin(b), radii[2] * math.cos(a))))
+                self.anchor.append(centre)
+        for i in range(rings):
+            for k in range(seg):
+                a, b = start + i * seg + k, start + i * seg + (k + 1) % seg
+                self.f.append((a, a + seg, b + seg, b))
+                self.mat.append(mat)
+
+    def object(self, name, coll, materials):
+        me = bpy.data.meshes.new(name)
+        me.from_pydata(self.v, [], self.f)
+        for m in materials:
+            me.materials.append(m)
+        me.polygons.foreach_set("material_index", self.mat)
+        me.polygons.foreach_set("use_smooth", [True] * len(self.f))
+        bm = bmesh.new()
+        bm.from_mesh(me)
+        bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+        bm.to_mesh(me)
+        bm.free()
+        ob = bpy.data.objects.new(name, me)
+        coll.objects.link(ob)
+        return ob
+
+
+# ---------------------------------------------------------------- shape
+TORSO = [(5.3, 0, 6.95, 1.35, 1.60), (4.1, 0, 6.85, 1.98, 2.30), (2.3, 0, 6.75, 2.30, 2.55),
+         (0.0, 0, 6.75, 1.90, 2.02), (-2.4, 0, 6.55, 1.50, 1.62), (-4.7, 0, 5.95, 1.80, 1.95),
+         (-6.5, 0, 5.2, 1.25, 1.35)]
+TAIL = [(-5.8, 0, 5.45, 1.50, 1.65), (-8.0, 0, 4.7, 1.10, 1.20), (-10.2, 0, 3.35, .82, .87),
+        (-12.4, 0, 2.3, .54, .56), (-14.4, 0, 1.95, .44, .45), (-16.0, 0, 2.5, .37, .38),
+        (-17.1, 0, 3.5, .35, .35)]
+MACE = P(-17.5, 0, 3.95)
+NECK = [(3.2, 0, 7.4, 2.15, 2.45), (5.0, 0, 8.7, 1.78, 2.05), (6.6, 0, 9.6, 1.42, 1.62),
+        (8.1, 0, 9.9, 1.18, 1.30), (9.3, 0, 9.55, 1.02, 1.08), (10.2, 0, 8.85, .88, .90)]
+HEAD_AT = (10.15, 0, 8.80)                                        # head hangs low from an arched neck
+HEAD_TILT = Matrix.Rotation(math.radians(30), 3, "X")             # and looks down
+
+
+BULK = 0.88                       # size of the muscle groups
+MUZZLE = 0.62                     # length of the snout in front of the eyes
+
+
+def hd(f, side, u, *radii):
+    """Place a head point: short, broad and deep, joined to the end of the neck."""
+    g = f - 6.75
+    if g > 1.15:
+        g = 1.15 + (g - 1.15) * MUZZLE
+    v = HEAD_TILT @ Vector((side * 1.50, -g * 1.20, (u - 11.05) * 1.45))
+    return (HEAD_AT[0] - v.y, v.x, HEAD_AT[2] + v.z,
+            *[q * k for q, k in zip(radii, (1.50, 1.45))])
+
+
+def hv(x, y, z):
+    """A direction on the head, tilted with it."""
+    return HEAD_TILT @ Vector((x, y, z))
+
+
+SKULL = [hd(*k) for k in (
+    (6.6, 0, 11.0, .50, .54), (7.25, 0, 11.24, .64, .58), (7.9, 0, 11.14, .60, .48),
+    (8.5, 0, 10.93, .47, .38), (9.2, 0, 10.76, .40, .32), (9.75, 0, 10.62, .36, .29),
+    (10.05, 0, 10.48, .22, .18))]
+JAW = [hd(*k) for k in (
+    (7.0, 0, 10.80, .50, .36), (7.8, 0, 10.48, .46, .28), (8.7, 0, 10.26, .37, .20),
+    (9.5, 0, 10.16, .29, .16), (9.80, 0, 10.18, .15, .09))]
+
+
+def leg_front(s):
+    k = 0.75 if s > 0 else -0.95                      # near and far legs are staggered
+    return [(3.1, s * 1.6, 6.9, 1.22, 1.62), (2.8 + k * .3, s * 2.2, 5.3, 1.12, 1.48),
+            (2.0 + k * .8, s * 2.5, 3.75, .84, 1.02), (2.45 + k, s * 2.5, 2.05, .59, .67),
+            (2.9 + k, s * 2.52, .92, .56, .56), (3.25 + k, s * 2.52, .40, .82, .38)]
+
+
+def leg_back(s):
+    k = -0.95 if s > 0 else 0.75
+    return [(-4.7, s * 1.35, 6.2, 1.28, 1.80), (-4.2 + k * .3, s * 1.95, 4.95, 1.24, 1.72),
+            (-3.3 + k * .8, s * 2.35, 3.5, .96, 1.22), (-4.6 + k, s * 2.35, 2.25, .64, .78),
+            (-5.3 + k, s * 2.35, 1.38, .58, .66), (-4.75 + k, s * 2.38, .54, .64, .52),
+            (-4.4 + k, s * 2.4, .38, .78, .38)]
+
+
+def wing_points(s):
+    """Half-open wing: arm back and up, forearm to a high wrist, fingers swept back."""
+    d = 0.0 if s > 0 else -0.8
+    sh, el, wr = (1.3, s * 1.7, 8.0), (-1.9 + d, s * 3.1, 10.9), (1.2 + d, s * 4.1, 12.6)
+    tips = [(-10.6 + d, s * 5.4, 8.0), (-9.6 + d, s * 5.6, 5.5), (-7.5 + d, s * 5.1, 4.0),
+            (-5.2 + d, s * 4.2, 4.0)]
+    lift = [1.35, .95, .55, .20]
+    fingers = []
+    for (tf, ts, tu), up in zip(tips, lift):
+        mid = (wr[0] * .5 + tf * .5, s * 5.0, wr[2] * .5 + tu * .5 + up)
+        fingers.append(spline([wr, mid, (tf, ts, tu)], 12))
+    return sh, el, wr, fingers
+
+
+def body_mesh(coll, mats):
+    m = Mesh()
+    m.tube(TORSO, 28, 8)
+    m.tube(TAIL, 20, 8)
+    m.tube(NECK, 24, 8)
+    m.tube(SKULL, 22, 8)
+    m.tube(JAW, 18, 8)
+    m.ball(MACE, (.95, .95, .95))
+    for s in (1, -1):
+        m.tube(leg_front(s), 18, 7)
+        m.tube(leg_back(s), 18, 7)
+        fk, bk = (.75, -.95) if s > 0 else (-.95, .75)
+        for f, w, u, size in (                                   # muscle groups
+                (2.7, 1.70, 7.55, (1.90, 1.25, 1.80)),           # shoulder
+                (3.5 + fk * .3, 2.75, 5.95, (1.05, .72, 1.45)),  # front of the upper arm
+                (1.7 + fk * .4, 2.75, 5.35, (1.00, .75, 1.55)),  # back of the upper arm
+                (2.05 + fk * .9, 2.95, 3.25, (.95, .62, 1.10)),  # forearm
+                (3.5, 1.15, 5.95, (1.60, 1.20, 1.55)),           # chest
+                (0.3, 1.75, 6.75, (2.30, .85, 1.55)),            # side of the back
+                (4.4, 1.30, 8.35, (1.90, .85, 1.15)),            # base of the neck
+                (-4.6, 1.30, 6.45, (2.05, 1.20, 1.75)),          # haunch
+                (-3.5 + bk * .4, 2.55, 4.75, (1.25, .82, 1.70)), # front of the thigh
+                (-5.1 + bk * .4, 2.40, 4.85, (1.00, .78, 1.45)), # back of the thigh
+                (-4.35 + bk * .9, 2.75, 2.95, (.80, .55, 1.05))):  # calf
+            m.ball(P(f, s * w * .96, u), [q * BULK for q in size])
+        m.ball(P(*hd(7.22, s * .38, 10.88)), (.70, .46, .66))         # jaw muscle
+        m.tube([hd(7.25, s * .44, 11.52, .12, .12), hd(7.8, s * .50, 11.50, .17, .14),
+                hd(8.3, s * .40, 11.26, .13, .11), hd(8.95, s * .24, 11.04, .07, .06)], 10, 5)   # brow
+        m.ball(P(*hd(9.70, s * .20, 10.88)), (.19, .20, .18))         # nostril
+        for foot, k in ((leg_front(s)[-1], .5), (leg_back(s)[-1], .5)):
+            for t in (-.34, -.11, .12, .34):
+                m.tube([(foot[0] - .1, foot[1] + t * 1.0, .38, .25, .25),
+                        (foot[0] + .60 - abs(t) * .5, foot[1] + t * 1.95, .36, .22, .25),
+                        (foot[0] + 1.50 - abs(t) * .9, foot[1] + t * 2.8, .22, .20, .20)], 10, 4)
+    # Thick ridges of scale where the neck meets the shoulders
+    for k in (.10, .17, .24):
+        p, t, up, h, w = curve_at(NECK, k)
+        a, b = p + up * h * .62, p + up * h * 1.02
+        m.tube([(-a.y, -w * .80, a.z, .14, .20), (-b.y, 0, b.z, .19, .28), (-a.y, w * .80, a.z, .14, .20)], 10, 6)
+    ob = m.object("GEO_tairn_body", coll, mats)
+    bpy.context.view_layer.objects.active = ob
+    r = ob.modifiers.new("r", "REMESH")
+    r.mode, r.voxel_size, r.use_smooth_shade = "VOXEL", VOXEL, True
+    q = ob.modifiers.new("s", "SMOOTH")
+    q.factor, q.iterations = 0.5, 4
+    with bpy.context.temp_override(object=ob, active_object=ob):
+        for name in ("r", "s"):
+            bpy.ops.object.modifier_apply(modifier=name)
+    # Loose skin, muscle and rough hide, pushed along the surface
+    me = ob.data
+    normals = [n.vector.copy() for n in me.vertex_normals]
+    for v, n in zip(me.vertices, normals):
+        p = v.co
+        head = smooth(-.2, .7, (p - P(*HEAD_AT)).dot(HEAD_TILT @ Vector((0, -1, 0))))
+        # Broad plates along the throat, chest and belly
+        under = smooth(.35, .75, n.dot(Vector((0, -.55, -.83)))) * smooth(4.2, 5.0, p.z) * (1 - head) * (1 - smooth(6.5, 7.5, p.y))
+        along = (p.z * 1.25 - p.y * .75) * 1.55
+        plate = under * ((along % 1.0) ** 2 * .085)
+        big = noise.noise(p * 0.9) * 0.085 + noise.noise(p * 2.3) * 0.050
+        folds = math.sin(-p.y * 7.0 + noise.noise(p * 1.1) * 3.0) * 0.012
+        d = noise.voronoi(Vector((p.x * 3.6, p.y * 2.9, p.z * 3.6)))[0]
+        v.co = p + n * (plate * (1 - head) + (big + folds) * (1 - .7 * head) + (1 - .8 * under) * (min(.5, d[1] - d[0]) - .2) * 0.075 * (1 - .4 * head))
+    return ob
+
+
+def curve_at(keys, k):
+    rows = spline(keys, 20)
+    i = min(len(rows) - 2, max(0, int(k * (len(rows) - 1))))
+    a, b = rows[i], rows[i + 1]
+    t = (P(*b[:3]) - P(*a[:3])).normalized()
+    up = Vector((1, 0, 0)).cross(t)
+    if up.z < 0:
+        up = -up
+    return P(*a[:3]), t, up, a[4], a[3]
+
+
+def details(coll, mats, body):
+    """Spikes, claws, teeth, horns and eyes: rigid pieces that follow the nearest bone."""
+    m = Mesh()
+    back = Vector((0, 1, 0))
+    n = 17
+    for i in range(n):                                            # neck mane
+        k = .27 + .70 * i / (n - 1)
+        p, t, up, h, w = curve_at(NECK, k)
+        size = .80 + .50 * math.sin(math.pi * min(1, .15 + k * .85)) + random.uniform(-.07, .09)
+        m.spike(p + up * h * .90, up - t * .35, size * .80, .25, -t * .10, flat=.6)
+        for s in (1, -1):
+            q = p + up * h * .66 + Vector((s * w * .62, 0, 0))
+            m.spike(q + t * .12, up - t * .95 + Vector((s * .55, 0, 0)), size * .52, .15, -t * .25, flat=.7)
+    for i in range(12):                                           # back, behind the wings
+        k = .47 + .53 * i / 11
+        p, t, up, h, w = curve_at(TORSO, k)
+        m.spike(p + up * h * .95, up + t * .8, 1.0 + random.uniform(-.14, .14), .25, t * .25, flat=.55)
+    for i in range(24):                                           # tail
+        k = .10 + .84 * i / 23
+        p, t, up, h, w = curve_at(TAIL, k)
+        m.spike(p + up * h * .93, up + t * .9, .95 - .42 * k, .21 - .07 * k, t * .2, flat=.55)
+    # Small spikes scattered over the skin, spaced apart and lying back like the scales
+    normals = [n.vector.copy() for n in body.data.vertex_normals]
+    order = list(range(len(normals)))
+    random.shuffle(order)
+    taken = []
+    for i in order:
+        p, n = body.data.vertices[i].co, normals[i]
+        f, side, u = -p.y, abs(p.x), p.z
+        if side < .35 or (p - P(*HEAD_AT)).dot(HEAD_TILT @ Vector((0, -1, 0))) > -.3:
+            continue
+        if f > 3.2 and u > 7.4:                                   # sides of the neck
+            ok, gap, long = n.z > -.15, .62, .42
+        elif f < -6.4:                                            # sides of the tail
+            ok, gap, long = n.z > -.1, .70, .36
+        elif u > 5.6:                                             # shoulders, back and haunches
+            ok, gap, long = n.z > .15 and side > .9, .85, .40
+        elif 1.2 < u < 5.2:                                       # back edge of arms and legs
+            ok, gap, long = n.y > .72 and side > 1.7, .62, .46
+        else:
+            continue
+        if not ok or any((p - q).length_squared < gap * gap for q in taken):
+            continue
+        taken.append(p.copy())
+        k = random.uniform(.7, 1.25)
+        m.spike(p.copy(), n * .75 + back * .85 + Vector((0, 0, .15)), long * k, .085 * k, back * .15, sides=6)
+    print("small spikes", len(taken))
+    for i in range(26):                                           # morningstar
+        z = 1 - 2 * (i + .5) / 26
+        a = i * 2.39996
+        d = Vector((math.sqrt(1 - z * z) * math.cos(a), math.sqrt(1 - z * z) * math.sin(a), z))
+        if d.dot((P(-16.5, 0, 2.95) - MACE).normalized()) < .78:
+            m.spike(MACE + d * .84, d, 1.02 + random.uniform(-.12, .16), .28)
+    for s in (1, -1):
+        # Horns: artistic choice. A crown of three pairs, then spines along the cheek and brow.
+        for (f, w, u), d, long, thick, curl in (
+                ((7.05, .34, 11.52), (.22, 1, .14), 2.9, .32, .42),
+                ((7.02, .52, 11.34), (.46, 1, .12), 2.0, .24, .30),
+                ((7.40, .22, 11.70), (.12, 1, .55), 1.25, .17, .10)):
+            m.spike(P(*hd(f, s * w, u)), hv(s * d[0], *d[1:]), long, thick, hv(-s * .04, 0, curl), mat=4, sides=14)
+        for i, (f, u, long) in enumerate(((6.98, 11.14, 1.25), (6.95, 10.96, 1.10), (7.0, 10.79, .92), (7.15, 10.64, .72))):
+            m.spike(P(*hd(f, s * .56, u)), hv(s * .55, 1, -.05 - .13 * i), long, .15, hv(0, 0, .10))
+        for i in range(4):
+            m.spike(P(*hd(7.45 + i * .22, s * (.50 - i * .03), 11.56 - i * .075)), hv(s * .35, .8, .75), .42 - i * .06, .11)
+        for i in range(4):                                        # chin and jaw edge
+            m.spike(P(*hd(7.55 + i * .5, s * (.40 - i * .06), 10.32 - i * .03)), hv(s * .4, .9, -.55), .42 - i * .05, .10)
+        for i in range(9):                                        # teeth
+            f = 8.15 + i * .195
+            w = .43 - (f - 8.1) * .055
+            long = .20 if i in (6, 7) else .12 + .03 * (i % 2)
+            m.spike(P(*hd(f, s * w * .86, 10.74 - (f - 8.1) * .145)), hv(0, .15, -1), long * 1.05, .05, mat=2, sides=6)
+            if i < 8:
+                m.spike(P(*hd(f + .06, s * w * .74, 10.46 - (f - 8.1) * .13)), hv(0, .1, 1), long * .8, .045, mat=2, sides=6)
+        m.ball(P(*hd(8.05, s * .525, 11.21)), (.15, .10, .10), mat=3)
+        for foot, big in ((leg_front(s)[-1], 1.0), (leg_back(s)[-1], .9)):
+            for t in (-.34, -.11, .12, .34):
+                m.spike(P(foot[0] + 1.52 - abs(t) * .9, foot[1] + t * 2.85, .26),
+                        Vector((t * .3, -1, -.12)), 1.25 * big, .22, Vector((0, 0, -.30)))
+        _, el, wr, _ = wing_points(s)
+        m.spike(P(*wr), Vector((s * .15, -.80, .62)), 1.6, .34, Vector((0, -.05, -.62)))
+        m.spike(P(*el), Vector((s * .1, 1, .1)), .6, .18)
+    return m.object("GEO_tairn_details", coll, mats), m.anchor
+
+
+def wing(coll, mats, s):
+    sh, el, wr, fingers = wing_points(s)
+    m = Mesh()
+    m.tube([(*sh, 1.20, 1.60), ((sh[0] + el[0]) / 2, (sh[1] + el[1]) / 2, (sh[2] + el[2]) / 2 + .15, .80, 1.04),
+            (*el, .46, .54)], 14, 7)
+    m.tube([(*el, .48, .56), ((el[0] + wr[0]) / 2, (el[1] + wr[1]) / 2, (el[2] + wr[2]) / 2 + .12, .52, .68),
+            (*wr, .32, .36)], 14, 7)
+    m.ball(P(*wr), (.40, .37, .40))
+    for i, c in enumerate(fingers):
+        w = len(c) - 1
+        m.tube([(*c[j], .19 * (1 - .78 * j / w), .19 * (1 - .78 * j / w)) for j in range(0, w + 1, 3)], 10, 3)
+    ob = m.object(f"GEO_tairn_wing_{'L' if s > 0 else 'R'}", coll, mats)
+    # Skin between the fingers, with a scalloped edge
+    body_line = spline([el, (-4.0, s * 2.4, 8.4), (-4.4, s * 1.9, 7.2), (-4.4, s * 2.0, 6.0)], 8)
+    lines = fingers + [body_line]
+    verts, faces = [], []
+    for a, b in zip(lines, lines[1:]):
+        nu, nv, start, last = 26, 14, len(verts), b is body_line
+        for i in range(nu + 1):
+            for j in range(nv + 1):
+                t = j / nv
+                u = i / nu
+                reach = 1 - (.17 if not last else .12) * math.sin(math.pi * t) ** .8
+                if s > 0 and not last:                           # old tears on the scarred wing
+                    for centre, width, depth in SCARS.get(lines.index(a), ()):
+                        reach -= depth * math.exp(-((t - centre) / width) ** 2)
+                reach += noise.noise(Vector((t * 9, start * .1, s))) * .012
+                k = u * reach
+                def at(line):
+                    x = k * (len(line) - 1)
+                    q = min(len(line) - 2, int(x))
+                    return P(*[g + (h - g) * (x - q) for g, h in zip(line[q], line[q + 1])])
+                p = at(a).lerp(at(b), t)
+                p.x += s * (.30 * math.sin(math.pi * t) * math.sin(math.pi * u)
+                            + .035 * math.sin(u * 23 + t * 4) * math.sin(math.pi * t))
+                verts.append(p)
+        for i in range(nu):
+            for j in range(nv):
+                q = start + i * (nv + 1) + j
+                faces.append((q, q + 1, q + nv + 2, q + nv + 1))
+    # Skin between the upper arm and the flank, so that no gap shows behind the arm
+    start = len(verts)
+    for i in range(13):
+        k = i / 12
+        low = P(.6, s * 1.9, 7.2).lerp(P(*body_line[-1]), k)
+        high = P(*sh).lerp(P(*el), k)
+        for j in range(9):
+            q = high.lerp(low, j / 8)
+            at = j / 8 * (len(body_line) - 1)                     # meet the wing skin exactly
+            n0 = min(int(at), len(body_line) - 2)
+            edge = P(*body_line[n0]).lerp(P(*body_line[n0 + 1]), at - n0)
+            q += (edge - P(*el).lerp(P(*body_line[-1]), j / 8)) * k
+            q.x += s * .22 * math.sin(math.pi * j / 8) * (1 - k)
+            verts.append(q)
+    faces += [(start + i * 9 + j, start + i * 9 + j + 1, start + i * 9 + j + 10, start + i * 9 + j + 9)
+              for i in range(12) for j in range(8)]
+    # Front skin between shoulder, elbow and wrist
+    start = len(verts)
+    for i in range(9):
+        a = P(*sh).lerp(P(*wr), i / 8) + Vector((0, .5 * math.sin(math.pi * i / 8), 0))
+        for j in range(7):
+            verts.append(a.lerp(P(*el), j / 6))
+    faces += [(start + i * 7 + j, start + i * 7 + j + 1, start + i * 7 + j + 8, start + i * 7 + j + 7)
+              for i in range(8) for j in range(6)]
+    me = bpy.data.meshes.new("skin")
+    me.from_pydata(verts, [], faces)
+    me.materials.append(mats[0])
+    me.polygons.foreach_set("use_smooth", [True] * len(faces))
+    skin = bpy.data.objects.new(f"GEO_tairn_skin_{'L' if s > 0 else 'R'}", me)
+    coll.objects.link(skin)
+    return ob, skin
+
+
+SCARS = {0: ((.62, .05, .26),), 1: ((.30, .045, .20), (.70, .035, .13)), 2: ((.5, .05, .17),)}
+
+
+# ---------------------------------------------------------------- skeleton
+def skeleton(coll):
+    arm = bpy.data.armatures.new("RIG_tairn")
+    rig = bpy.data.objects.new("RIG_tairn", arm)
+    coll.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    rig.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    size = {}
+
+    def bone(name, a, b, parent=None, radius=1.0, deform=True):
+        e = arm.edit_bones.new(name)
+        e.head, e.tail = P(*a[:3]), P(*b[:3])
+        e.use_deform = deform
+        if parent:
+            e.parent = arm.edit_bones[parent]
+        size[name] = radius
+    bone("root", (0, 0, 0), (1.5, 0, 0), deform=False)
+    bone("hips", (-3.4, 0, 6.5), (-5.8, 0, 5.85), "root", 1.7)
+    bone("spine", (-3.4, 0, 6.5), (0, 0, 6.5), "root", 1.9)
+    bone("chest", (0, 0, 6.5), (3.9, 0, 6.8), "spine", 2.3)
+    n = spline(NECK, 1)
+    parent = "chest"
+    for i in range(1, 5):
+        bone(f"neck_{i}", n[i - 1] if i > 1 else (3.7, 0, 7.4), n[i], parent, n[i][4] * 1.1)
+        parent = f"neck_{i}"
+    bone("neck_5", n[4], HEAD_AT, "neck_4", 1.0)
+    bone("head", HEAD_AT, hd(10.0, 0, 10.6), "neck_5", 1.05)
+    bone("jaw", hd(7.1, 0, 10.75), hd(9.8, 0, 10.1), "head", .40)
+    parent = "hips"
+    for i in range(len(TAIL) - 1):
+        a, b, c = TAIL[i], TAIL[i + 1], None
+        bone(f"tail_{i + 1}", a, b, parent, a[4])
+        parent = f"tail_{i + 1}"
+    bone("tail_mace", TAIL[-1], (-18.2, 0, 4.7), parent, .95)
+    for s, x in ((1, "L"), (-1, "R")):
+        for kind, keys, cuts, par in (("front", leg_front(s), (0, 2, 3, 5), "spine"),
+                                      ("back", leg_back(s), (0, 2, 4, 6), "hips")):
+            parent = par
+            for part, a, b in (("upper", cuts[0], cuts[1]), ("lower", cuts[1], cuts[2]), ("foot", cuts[2], cuts[3])):
+                bone(f"{kind}_{part}.{x}", keys[a], keys[b], parent, keys[a][4])
+                parent = f"{kind}_{part}.{x}"
+        sh, el, wr, fingers = wing_points(s)
+        bone(f"wing_arm.{x}", sh, el, "chest", .4)
+        bone(f"wing_fore.{x}", el, wr, f"wing_arm.{x}", .3)
+        for i, c in enumerate(fingers):
+            bone(f"wing_finger_{i + 1}.{x}", c[0], c[-1], f"wing_fore.{x}", .3)
+    for e in arm.edit_bones:
+        if e.name != "root":
+            e.inherit_scale = "NONE"
+    bpy.ops.object.mode_set(mode="OBJECT")
+    for pb in rig.pose.bones:
+        pb.rotation_mode = "QUATERNION"
+    return rig, size
+
+
+def bind(ob, rig, size, names, anchors=None, power=5.0):
+    """Weights from the distance to each bone, measured against that body part's thickness."""
+    segs = [(rig.data.bones[n], size[n]) for n in names]
+    groups = {n: ob.vertex_groups.new(name=n) for n in names}
+    for v in ob.data.vertices:
+        p = anchors[v.index] if anchors else v.co
+        best = []
+        for b, r in segs:
+            if b.name[-2:] == ".L" and p.x < 0.15 or b.name[-2:] == ".R" and p.x > -0.15:
+                continue
+            a, d = b.head_local, b.tail_local - b.head_local
+            t = min(1, max(0, (p - a).dot(d) / d.length_squared))
+            best.append((1 / (((p - a - d * t).length / r) ** power + 1e-4), b.name))
+        best = sorted(best, reverse=True)[:4]
+        total = sum(w for w, _ in best)
+        for w, name in best:
+            if w / total > .01:
+                groups[name].add([v.index], w / total, "REPLACE")
+    ob.parent = rig
+    ob.modifiers.new("Armature", "ARMATURE").object = rig
+
+
+# ---------------------------------------------------------------- materials
+def material(name, base, rough, spec=.45, scales=0.0):
+    m = bpy.data.materials.new(name)
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    b = n["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (*base, 1)
+    b.inputs["Roughness"].default_value = rough
+    b.inputs["Specular IOR Level"].default_value = spec
+    m.diffuse_color = (*[c * 2 for c in base], 1)
+    if scales:
+        rest = n.new("ShaderNodeAttribute")
+        rest.attribute_name = "rest"                              # scales stay fixed to the skin
+        v = n.new("ShaderNodeTexVoronoi")
+        v.feature, v.inputs["Scale"].default_value = "DISTANCE_TO_EDGE", scales
+        l.new(rest.outputs["Vector"], v.inputs["Vector"])
+        cell = n.new("ShaderNodeTexVoronoi")
+        cell.inputs["Scale"].default_value = scales
+        l.new(rest.outputs["Vector"], cell.inputs["Vector"])
+        ramp = n.new("ShaderNodeMapRange")
+        ramp.inputs["From Max"].default_value = .16
+        l.new(v.outputs[0], ramp.inputs[0])
+        bump = n.new("ShaderNodeBump")
+        bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = .75, .06
+        off = n.new("ShaderNodeVectorMath")
+        off.operation = "SUBTRACT"
+        l.new(rest.outputs["Vector"], off.inputs[0])
+        l.new(cell.outputs["Position"], off.inputs[1])
+        lean = n.new("ShaderNodeVectorMath")
+        lean.operation = "DOT_PRODUCT"
+        lean.inputs[1].default_value = (0, .75 * scales * .6, -.66 * scales * .6)
+        l.new(off.outputs[0], lean.inputs[0])
+        add = n.new("ShaderNodeMath")
+        add.operation = "MULTIPLY_ADD"
+        add.inputs[1].default_value = .45
+        l.new(ramp.outputs[0], add.inputs[0])
+        l.new(lean.outputs["Value"], add.inputs[2])
+        l.new(add.outputs[0], bump.inputs["Height"])
+        l.new(bump.outputs[0], b.inputs["Normal"])
+        tone = n.new("ShaderNodeMapRange")                        # each scale a little different
+        tone.inputs["To Min"].default_value, tone.inputs["To Max"].default_value = rough - .10, rough + .14
+        l.new(cell.outputs["Color"], tone.inputs[0])
+        l.new(tone.outputs[0], b.inputs["Roughness"])
+    return m
+
+
+def wrinkles(m):
+    """Fine creases for the wing skin."""
+    n, l = m.node_tree.nodes, m.node_tree.links
+    rest = n.new("ShaderNodeAttribute")
+    rest.attribute_name = "rest"
+    tex = n.new("ShaderNodeTexNoise")
+    tex.inputs["Scale"].default_value, tex.inputs["Detail"].default_value = 2.2, 6
+    tex.inputs["Distortion"].default_value = 1.2
+    bump = n.new("ShaderNodeBump")
+    bump.inputs["Strength"].default_value, bump.inputs["Distance"].default_value = .6, .12
+    l.new(rest.outputs["Vector"], tex.inputs["Vector"])
+    l.new(tex.outputs[0], bump.inputs["Height"])
+    l.new(bump.outputs[0], n["Principled BSDF"].inputs["Normal"])
+    glow, mix = n.new("ShaderNodeBsdfTranslucent"), n.new("ShaderNodeMixShader")   # low sun through thin skin
+    glow.inputs[0].default_value, mix.inputs[0].default_value = (.075, .048, .034, 1), .30
+    l.new(n["Principled BSDF"].outputs[0], mix.inputs[1])
+    l.new(glow.outputs[0], mix.inputs[2])
+    l.new(mix.outputs[0], n["Material Output"].inputs[0])
+
+
+def remember_rest(ob):
+    at = ob.data.attributes.new("rest", "FLOAT_VECTOR", "POINT")
+    at.data.foreach_set("vector", [c for v in ob.data.vertices for c in v.co])
+
+
+def build():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    s = bpy.context.scene
+    s.unit_settings.system = "METRIC"
+    coll = bpy.data.collections.new("CH_tairn")
+    s.collection.children.link(coll)
+    skin = material("MAT_tairn_scales", (.0092, .0093, .0102), .60, .28, 5.0)
+    horn = material("MAT_tairn_horn", (.011, .010, .010), .52, .32)
+    teeth = material("MAT_tairn_teeth", (.20, .17, .13), .4)
+    eye = material("MAT_tairn_eye", (.55, .27, .03), .22, .6)
+    membrane = material("MAT_tairn_membrane", (.0075, .007, .0075), .62, .30)
+    wrinkles(membrane)
+    horns = material("MAT_tairn_horns", (.040, .035, .029), .50, .35)
+    mats = [skin, horn, teeth, eye, horns]
+    rig, size = skeleton(coll)
+    names = [b.name for b in rig.data.bones if b.use_deform]
+    trunk = [n for n in names if not n.startswith("wing")]
+    body = body_mesh(coll, mats)
+    remember_rest(body)
+    bind(body, rig, size, trunk)
+    det, anchors = details(coll, mats, body)
+    remember_rest(det)
+    bind(det, rig, size, names, anchors, 9.0)
+    parts = [body, det]
+    for sgn, x in ((1, "L"), (-1, "R")):
+        w = [n for n in names if n.startswith("wing") and n.endswith(x)]
+        bones, sk = wing(coll, mats, sgn)
+        sk.data.materials[0] = membrane
+        for ob in (bones, sk):
+            remember_rest(ob)
+            bind(ob, rig, size, w + ["chest"], power=4.0)
+            parts.append(ob)
+        t = sk.modifiers.new("Thickness", "SOLIDIFY")
+        t.thickness, t.offset = .035, 0
+    big = Matrix.Scale(SCALE, 4)
+    rig.data.transform(big)
+    for ob in parts:
+        ob.data.transform(big)
+    # Light version for the laptop: same skeleton, few faces
+    light = bpy.data.collections.new("CH_tairn_laptop")
+    coll.children.link(light)
+    flat = material("MAT_tairn_laptop", (.03, .03, .035), .6)
+    for ob, ratio in zip(parts, (.007, .04, .05, .05, .05, .05)):
+        lo = ob.copy()
+        lo.data = ob.data.copy()
+        lo.name = ob.name.replace("GEO_", "LOW_")
+        lo.modifiers.clear()
+        light.objects.link(lo)
+        dm = lo.modifiers.new("d", "DECIMATE")
+        dm.ratio = ratio
+        with bpy.context.temp_override(object=lo, active_object=lo):
+            bpy.ops.object.modifier_apply(modifier="d")
+        lo.data.materials.clear()
+        lo.data.materials.append(flat)
+        lo.modifiers.new("Armature", "ARMATURE").object = rig
+        lo.hide_render = True
+        ob.hide_viewport = True
+    count = lambda pre: sum(len(o.data.polygons) for o in bpy.data.objects if o.name.startswith(pre))
+    print("TAIRN final faces", count("GEO_"), "laptop faces", count("LOW_"), "bones", len(rig.data.bones))
+    return rig
+
+
+if __name__ == "__main__":
+    build()
+    bpy.ops.wm.save_as_mainfile(filepath=sys.argv[sys.argv.index("--") + 1], compress=True)
