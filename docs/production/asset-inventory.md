@@ -31,7 +31,7 @@ All Tairn rows stay blocked until the owner approves them. Drafts are not finish
 
 | Asset | Priority | Status | What exists | What is missing | Origin |
 |---|---|---|---|---|---|
-| Tairn 3D model | Critical | [!] | Draft `tairn_model_v001.blend`: 186,944 faces, plus a 4,315-face laptop version | Approval of the look (B2). Too simple for close-ups | Script |
+| Tairn 3D model | Critical | [!] | Draft `tairn_model_v001.blend`; `tairn_model_v002.blend` tests a rebuilt, broader head | Approval of the new head, then the whole look (B2). Too simple for close-ups | Script |
 | Tairn rig | Critical | [!] | Draft, 42 bones, in the same file | Test beyond one standing pose (B3). No flight, walk, wing-fold or face controls | Script |
 | Tairn animation | Critical | [!] | Draft, 192 frames, in `sh010_anim_v001.blend` | Owner's review (B4); movements set by the shotlist (B1) | Script |
 | Tairn materials and scales | High | [!] | Draft: black scales, dark wing skin, horns | Approval; test at final size | Script |
