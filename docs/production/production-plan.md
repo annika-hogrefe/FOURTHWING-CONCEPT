@@ -262,8 +262,8 @@ models are not stored; the script rebuilds each in under a minute.
 | Shot | Content | Length | Scene file |
 | --- | --- | --- | --- |
 | 1. The gathering | **Only the soldiers, no dragons**, with Basgiath War College behind them. Camera rises from between the heads until the size of the crowd shows | 3 s | `sh005_gathering_test_v003` |
-| 2. The take-off | Approved ridge view and head raise (old SHOT 01); he crouches, opens his wings and leaps as lightning strikes. The camera turns over his shoulder and flies with him (old SHOT 03) above the gathering | 10.5 s | `sh010_take_test_v003` |
-| 3. Overhead | The soldiers again; he comes from far away leading the others (old SHOT 02); the camera tilts up and the film ends as he passes above our heads | 10 s | `sh020_overhead_test_v002` |
+| 2. The take-off | Approved ridge view and head raise (old SHOT 01); he crouches, opens his wings and leaps as lightning strikes. The camera turns over his shoulder and flies with him (old SHOT 03) above the gathering | 10.5 s | `sh010_take_test_v004` |
+| 3. Overhead | The soldiers again; he comes from far away leading the others (old SHOT 02); he comes in low, bends his head down to us, and the film ends as he passes close above our heads | 10 s | `sh020_overhead_test_v003` |
 
 Total 23.5 seconds, 564 frames. The owner approved this length on 25 December 2026. It replaces the earlier
 10-20 second scope.
@@ -290,8 +290,16 @@ Tairn in formation, and he is clearly their leader**.
   on massive footings, with a rounded academic wing, a rotunda, dorms over the cliff and a turret where a fire always
   burns; the thin parapet between them. The gothic spires, lit windows and exact layout are our own choice. The
   owner's two fan pictures were used for mood only.
+- **Notes on `rough_cut_v004`** (owner, 25 December 2026): "Otherwise it's good." Changed after it: Tairn much closer at
+  the end, so his details show; faster and stronger wingbeats that fit his speed; dust to show his power.
+  - Wingbeats now take about 1.5 seconds (3 before), with a hard, quick stroke down and half-closed wings on the way up.
+    He beats all the way through shots 2 and 3 instead of gliding.
+  - In shot 3 he wears his real materials, with a cold light from below that touches only him. At the last frame he is
+    10 m from the camera.
+  - Dust and grit burst off the ridge at the leap; each stroke rolls dust over the soldiers. Flat soft cards, no
+    simulation.
 - Rain is simple geometry around the camera, no simulation. The far valley floor appears during the flash.
-- Measured at sampled frames, the camera stays at least 15 m from Tairn, and the other dragons' centres at least
+- Measured at sampled frames, the camera stays at least 10 m from Tairn, and the other dragons' centres at least
   41 m from the camera and 63 m from his.
 
 **Draft quality only:** block people, simple dragon shapes, plain sky in shots 1 and 3. Their light and sky do not

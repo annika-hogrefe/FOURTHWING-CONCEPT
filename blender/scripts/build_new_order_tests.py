@@ -102,7 +102,7 @@ def flock(s, dragons, first=1):
             outer = part(f"OTHER_{k:02}_outer", me[PARTS[i + 2]], inner)
             outer.location = (side * 15, -7, 0)
             wings.append((side, inner, outer))
-        pace, phase, rest = rng.uniform(3.4, 4.6) * (.42 / size) ** .5, rng.uniform(0, 6.28), rng.uniform(0, 6.28)
+        pace, phase, rest = rng.uniform(4.8, 6.2) * (.42 / size) ** .5, rng.uniform(0, 6.28), rng.uniform(0, 6.28)
         for f in range(1 - 4, s.frame_end + 8, 4):
             t = (f - 1) / 24
             work = .45 + .55 * math.sin(t * .8 + rest)                # beats for a while, then glides
@@ -301,11 +301,12 @@ def valley(yaw, place):
     g.materials.append(ground)
     o = bpy.data.objects.new("ENV_valley_floor", g)
     o.location.z = floor - .05
+    o.visible_shadow = False                                      # its edge would draw a thin line on the far half
     coll.objects.link(o)
     behind = o.copy()                                             # the far side; appears inside the flash, never in the approved view
     behind.name, behind.data = "ENV_valley_floor_behind", g.copy()
     behind.data.clear_geometry()
-    behind.data.from_pydata([(-4000, -30, -.2), (4000, -30, -.2), (4000, 4000, -.2), (-4000, 4000, -.2)], [], [(0, 1, 2, 3)])
+    behind.data.from_pydata([(-4000, -90, -.2), (4000, -90, -.2), (4000, 4000, -.2), (-4000, 4000, -.2)], [], [(0, 1, 2, 3)])
     coll.objects.link(behind)
     for f, v in ((1, True), (177, False)):
         behind.hide_render = v
@@ -474,7 +475,7 @@ def take(s, source):
                         c.extrapolation = "LINEAR"                 # clouds and slow camera push go on
     bpy.context.view_layer.update()
     # Feet hold the rock until he leaves it
-    hold = [(140, 1.0), (183, 1.0), (190, 0.0)]
+    hold = [(140, 1.0), (178, 1.0), (185, 0.0)]
     for leg in ("front", "back"):
         for x in "LR":
             foot = rig.pose.bones[f"{leg}_foot.{x}"]
@@ -490,13 +491,14 @@ def take(s, source):
                     c.keyframe_insert("influence", frame=f)
     ahead = Vector((math.sin(yaw), -math.cos(yaw), 0))
     opened = {"wing_arm": (150, 170), "wing_fore": (152, 173), "wing_finger": (155, 177), "wing_tip": (158, 180)}
-    beat = [(140, 0), (171, 46), (198, -27), (226, 13), (250, -9), (276, 8), (310, 5)]
-    height = [(140, 0), (174, -1.9), (178, -1.7), (236, 24), (310, 17)]
+    beat = [(140, 0), (171, 46), (187, -24), (207, 40), (221, -28), (243, 32), (257, -22), (279, 26), (293, -20), (315, 24)]
+    height = [(140, 0), (174, -1.9), (178, -1.7), (236, 17), (310, 10)]
+    heave = [(180, 0), (192, 1.0), (211, -1.3), (225, 1.3), (247, -1.1), (261, 1.1), (283, -1.0), (297, 1.0)]     # each stroke lifts him
     nose = [(140, 0), (172, -5), (192, 19), (230, 7), (262, 3), (310, 3)]
 
     def position(f):
         gone = sum(26 / 24 * at([(176, 0), (226, 1)], g + .5) for g in range(176, int(f)))
-        return place + ahead * gone + Vector((0, 0, at(height, f) + .8 * math.sin((f - 178) / 9) * at([(230, 0), (250, 1)], f)))
+        return place + ahead * gone + Vector((0, 0, at(height, f) + at(heave, f) + 7 * at([(177, 0), (196, 1)], f)))
     last, wings = {}, [b for b in rig.pose.bones if b.name.startswith("wing")]
     legs = [b for b in rig.pose.bones if b.name.startswith(("front_upper", "front_lower", "back_upper", "back_lower"))]
     necks = [b for b in rig.pose.bones if b.name.startswith("neck") or b.name == "head"]
@@ -505,7 +507,7 @@ def take(s, source):
     for f in [1, 60] + list(range(100, s.frame_end + 7, STEP)):
         def openness(n):
             a, b = opened[n.rstrip("_1234")]
-            half = .16 * math.exp(-((f - 206) / 9) ** 2)
+            half = sum(k * math.exp(-((f - u) / 6) ** 2) for u, k in ((197, .20), (232, .16), (268, .12)))
             return at([(a, 0), (b, 1)], f) - half * ("finger" in n or "tip" in n)
 
         def raised(n):
@@ -514,7 +516,7 @@ def take(s, source):
             bend = {"wing_arm": 0, "wing_fore": -1.5, "wing_finger": -5, "wing_tip": -11}[n.rstrip("_1234")]
             air = at([(172, 0), (186, 1)], f)
             settle = at([(70, 0), (112, -2.2), (152, .4)], f) if f < 150 else 0
-            return at(beat, f - late * .5) * {0: 1, 3: 1.05, 6: 1.1, 9: 1.1}[late] + bend * speed(f - late) * air + settle
+            return at(beat, f - late * .3) * {0: 1, 3: 1.05, 6: 1.1, 9: 1.1}[late] + .38 * bend * speed(f - late * .4) * air + settle
         tairn_wings.set_wings(rig, openness, raised)
         flight.key_bones(wings, f, last, True)
         rig.location = position(f)
@@ -551,6 +553,7 @@ def take(s, source):
         bpy.data.objects[name].hide_render = True                 # the college stands here instead
     basgiath(place + ahead * 1230 + Vector((0, 0, -46 - place.z)), 1.2, (.66, .72, .77), yaw + math.pi)
     lightning(s)
+    leap_dust(s, place, Matrix.Rotation(yaw, 3, "Z"))
     turned = Matrix.Rotation(yaw, 3, "Z")
 
     def follower(n, side, behind, up):
@@ -566,16 +569,150 @@ def take(s, source):
     flock(s, [(follower(n, *w[:3]), w[3]) for n, w in enumerate(wedge())], 164)
 
 
+def dust(s, puffs, colour):
+    """Soft clouds on flat cards that face the camera. No simulation.
+
+    puffs: (start, speed in metres per second, first size, last size, birth frame, life in frames, strength)."""
+    m = bpy.data.materials.new("MAT_FX_dust")
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    n.clear()
+    uv, off, far, tex, info, low, cloud, thick, glow, clear, mix, out = (n.new("ShaderNode" + k) for k in (
+        "TexCoord", "VectorMath", "VectorMath", "TexNoise", "ObjectInfo", "MapRange", "MapRange", "Math", "Emission", "BsdfTransparent", "MixShader", "OutputMaterial"))
+    much, wide = n.new("ShaderNodeMath"), n.new("ShaderNodeMath")
+    off.operation, off.inputs[1].default_value = "SUBTRACT", (.5, .5, 0)
+    far.operation, thick.operation, much.operation = "LENGTH", "MULTIPLY", "MULTIPLY"
+    wide.operation, wide.inputs[1].default_value = "MULTIPLY", 60
+    tex.noise_dimensions, tex.inputs["Scale"].default_value, tex.inputs["Detail"].default_value = "4D", 3.2, 6
+    low.interpolation_type = cloud.interpolation_type = "SMOOTHSTEP"
+    low.inputs[1].default_value, low.inputs[2].default_value, low.inputs[3].default_value, low.inputs[4].default_value = .10, .48, 1, 0
+    cloud.inputs[1].default_value, cloud.inputs[2].default_value = .36, .70
+    glow.inputs[0].default_value = (*colour, 1)
+    for a, b in ((uv.outputs["UV"], off.inputs[0]), (off.outputs[0], far.inputs[0]), (far.outputs["Value"], low.inputs[0]), (uv.outputs["UV"], tex.inputs["Vector"]),
+                 (info.outputs["Random"], wide.inputs[0]), (wide.outputs[0], tex.inputs["W"]), (tex.outputs[0], cloud.inputs[0]), (low.outputs[0], thick.inputs[0]),
+                 (cloud.outputs[0], thick.inputs[1]), (thick.outputs[0], much.inputs[0]), (info.outputs["Alpha"], much.inputs[1]), (much.outputs[0], mix.inputs[0]),
+                 (clear.outputs[0], mix.inputs[1]), (glow.outputs[0], mix.inputs[2]), (mix.outputs[0], out.inputs[0])):
+        l.new(a, b)
+    me = bpy.data.meshes.new("dust_card")
+    me.from_pydata([(-.5, -.5, 0), (.5, -.5, 0), (.5, .5, 0), (-.5, .5, 0)], [], [(0, 1, 2, 3)])
+    for q, c in zip(me.uv_layers.new().data, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        q.uv = c
+    me.materials.append(m)
+    coll = bpy.data.collections.new("FX_dust")
+    s.collection.children.link(coll)
+    for k, (start, speed, small, big, birth, life, strength) in enumerate(puffs):
+        o = bpy.data.objects.new(f"FX_dust_{k:03}", me)
+        coll.objects.link(o)
+        o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
+        c = o.constraints.new("TRACK_TO")
+        c.target, c.track_axis, c.up_axis = s.camera, "TRACK_Z", "UP_Y"
+        for i in range(0, 13):
+            t = i / 12
+            f, sec = birth + life * t, life * t / 24
+            o.location = start + speed * .8 * (1 - math.exp(-sec / .8))              # shoots out, then slows
+            o.scale = (small + (big - small) * (1 - (1 - t) ** 2),) * 3
+            o.color = (1, 1, 1, strength * min(1, t * 6) * (1 - t) ** 1.3)
+            for path in ("location", "scale", "color"):
+                o.keyframe_insert(path, frame=f)
+        for f, v in ((birth - 1, True), (birth, False), (birth + life, True)):
+            o.hide_render = v
+            o.keyframe_insert("hide_render", frame=f)
+    s.cycles.transparent_max_bounces = 40
+
+
+def leap_dust(s, place, turned):
+    """His first stroke blasts dust and grit off the ridge."""
+    rng, puffs = random.Random(12), []
+    for i in range(64):
+        a, late = rng.uniform(0, 2 * math.pi), rng.uniform(0, 9)
+        out = Vector((math.cos(a), math.sin(a), 0))
+        puffs.append((place + out * rng.uniform(5, 15) + Vector((0, 0, rng.uniform(-2.5, .5))),
+                      out * rng.uniform(14, 34) + Vector((0, 0, rng.uniform(1, 7))), rng.uniform(3, 6), rng.uniform(15, 28), 172 + late, rng.uniform(34, 56), rng.uniform(.8, 1.3)))
+    dust(s, puffs, (.150, .150, .152))
+    # Grit: small stones thrown outwards, falling again
+    v = [(1, 0, 0), (-.8, .3, 0), (0, 1, .2), (.1, -.9, 0), (0, 0, .7), (.2, 0, -.8)]
+    me = bpy.data.meshes.new("grit")
+    me.from_pydata(v, [], [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)])
+    me.materials.append(bpy.data.materials["MAT_grey_infantry"])
+    for k in range(70):
+        a = rng.uniform(0, 2 * math.pi)
+        o = bpy.data.objects.new(f"FX_grit_{k:02}", me)
+        bpy.data.collections["FX_dust"].objects.link(o)
+        o.scale = (rng.uniform(.10, .38),) * 3
+        out, up, birth = Vector((math.cos(a), math.sin(a), 0)), rng.uniform(5, 15), 173 + rng.uniform(0, 6)
+        begin, fast = place + out * rng.uniform(4, 12), rng.uniform(8, 26)
+        for i in range(12):
+            t = i * 3 / 24
+            o.location = begin + out * fast * t + Vector((0, 0, up * t - 4.9 * t * t))
+            o.rotation_euler = (t * 9, t * 7, k)
+            o.keyframe_insert("location", frame=birth + i * 3)
+            o.keyframe_insert("rotation_euler", frame=birth + i * 3)
+        for f, h in ((1, True), (birth, False), (birth + 33, True)):
+            o.hide_render = h
+            o.keyframe_insert("hide_render", frame=f)
+
+
+def power_pose(rig, f, arm, ups, lift, nose, look=0):
+    """Fast, strong beats: a hard stroke down, wings half closed on the way up, fingers bent by the air."""
+    p, at_, turn = rig.pose.bones, at, flight.turn
+    fold = sum(math.exp(-((f - u) / 6.0) ** 2) for u in ups)
+    push = lambda g: (at_(arm, g + 1) - at_(arm, g - 1)) / 2
+    for x, k in (("L", 1), ("R", -1)):
+        g = f - (0 if x == "L" else .5)                           # never perfectly mirrored
+        turn(p[f"wing_arm.{x}"], y=-k * at_(arm, g), z=k * 11 * fold)
+        turn(p[f"wing_fore.{x}"], y=-k * (.32 * at_(arm, g - 2) + .7 * push(g - 1.5)), z=-k * 19 * fold)
+        for i in range(1, 5):
+            turn(p[f"wing_finger_{i}.{x}"], y=k * 1.5 * push(g - 2.5 - i * .3), z=k * (17 - 2.5 * i) * fold)
+            turn(p[f"wing_tip_{i}.{x}"], y=-k * (-2.7 * push(g - 4 - i * .4) + 1.2 * math.sin(f / 4 + i)))
+        for part, v in (("front_upper", .8), ("back_upper", 1.1), ("back_lower", .8)):
+            turn(p[f"{part}.{x}"], x=v * push(f - 3 - (x == "R")))
+    for i in range(1, 6):                                         # the neck keeps the head steady
+        turn(p[f"neck_{i}"], x=(nose - 5) * .22 + 2.6 + .30 * at_(lift, f - i) + 4.0 * look)
+    turn(p["head"], x=5 - .5 * at_(lift, f - 3) + 4 * look)              # look: he bends down towards us
+    turn(p["jaw"], x=-8)
+    for i in range(1, 7):
+        turn(p[f"tail_{i}"], x=(.6 + .25 * i) * at_(lift, f - 3 - 2.5 * i), z=(.4 + .25 * i) * math.sin((f - 5 * i) / 22))
+
+
+def misty_scales(s, rig):
+    """His real scales, fading into the same mist as everything else when he is far away."""
+    done = {}
+    for o in s.objects:
+        if o.parent != rig or o.type != "MESH" or o.name.startswith("LOW_"):
+            continue
+        for slot in o.material_slots:
+            old = slot.material
+            if old.name not in done:
+                m = done[old.name] = old.copy()
+                n, l = m.node_tree.nodes, m.node_tree.links
+                out = next(q for q in n if q.type == "OUTPUT_MATERIAL" and q.is_active_output)
+                skin = out.inputs[0].links[0].from_socket
+                cam, fade, mist, mix = (n.new(k) for k in ("ShaderNodeCameraData", "ShaderNodeMapRange", "ShaderNodeEmission", "ShaderNodeMixShader"))
+                fade.interpolation_type = "SMOOTHSTEP"
+                fade.inputs[1].default_value, fade.inputs[2].default_value, fade.inputs[4].default_value = 45, 720, .93
+                mist.inputs[0].default_value = (.36, .40, .44, 1)
+                for a, b in ((cam.outputs["View Distance"], fade.inputs[0]), (fade.outputs[0], mix.inputs[0]), (skin, mix.inputs[1]), (mist.outputs[0], mix.inputs[2]), (mix.outputs[0], out.inputs[0])):
+                    l.new(a, b)
+            slot.link = "OBJECT"
+            slot.material = done[old.name]
+
+
 def overhead(s, source):
-    """The soldiers again; he comes from far away over them; the camera tilts up until he passes above our heads."""
+    """The soldiers again; he comes from far away over them, beating hard, and passes low above our heads."""
     no_marker()
     stand_down(s)
-    rig = flight.link(source)
+    rig = flight.link(source, None)
+    misty_scales(s, rig)
     s.frame_end = 240
-    # Two heavy beats on the long way in, then the glide
-    flight.ARM = flight.ARM[:4] + [(130, 5), (152, 25), (186, -15), (222, 8), (262, 5)]
-    flight.LIFT = flight.LIFT[:4] + [(134, 0), (156, -1.3), (190, 1.6), (226, -.4), (262, 0)]
-    flight.PITCH = flight.PITCH[:4] + [(134, 5), (156, 7), (188, 3), (224, 5.5), (262, 4)]
+    period, down = 36, 14                                         # frames for one beat, and for the stroke down
+    tops = [-40 + period * i for i in range(9)]
+    high = {i: 40 for i in range(9)}
+    low = {i: -27 for i in range(9)}
+    low[7] = -13                                                  # the last stroke, right above us
+    arm = [k for i, t in enumerate(tops) for k in ((t, high[i]), (t + down, low[i]))]
+    lift = [k for t in tops for k in ((t + 4, -1.5), (t + down + 5, 1.5))]
+    pitch = [k for t in tops for k in ((t + 3, 7.5), (t + down + 4, 3))]
+    ups = [t + down + (period - down) * .5 for t in tops]
     fly = empty("CTRL_tairn_flight", "CH_layout")
     rig.parent, rig.location = fly, (0, 0, -10.5)
     cam = s.camera
@@ -583,24 +720,50 @@ def overhead(s, source):
     cam.data.lens = 28
     bones, last = flight.flying_bones(rig), {}
 
-    def path(f):
-        d = 302 - 29.4 * (f - 1) / 24
-        return Vector((d * .10, d, 38 + 3 * at([(1, 0), (230, 1)], f) + at(flight.LIFT, f)))
-    flock(s, [((lambda f, w=w: path(f) + Vector((w[0], w[1], w[2]))), w[3]) for w in wedge()])   # he leads, they follow
-    for f in range(1 - STEP, s.frame_end + 2 * STEP, STEP):
-        here = path(f)
+    def course(f):
+        d = 316 - 29.4 * (f - 1) / 24
+        return Vector((d * .10, d, 40 - 22.5 * at([(60, 0), (222, 1)], f)))                     # comes down low over us
+    path = lambda f: course(f) + Vector((0, 0, at(lift, f)))
+    flock(s, [((lambda f, w=w: course(f) + Vector((w[0], w[1], w[2] + 22.5 * at([(60, 0), (222, 1)], f)))), w[3]) for w in wedge()])
+    for f in range(-1, s.frame_end + 6, 2):
+        here, nose = path(f), at(pitch, f)
         fly.location = here
-        fly.rotation_euler = (math.radians(-at(flight.PITCH, f)), math.radians(at(flight.ROLL, f)), math.radians(-6))
-        flight.pose(rig, f)
+        fly.rotation_euler = (math.radians(-nose), math.radians(1.5 * math.sin(f / 31)), math.radians(-6))
+        power_pose(rig, f, arm, ups, lift, nose, at([(165, 0), (222, 1)], f))
         eye = Vector((0, 0, 4.2 + .5 * f / 240))
-        aim = path(f - 3) + Vector((0, -9, 0)) - eye              # follows his chest, a little late
-        follow = math.degrees(math.atan2(aim.z, max(1, aim.y)))
+        aim = course(f - 1) + Vector((-1.5, -15, 0)) + Vector((0, 0, 5.0)) * at([(222, 0), (240, 1)], f) - eye   # follows his head and chest
+        follow = math.degrees(math.atan2(aim.z, aim.y))
         rest = 2.5 + 6 * at([(16, 0), (84, 1)], f)               # first the soldiers, then the sky
-        up = rest + (follow - rest) * at([(128, 0), (204, 1)], f)
-        cam.location, cam.rotation_euler = eye, (math.radians(90 + min(up, 84)), 0, 0)
+        up = rest + (min(follow, 78) - rest) * at([(136, 0), (208, 1)], f)
+        shake = sum(math.exp(-max(0, f - b) / 7) * (f >= b) * k for b, k in ((tops[6] + 12, .25), (tops[7] + 12, .7)))
+        cam.location = eye
+        cam.rotation_euler = (math.radians(90 + up + shake * math.sin(f * 1.9)), 0, math.radians(shake * .7 * math.sin(f * 2.7)))
         for o, p in ((fly, "location"), (fly, "rotation_euler"), (cam, "location"), (cam, "rotation_euler")):
             o.keyframe_insert(p, frame=f)
         flight.key_bones(bones, f, last)
+    only = bpy.data.collections.new("LGT_only_tairn_below")       # light on his underside, for him alone
+    for o in s.objects:
+        if o.parent == rig and o.name.startswith("GEO_"):
+            only.objects.link(o)
+    for name, angle, power, colour, soft in (("LGT_below_side", (-.85, -.45, -.30), 4.5, (.80, .88, 1), 5), ("LGT_below_soft", (.45, -.6, -.65), 1.3, (.8, .88, 1), 50)):
+        d = bpy.data.lights.new(name, "SUN")
+        d.energy, d.color, d.angle = power, colour, math.radians(soft)
+        o = bpy.data.objects.new(name, d)
+        o.rotation_euler = Vector(angle).to_track_quat("Z", "Y").to_euler()
+        o.light_linking.receiver_collection = o.light_linking.blocker_collection = only      # the ground must not block it
+        bpy.data.collections["LGT_sh020"].objects.link(o)
+    # Every stroke rolls dust out over the soldiers
+    rng, puffs = random.Random(9), []
+    for i, t in enumerate(tops):
+        b = t + down - 3
+        if not 20 < b < 236:
+            continue
+        for k in range(22):
+            side = 1 if k % 2 else -1
+            here = course(b)
+            puffs.append((Vector((here.x + side * rng.uniform(4, 40), here.y + rng.uniform(-24, 16), rng.uniform(1, 5))),
+                          Vector((side * rng.uniform(10, 24), rng.uniform(-14, 4), rng.uniform(1, 4))), rng.uniform(4, 8), rng.uniform(17, 30), b + rng.uniform(0, 5), rng.uniform(40, 62), rng.uniform(.9, 1.5)))
+    dust(s, puffs, (.40, .395, .385))
 
 
 if __name__ == "__main__":
