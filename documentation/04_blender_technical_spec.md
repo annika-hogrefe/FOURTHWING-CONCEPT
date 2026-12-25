@@ -1,7 +1,7 @@
-# Blender technical specification (draft)
+# Blender technical specification
 
-Status: **draft for approval.** Items marked DECISION are not settled.
-The picture settings were approved on 25 December 2026.
+Status: **APPROVED** on 25 December 2026. Performance targets remain provisional until
+tested on the project computer.
 
 ## Software
 
@@ -125,9 +125,9 @@ approval gate. The backup devices or service are still to be chosen.
 
 ## Approval gates
 
-1. Canon table checked against the books
+1. Canon table checked against the books (done: `dragon-canon-audit.md`)
 2. Base models and licences chosen
-3. This specification approved
+3. This specification approved (done)
 4. Wing test
 5. Blockout
 6. Rigs, then animation, lighting, final render and grade
