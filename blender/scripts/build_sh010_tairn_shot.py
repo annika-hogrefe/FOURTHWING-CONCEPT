@@ -12,6 +12,8 @@ import bpy
 from mathutils import Matrix, Vector
 
 YAW = -54                         # degrees; three-quarter view, chest and both wings visible
+CLOUD_DRIFT = .30                 # wind: about 125 m sideways during the shot
+CLOUD_CHANGE = .16                # how much the clouds change shape
 SINK = 0.18                       # metres that the feet press into the broken rock
 
 
@@ -139,9 +141,9 @@ def storm(s):
         for key_, v in (("Scale", 1.0), ("Detail", 7.0), ("Roughness", .50), ("Distortion", 0.0)):
             tex.inputs[key_].default_value = v
         for f, k in ((1, 0.0), (s.frame_end, 1.0)):
-            place.inputs["Location"].default_value = (3.1 + offset[0] - .055 * k, 0, 1.7 + offset[1])
+            place.inputs["Location"].default_value = (3.1 + offset[0] - CLOUD_DRIFT * k, 0, 1.7 + offset[1])
             place.inputs["Location"].keyframe_insert("default_value", frame=f)
-            tex.inputs["W"].default_value = 4.4 + .05 * k
+            tex.inputs["W"].default_value = 4.4 + CLOUD_CHANGE * k
             tex.inputs["W"].keyframe_insert("default_value", frame=f)
         l.new(place.outputs[0], tex.inputs["Vector"])
         return tex.outputs[0]
