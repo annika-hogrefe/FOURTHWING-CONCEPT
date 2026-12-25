@@ -200,7 +200,8 @@ leaves the Continent (around OS ch. 21); the exact chapter is still open.
 | Others in section 6 | No death found before this point; not checked individually | |
 
 Andarna's size here is not given as a fraction. The last estimate, half of Sgaeyl, is from
-IF ch. 59, p. 771. Using it is an ARTISTIC INTERPRETATION requiring approval.
+IF ch. 59, p. 771. **Project decision (approved):** use half of Sgaeyl's size. This is an
+ARTISTIC INTERPRETATION, not a canon measurement for *Onyx Storm*.
 
 ## 8. Unresolved questions
 

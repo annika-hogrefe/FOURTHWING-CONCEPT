@@ -150,7 +150,7 @@ Andarna's current appearance must not be confused with her original golden juven
 **Body**
 - Smaller than Tairn and Sgaeyl.
 - In *Iron Flame*, Violet estimates her at almost two-thirds of Sgaeyl's size when she wakes from the Dreamless Sleep (chapter 38), and later at half (chapter 59). Both are estimates, and the books do not explain the difference.
-- Her size in *Onyx Storm* is not established as a fraction.
+- Her size in *Onyx Storm* is not established as a fraction. This film uses half of Sgaeyl's size. *(Artistic interpretation, approved.)*
 - Her current appearance is adolescent, not fully mature.
 - Her body should retain a sense of individuality rather than looking like a miniature Tairn.
 
@@ -272,7 +272,7 @@ The following hierarchy should guide the models and compositions:
 | Codagh | Largest; about five feet taller than Tairn by Violet's estimate |
 | Tairn | Second largest; main visual presence through framing, not size |
 | Sgaeyl | Very large; smaller than Tairn |
-| Andarna | Between half and two-thirds of Sgaeyl's size in Iron Flame |
+| Andarna | Half of Sgaeyl's size in this film *(artistic interpretation, approved)*; between half and two-thirds in Iron Flame |
 
 The exact dimensions are not established in the books. These are relative production guidelines, not official measurements.
 
