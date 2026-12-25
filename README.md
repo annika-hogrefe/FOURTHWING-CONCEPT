@@ -1,8 +1,13 @@
 # FOURTH WING — THE GATHERING
 
-A cinematic project made in Blender.
+An unofficial, fan-made cinematic short made in Blender, set in the universe of
+Rebecca Yarros's published *Fourth Wing* books. It is not affiliated with or
+endorsed by the author or publisher. The gathering is this project's own
+composition, not an event from the books.
 
-**Status:** project setup. There are no scenes, assets or production scripts yet.
+**Status:** research and pre-production. There are no scenes, assets or
+production scripts yet. See `documentation` for the research and draft
+specification.
 
 ## Folder structure
 
