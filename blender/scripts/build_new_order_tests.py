@@ -235,7 +235,7 @@ def camera_round(s, rig, position, yaw):
     cam.data.dof.focus_object = rig
     for name in ("ENV_haze_tairn", "ENV_mist_front"):             # thin sheets the camera flies through
         o = bpy.data.objects[name]
-        for f, v in ((1, False), (172, True)):
+        for f, v in ((1, False), (177, True)):                   # gone inside the flash
             o.hide_render = v
             o.keyframe_insert("hide_render", frame=f)
 

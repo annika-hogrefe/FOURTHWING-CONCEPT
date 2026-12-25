@@ -280,7 +280,7 @@ Tairn in formation, and he is clearly their leader**.
 - 20 other dragons in shots 2 and 3, a third to a half of Tairn's size, each with its own wingbeat. They fly in an
   arrowhead with Tairn at the point. In shot 2 the camera looks forward past his shoulder, so most of them are behind
   the camera; four climb out of the valley and he overtakes them. None stand in the ranks any more, so standing poses are no longer needed. The final 3-4 body types now need wings that open.
-- **Basgiath War College** (owner, 25 December 2026) stands at the far end of the valley, opposite Tairn's ridge.
+- **Basgiath War College** (owner, 25 December 2026; look approved the same day) stands at the far end of the valley, opposite Tairn's ridge.
   Shot 1 looks towards it. At the end of shot 2 the camera sinks a little and lifts its view until the college appears
   ahead of him; this changes the approved over-the-shoulder framing for the last two seconds. Shot 3 looks the other
   way, towards the ridge, so the college is not in it.

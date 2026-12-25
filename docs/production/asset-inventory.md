@@ -105,7 +105,7 @@ All of this depends on final rendered clips (B1-B5).
 | Riders, light and near versions | High | [ ] | Black in the books |
 | Other dragons, 3-4 body types | Critical | [ ] | **All flying, in formation behind Tairn** (owner, 25 December 2026), so open wings and a wingbeat each. Different tails and colours; no black ones; not recoloured Tairns. Simple shapes stand in for now |
 | Tairn: take-off model | Critical | [~] | `tairn_takeoff_v001.blend`: standing, wings fold and open; rough test |
-| Basgiath War College, background picture | High | [~] | `basgiath_matte_v001.png`, made by our own script; owner reviews |
+| Basgiath War College, background picture | High | [~] | `basgiath_matte_v001.png`, made by our own script; look approved by the owner, 25 December 2026 |
 | Rain | High | [~] | Simple falling geometry; rough test |
 | Lightning strike | High | [~] | Bolt, flash and lit clouds at the leap; rough test |
 | Rain, wind and thunder sound | Medium | [~] | Placeholder made by a script, not in GitHub |
