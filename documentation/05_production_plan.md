@@ -2,6 +2,9 @@
 
 Updated 25 December 2026.
 
+> The current scope and order of work, two shots in 10-20 seconds, are in
+> `docs/production/production-plan.md`. The text below is kept as it was.
+
 ## Production decision
 
 There is no budget for purchased models, paid assets or external 3D artists. The project

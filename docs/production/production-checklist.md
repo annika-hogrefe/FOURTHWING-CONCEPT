@@ -1,8 +1,9 @@
 # FOURTH WING — THE GATHERING
-## Production Checklist · v0.1
+## Production Checklist · v0.2
 
 Based on the project owner's planning document. Status checked against the repository on
 25 December 2026. Assets: [`asset-inventory.md`](asset-inventory.md).
+Plan for both shots: [`production-plan.md`](production-plan.md).
 
 **Status key**
 - [ ] Not started
@@ -10,8 +11,12 @@ Based on the project owner's planning document. Status checked against the repos
 - [x] Complete: the result exists **and** the owner approved it
 - [!] Blocked / needs decision
 
-**Scope:** one or two cinematic clips. **The shotlist is not approved yet, so everything about
-the draft shot `sh010` is provisional**, including its framing, duration, pose and sky.
+**Scope (owner, 25 December 2026):** a film of about 10–20 seconds with at least two distinct shots.
+- **SHOT 01 — THE REVEAL** (`sh010`): Tairn on the ridge. In development.
+- **SHOT 02 — THE GATHERING:** Tairn flying above soldiers, riders and dragons. Planning only.
+
+Content of both shots is set. **Framing, length and details stay provisional until approved.**
+Unless a line names SHOT 02, its status describes SHOT 01.
 
 ---
 
@@ -19,14 +24,15 @@ the draft shot `sh010` is provisional**, including its framing, duration, pose a
 
 | ID | Blocker | Holds up | Needed to clear it |
 | --- | --- | --- | --- |
-| B1 | **No approved shotlist** | All final shot work; the final asset list | Owner finalises and approves 1-2 shots |
+| B1 | **Shot details not approved.** Two shots are defined; camera, length and crowd size of SHOT 02 are open | All SHOT 02 work; the final asset list | Owner answers section 8 of the production plan |
 | B2 | **Tairn model not fully approved.** The head shape is approved (`v002`, 25 December 2026); the rest of his look is not. Too simple for close-ups | B3, B4, final dragon shot | Owner approves the rest of the look, or lists changes. The shotlist must show how close the camera gets |
-| B3 | **Tairn rig unproven.** The draft has 42 bones and has only been used for one standing pose | B4 | Shotlist states what he must do. Flight, walking or fully folding wings would need more rig work and new tests |
-| B4 | **Tairn animation not approved.** A draft exists: breathing, slow head raise, one wing settling | Final dragon shot | Owner reviews the preview; B1-B3 cleared |
-| B5 | **No confirmed way to render the final.** 4K is provisional; the laptop did not complete its render tests | Phase 5 | Owner chooses 1080p or 4K, and where to render |
+| B3 | **Tairn rig unproven.** The draft has 42 bones and has only been used for one standing pose | B4 | Shotlist states what he must do. **SHOT 02 needs flight: fully open wings, more rig work and new tests** |
+| B4 | **Tairn animation not approved.** A draft exists: breathing, slow head raise, one wing settling | Both shots | Owner reviews the SHOT 01 preview. The SHOT 02 flight does not exist |
+| B5 | **No confirmed way to render the final.** 4K is provisional; the laptop did not complete its render tests. One SHOT 01 frame at 4K: 4 min 19 s, 3.7 GB. **SHOT 02 unknown** | Phase 5 | A SHOT 02 test frame, then the owner chooses where to render |
 | B6 | **Blender versions differ.** Approved: 5.2 LTS. Laptop: 5.3.1. The shot has never been opened on the laptop | Work on the laptop | Owner decides on installing 5.2.6; then a test |
 | B7 | **No backup location chosen.** Previews and stills are not in GitHub | Safe archiving | Owner chooses the devices or service |
 | B8 | **No permission or published fan-film policy found** | Public release only | Ask the author or publisher before release |
+| B9 | **No crowd and no other dragons exist** | SHOT 02 | Camera approved, then figures, 3-4 dragon types and a crowd test |
 
 ### DEPENDENCIES
 
@@ -37,19 +43,23 @@ Shotlist (B1) ──> Tairn model (B2) ──> rig (B3) ──> animation (B4) �
 Render decision (B5) ─────────────────────────────────> Final render ──> edit, sound, grade
 ```
 
+SHOT 02 has its own chain: see section 6 of the production plan.
+
 **Critical dependency:** Tairn's model and animation must be resolved before committing to the
 final dragon shot. Changing the model's proportions means checking rig and animation again.
 
 ---
 
 ### PHASE 1 — PRE-PRODUCTION
-- [!] Finalise the shotlist (1–2 cinematic clips). *In development by the owner: B1.*
+- [~] Finalise the shotlist (10–20 seconds, at least two shots). *Two shots defined by the owner;
+  details open: B1.*
 - [~] Agree on the visual direction for each shot. *Misty-ridge look approved for a first shot
-  (`reference-notes.md`). The later storm sky is not approved. Second shot: none defined.*
+  (`reference-notes.md`). The later storm sky is not approved. SHOT 02: proposal only.*
 - [~] Define camera framing, movement and duration. *Provisional draft in `sh010`; depends on B1.*
-- [ ] Define the intended emotional impact of each shot.
-- [ ] Create a technical breakdown for every shot. *Depends on B1.*
-- [ ] Identify shared assets between shots. *Depends on B1.*
+- [~] Define the intended emotional impact of each shot. *SHOT 02: scale, size and power. SHOT 01: a
+  dramatic reveal; not detailed further.*
+- [~] Create a technical breakdown for every shot. *SHOT 02 proposal in the production plan.*
+- [~] Identify shared assets between shots. *First list in the production plan, section 3.*
 
 ### PHASE 2 — ASSET PLANNING
 - [~] Create a complete asset inventory. *v0.1 exists; complete only after B1.*
@@ -82,11 +92,11 @@ final dragon shot. Changing the model's proportions means checking rig and anima
 - [~] Set up materials and lighting. *Draft.*
 - [!] Animate the required movements. *Draft exists; required movements depend on B1-B4.*
 - [~] Set up final camera movements. *Only a draft slow push-in exists.*
-- [~] Render preview frames. *8-second preview v003 rendered at 960 x 540; waiting for review.*
+- [~] Render preview frames. *SHOT 01 preview v004 rendered at 960 x 540; waiting for review.*
 - [ ] Review and adjust the shots.
 
 ### PHASE 5 — FINAL RENDERING
-- [~] Test render settings. *Single 1080p stills only. No 4K frame of the dragon shot tested.*
+- [~] Test render settings. *SHOT 01: 1080p stills and one 4K frame. SHOT 02: nothing tested.*
 - [!] Confirm resolution and aspect ratio. *2.39:1 inside 16:9, 24 fps, Cycles and AgX approved.
   3840 x 2160 approved but provisional: B5.*
 - [!] Render final image sequences. *B1-B5.*
@@ -105,7 +115,7 @@ final dragon shot. Changing the model's proportions means checking rig and anima
 ---
 
 ### PROJECT RULES
-- Keep the scope to one or two strong cinematic clips.
+- Keep the scope to about 10–20 seconds and two strong shots; do not simplify the gathering away.
 - Preserve the approved book-based dragon designs.
 - Use Dune exclusively as a cinematography reference.
 - Prioritise visual quality over technical complexity.
@@ -131,5 +141,6 @@ Nothing was changed in these files. The owner decides whether to update them.
 1. `README.md` says there are no scenes, assets or scripts. There are now drafts of each.
 2. `05_production_plan.md` says Claude will not create the book's dragons and that their owner is
    open. A Tairn draft was later built at the owner's request.
-3. `05_production_plan.md` plans several creatures and flight tests. The scope is now 1-2 clips.
+3. `05_production_plan.md` plans several creatures and flight tests. The scope is now two
+   shots; see `production-plan.md`. A flight test is needed again, for SHOT 02.
 4. `06_low_spec_pipeline.md` is still marked as awaiting approval.
