@@ -261,8 +261,8 @@ models are not stored; the script rebuilds each in under a minute.
 
 | Shot | Content | Length | Scene file |
 | --- | --- | --- | --- |
-| 1. The gathering | **Only the soldiers, no dragons.** Camera rises from between the heads until the size of the crowd shows | 3 s | `sh005_gathering_test_v002` |
-| 2. The take-off | Approved ridge view and head raise (old SHOT 01); he crouches, opens his wings and leaps as lightning strikes. The camera turns over his shoulder and flies with him (old SHOT 03) above the gathering | 10.5 s | `sh010_take_test_v002` |
+| 1. The gathering | **Only the soldiers, no dragons**, with Basgiath War College behind them. Camera rises from between the heads until the size of the crowd shows | 3 s | `sh005_gathering_test_v003` |
+| 2. The take-off | Approved ridge view and head raise (old SHOT 01); he crouches, opens his wings and leaps as lightning strikes. The camera turns over his shoulder and flies with him (old SHOT 03) above the gathering | 10.5 s | `sh010_take_test_v003` |
 | 3. Overhead | The soldiers again; he comes from far away leading the others (old SHOT 02); the camera tilts up and the film ends as he passes above our heads | 10 s | `sh020_overhead_test_v002` |
 
 Total 23.5 seconds, 564 frames. The owner approved this length on 25 December 2026. It replaces the earlier
@@ -280,6 +280,16 @@ Tairn in formation, and he is clearly their leader**.
 - 20 other dragons in shots 2 and 3, a third to a half of Tairn's size, each with its own wingbeat. They fly in an
   arrowhead with Tairn at the point. In shot 2 the camera looks forward past his shoulder, so most of them are behind
   the camera; four climb out of the valley and he overtakes them. None stand in the ranks any more, so standing poses are no longer needed. The final 3-4 body types now need wings that open.
+- **Basgiath War College** (owner, 25 December 2026) stands at the far end of the valley, opposite Tairn's ridge.
+  Shot 1 looks towards it. At the end of shot 2 the camera sinks a little and lifts its view until the college appears
+  ahead of him; this changes the approved over-the-shoulder framing for the last two seconds. Shot 3 looks the other
+  way, towards the ridge, so the college is not in it.
+- The college is one flat picture, `basgiath_matte_v001.png`, made by `build_basgiath_matte.py`; no 3D model is in the
+  film. From *Fourth Wing*, chapters 1-3: the main college cut into the side of Basgiath Mountain, tall battlements
+  round a high keep, a turret on each corner and one with the bells; across a ravine and higher up the Riders Quadrant
+  on massive footings, with a rounded academic wing, a rotunda, dorms over the cliff and a turret where a fire always
+  burns; the thin parapet between them. The gothic spires, lit windows and exact layout are our own choice. The
+  owner's two fan pictures were used for mood only.
 - Rain is simple geometry around the camera, no simulation. The far valley floor appears during the flash.
 - Measured at sampled frames, the camera stays at least 15 m from Tairn, and the other dragons' centres at least
   41 m from the camera and 63 m from his.

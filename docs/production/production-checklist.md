@@ -12,7 +12,7 @@ Plan for both shots: [`production-plan.md`](production-plan.md). SHOT 02 design:
 - [x] Complete: the result exists **and** the owner approved it
 - [!] Blocked / needs decision
 
-**New order (owner, 25 December 2026):** (1) gathering, (2) head raise and take-off, turning over his
+**New order (owner, 25 December 2026):** (1) gathering with Basgiath behind, (2) head raise and take-off, turning over his
 shoulder, (3) overhead flight. Rain, one lightning strike, no dragons in shot 1, and
 the others fly in formation behind Tairn. Rough test only; see section 13 of the production plan. The list below
 uses the earlier shot numbers.

@@ -133,17 +133,58 @@ def wedge():
     return out
 
 
+def basgiath(where, scale, tint, turn=0):
+    """The war college as one flat picture far behind the crowd. where: ground point under the middle of the picture."""
+    here = os.path.dirname(os.path.abspath(__file__))
+    m = bpy.data.materials.new("MAT_basgiath_matte")
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    n.remove(n["Principled BSDF"])
+    pic, col, glow, clear, mix, uv, edge, cut = (n.new("ShaderNode" + k) for k in ("TexImage", "Mix", "Emission", "BsdfTransparent", "MixShader", "SeparateXYZ", "Math", "MapRange"))
+    pic.image = bpy.data.images.load(os.path.normpath(os.path.join(here, "../../assets/environment/basgiath/basgiath_matte_v001.png")))
+    coord, fade, both = n.new("ShaderNodeTexCoord"), n.new("ShaderNodeMath"), n.new("ShaderNodeMath")
+    col.data_type, col.blend_type = "RGBA", "MULTIPLY"
+    col.inputs[0].default_value, col.inputs[7].default_value = 1, (*tint, 1)
+    l.new(coord.outputs["UV"], pic.inputs[0])
+    l.new(coord.outputs["UV"], uv.inputs[0])
+    edge.operation, edge.inputs[1].default_value = "PINGPONG", .5            # 0 at both sides, .5 in the middle
+    l.new(uv.outputs[0], edge.inputs[0])
+    cut.inputs[1].default_value, cut.inputs[2].default_value = 0, .10
+    l.new(edge.outputs[0], cut.inputs[0])
+    fade.operation = both.operation = "MULTIPLY"
+    l.new(cut.outputs[0], fade.inputs[0])
+    l.new(pic.outputs["Alpha"], fade.inputs[1])
+    l.new(pic.outputs[0], col.inputs[6])
+    l.new(col.outputs[2], glow.inputs[0])
+    l.new(fade.outputs[0], mix.inputs[0])
+    l.new(clear.outputs[0], mix.inputs[1])
+    l.new(glow.outputs[0], mix.inputs[2])
+    l.new(mix.outputs[0], n["Material Output"].inputs[0])
+    me = bpy.data.meshes.new("ENV_basgiath")
+    me.from_pydata([(-800, 0, -20), (800, 0, -20), (800, 0, 513.33), (-800, 0, 513.33)], [], [(0, 1, 2, 3)])
+    for q, c in zip(me.uv_layers.new().data, ((0, 0), (1, 0), (1, 1), (0, 1))):
+        q.uv = c
+    me.materials.append(m)
+    o = bpy.data.objects.new("ENV_basgiath", me)
+    o.location, o.scale, o.rotation_euler.z = where, (scale,) * 3, turn
+    o.visible_diffuse = o.visible_glossy = o.visible_shadow = False
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
 def gathering(s, _):
-    """Only the soldiers, no dragons at all. The camera starts between the heads and rises until the size of the gathering shows."""
+    """Only the soldiers, no dragons at all, with Basgiath behind them. The camera starts between the heads and rises until the size of the gathering shows."""
     no_marker()
     stand_down(s)
+    bpy.data.objects["ENV_hills_near"].hide_render = True
+    basgiath((-10, 930, 0), 1.0, (1, 1, 1))
     s.frame_end = 72
     cam = s.camera
     cam.animation_data_clear()
     for f in range(1, 73, STEP):
         k = at([(-20, 0), (78, 1)], f)
         cam.location = (0, 0, 2.3 + 11.7 * k)
-        cam.rotation_euler.x = math.radians(95 - 8 * k)
+        cam.rotation_euler.x = math.radians(95.4 - 3.0 * k)
         cam.keyframe_insert("location", frame=f)
         cam.keyframe_insert("rotation_euler", frame=f)
 
@@ -167,8 +208,12 @@ def camera_round(s, rig, position, yaw):
         rad = r0 + (r1 - r0) * at([(164, 0), (246, 1)], f)
         up = at([(172, old.z), (212, 40), (258, 28)], f) if f >= 172 else old.z
         where = him + Vector((math.cos(ang) * rad, math.sin(ang) * rad, up))
+        rise = at([(236, 0), (280, 1)], f)                          # then the college comes into view ahead of him
+        where += turned @ Vector((2, 10, -4)) * rise
         k = at([(176, 0), (250, 1)], f)
         aim = him + (turned @ Vector((0, -3, 11))).lerp(turned @ look, k)
+        far = where + turned @ Vector((-8.5, -34, -34.9 * math.tan(math.radians(5.2))))
+        aim = aim.lerp(far, rise)
         q = start[f].to_quaternion().slerp((aim - where).to_track_quat("-Z", "Y"), at([(150, 0), (192, 1)], f))
         keys.append((f, where, q, at([(146, 50), (178, 36), (236, 25)], f)))
     act = cam.animation_data.action
@@ -502,6 +547,9 @@ def take(s, source):
                     c.keyframe_points.remove(kp)
     camera_round(s, rig, position, yaw)
     valley(yaw, place)
+    for name in ("ENV_mountain_near.002", "ENV_mountain_far.002", "ENV_mist_far.002"):
+        bpy.data.objects[name].hide_render = True                 # the college stands here instead
+    basgiath(place + ahead * 1230 + Vector((0, 0, -46 - place.z)), 1.2, (.66, .72, .77), yaw + math.pi)
     lightning(s)
     turned = Matrix.Rotation(yaw, 3, "Z")
 
