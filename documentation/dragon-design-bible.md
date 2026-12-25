@@ -1,6 +1,8 @@
 # FOURTH WING — THE GATHERING
 ## Dragon Design Bible
-**Version 1.0 · Canon reference: Fourth Wing, Iron Flame, Onyx Storm**
+**Version 1.1 · Canon reference: Fourth Wing, Iron Flame, Onyx Storm**
+
+Chapter and page references are in `dragon-canon-audit.md`. Entries marked *(Artistic interpretation.)* are design choices, not canon. Production recommendations, colour and material notes, and animation direction are also design guidance unless the audit confirms them.
 
 ### 1. Purpose and visual direction
 
@@ -26,26 +28,28 @@ Dune is a cinematographic reference for composition, atmosphere and scale only. 
 - Colour: black.
 - Breed: Morningstartail.
 - Bonded rider: Violet Sorrengail.
-- Tairn is exceptionally large and is described as the largest dragon on the field by far in *Iron Flame*.
+- Tairn is exceptionally large and is the second-largest dragon on the Continent, after Codagh. *Iron Flame* calls him the largest dragon on the field by far, but only among the dragons present in that scene.
 - His tail combines the bludgeoning power associated with a clubtail with the lethal spikes of a daggertail.
 
 **Physical design**
 
 **Body**
-- Massive, muscular body with a powerful chest and shoulders.
+- Massive, muscular body with a powerful chest and shoulders. *(Artistic interpretation.)*
 - Thick, overlapping scales.
 - Strong neck with prominent pointed spikes running down it like a mane.
 - Pronounced ridges where the neck meets the shoulders.
 - Large forelegs and substantial claws.
 
 **Head**
-- Broad, powerful head.
-- Strong jaw and visible teeth.
-- Yellow eyes.
+- Broad, powerful head. *(Artistic interpretation.)*
+- Strong jaw *(Artistic interpretation.)* and visible teeth.
+- Golden eyes. The yellow eyes in *Fourth Wing* belong to an outdated classroom illusion.
+- Horn shape is not established.
 - His expression should communicate intelligence, age and authority rather than mindless aggression.
 
 **Wings**
 - Enormous wings capable of generating powerful gusts.
+- At least one wing is visibly scarred.
 - Their movement should feel heavy and forceful.
 - Avoid small, bird-like wing movements.
 
@@ -86,8 +90,8 @@ Tairn is the visual anchor of the dragon formation and should receive the most d
 **Body**
 - Large, powerful dragon.
 - Navy-blue scales.
-- Elegant but intimidating proportions.
-- She should look agile and dangerous rather than simply like a smaller copy of Tairn.
+- Elegant but intimidating proportions. *(Artistic interpretation.)*
+- She should look agile and dangerous rather than simply like a smaller copy of Tairn. *(Artistic interpretation.)*
 
 **Head**
 - Glistening blue horns.
@@ -96,11 +100,12 @@ Tairn is the visual anchor of the dragon formation and should receive the most d
 - Wide nostrils and visible teeth.
 
 **Wings**
-- Large wings with a fierce talon at the tip of the upper wing joint.
+- Large wings with a single fierce talon at the tip of each upper wing joint.
 - The wing silhouette should remain recognisable even in backlighting.
 
 **Tail**
 - Daggertail.
+- The tail carries several navy-blue, dagger-like blades at its tip, not a single blade.
 - The tail should be designed as a distinct weapon, with a sharp, lethal profile.
 - Do not give her Tairn's morningstar tail.
 
@@ -110,7 +115,7 @@ Tairn is the visual anchor of the dragon formation and should receive the most d
 - Blue horns should catch the light without appearing artificially luminous.
 
 **Animation direction**
-- More agile and controlled than Tairn.
+- More agile and controlled than Tairn. *(Artistic interpretation.)*
 - Confident, precise turns.
 - Strong but economical wing movements.
 - Her flight should feel coordinated with Tairn's without looking identical.
@@ -124,11 +129,12 @@ Tairn and Sgaeyl should read as a pair when they appear together, while retainin
 ### 4. ANDARNA — Irid Scorpiontail
 
 **Canon identity**
-- Species: Irid.
+- Breed: Irid, the seventh breed.
 - Tail: Scorpiontail.
 - Bonded rider: Violet Sorrengail.
 - Originally a golden feathertail.
 - After accelerated growth, her scales become deeply black with an almost purple, iridescent appearance.
+- Black is her chosen resting colour. As an irid she can change colour and blend into her surroundings.
 - She deliberately chose her scorpiontail when transitioning into adolescence.
 
 **Important distinction**
@@ -139,26 +145,30 @@ Andarna's current appearance must not be confused with her original golden juven
 
 **Body**
 - Smaller than Tairn and Sgaeyl.
-- In *Iron Flame*, she is described as approximately half Sgaeyl's size.
+- In *Iron Flame*, Violet estimates her at almost two-thirds of Sgaeyl's size when she wakes from the Dreamless Sleep (chapter 38), and later at half (chapter 59). Both are estimates, and the books do not explain the difference.
+- Her size in *Onyx Storm* is not established as a fraction.
 - Her current appearance is adolescent, not fully mature.
 - Her body should retain a sense of individuality rather than looking like a miniature Tairn.
 
 **Scales**
 - Deep black.
 - Purple iridescent reflections.
-- Depending on lighting and surroundings, subtle colour shifts may be visible.
+- At rest, subtle colour shifts may be visible. *(Artistic interpretation.)*
+- She can also change colour completely, for example to green or blue, or blend into her surroundings.
 - Avoid making her permanently bright gold or uniformly purple.
 
 **Head and horns**
-- Retain the recognisable rounded character of her earlier appearance.
+- Slightly more rounded snout, kept from her earlier appearance.
+- Golden eyes.
 - Curled horns with a distinctive spiral detail.
 - Do not replace these with generic straight dragon horns.
 
 **Wings**
 - Her wings are particularly important to her design.
-- Her left wing has a structural limitation: it can buckle, and its delicate webbing trembles under strain.
+- Her left wing has a structural limitation: it can buckle, and its delicate webbing trembles under strain, most visibly when she is tired.
 - She is missing a second set of muscles.
-- She can fly, but cannot carry Violet.
+- She can fly independently for limited periods. In *Iron Flame* this is one to two hours before the muscle cramps.
+- Separately, she can never carry a rider, including Violet.
 - She tires more quickly than the larger dragons.
 
 **Tail**
@@ -166,12 +176,12 @@ Andarna's current appearance must not be confused with her original golden juven
 - The design must clearly communicate the transition into her chosen adolescent form.
 
 **Animation direction**
-- More agile and less physically powerful than Tairn and Sgaeyl.
+- Less physically powerful than Tairn and Sgaeyl. The books do not establish that she is more agile.
 - Flight should show effort and limitations.
 - Do not animate her carrying Violet.
 - Do not give her effortless, sustained formation flight.
 - Her left wing should show the established weakness when appropriate.
-- Tairn can assist her and carries her on longer journeys.
+- Tairn can assist her and carries her in a harness on longer journeys.
 
 **Production priority: HIGH.**
 
@@ -186,15 +196,18 @@ Andarna's animation needs particular attention. Her physical limitations are imp
 - Breed: Swordtail.
 - Bonded rider: General Melgren.
 - Eldest of the black dragons' den.
+- Larger than Tairn, and the largest dragon on the Continent. Violet estimates him at about five feet taller than Tairn in *Iron Flame*.
+- Golden eyes.
+- Battle-scarred wings with patchy holes, and scars on his chest scales.
 
 **Physical design**
 
-The books establish his colour, breed and status, but provide fewer specific physical details than they do for Tairn, Sgaeyl and Andarna.
+The books establish his colour, breed, status, relative size, eye colour and scars, but provide fewer specific physical details than they do for Tairn, Sgaeyl and Andarna.
 
 **Design recommendations**
 - Large, imposing black dragon.
 - Distinct Swordtail silhouette.
-- Strong, mature proportions.
+- Strong, mature proportions. *(Artistic interpretation.)*
 - Visually authoritative without simply copying Tairn's anatomy.
 
 **Important**
@@ -240,7 +253,9 @@ Different tail breeds should also be represented.
 - Some dragons should fly in organised formations; others should move independently.
 - Background dragons should not all look like recoloured versions of Tairn.
 
-**Important:** Do not assign unverified colours or breeds to named dragons. Use unnamed background dragons until their individual details have been checked against the books.
+**Important:** Do not assign unverified colours or breeds to named dragons. Use unnamed background dragons until their individual details have been checked against the books. Verified named dragons are listed in section 6 of `dragon-canon-audit.md`; check that each is alive at the chosen point in the story.
+
+At the start of *Fourth Wing*, Tairn and Codagh are the only known adult black dragons, so avoid other black dragons in the background.
 
 ---
 
@@ -250,10 +265,10 @@ The following hierarchy should guide the models and compositions:
 
 | Dragon | Relative scale |
 |---|---|
-| Tairn | Largest visual presence |
-| Sgaeyl | Very large |
-| Codagh | Large; exact comparison not established |
-| Andarna | Approximately half Sgaeyl's size in Iron Flame |
+| Codagh | Largest; about five feet taller than Tairn by Violet's estimate |
+| Tairn | Second largest; main visual presence through framing, not size |
+| Sgaeyl | Very large; smaller than Tairn |
+| Andarna | Between half and two-thirds of Sgaeyl's size in Iron Flame |
 
 The exact dimensions are not established in the books. These are relative production guidelines, not official measurements.
 
@@ -285,9 +300,10 @@ Every main dragon model should ideally have:
 - Tairn is a black Morningstartail.
 - Sgaeyl is a navy-blue Daggertail.
 - Andarna is an Irid Scorpiontail in *Onyx Storm*.
-- Andarna's current scales are black with purple iridescence.
-- Andarna has a weakness in her left wing and cannot carry Violet.
-- Codagh is a black Swordtail.
+- Andarna's resting scales are black with purple iridescence, and she can change colour.
+- Andarna has a weakness in her left wing. She can fly but cannot carry Violet.
+- Codagh is a black Swordtail and is larger than Tairn.
+- Tairn, Sgaeyl, Andarna and Codagh have golden eyes.
 
 **Do not invent:**
 - Exact dragon dimensions.
