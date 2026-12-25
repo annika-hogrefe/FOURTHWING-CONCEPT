@@ -84,4 +84,13 @@ heaviest scenes in the viewport.
 
 ## Results: LAPTOP
 
-**Not measured yet.** To be filled in from the pasted report.
+From the owner's summary, 25 December 2026. Blender 5.3.1, Intel UHD, 8 GB, Windows 11.
+
+| Test | Laptop result |
+| --- | --- |
+| Solid, 50k faces | 9.8 fps |
+| Material Preview, 50k-150k faces | 5.4-6 fps |
+| Material Preview, 300k faces | 4.6 fps |
+| Cycles, EEVEE | Skipped: under 900 MB of free memory |
+
+The full report file was not received. Analysis: `08_laptop_results_analysis.md`.

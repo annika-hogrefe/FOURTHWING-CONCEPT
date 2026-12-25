@@ -50,7 +50,7 @@ on the final version. This must be tested on the first prototype before it is re
 
 ## Budgets on the laptop
 
-Starting limits, to be adjusted after testing.
+> **Superseded** by the measured budgets in `08_laptop_results_analysis.md`, section 4.
 
 | Item | Limit |
 | --- | --- |
@@ -100,7 +100,7 @@ Explore these in order before lowering any approved setting:
 
 1. **Borrow a computer** with an NVIDIA card for the final render.
 2. **SheepIt**, a free volunteer render farm. Reported limits: 2 GB per project, animations
-   only, no custom Python in the file. Support for Blender 5.2 was not confirmed. Files are
+   only, no custom Python in the file. Its news pages report support for Blender 5.2 and 5.3. Files are
    processed on volunteers' computers.
 3. **Fewer samples with denoising**, tested for flicker on dark surfaces.
 4. **Render in layers**, so a heavy shot fits in less memory.
