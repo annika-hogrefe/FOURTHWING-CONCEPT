@@ -1,0 +1,538 @@
+"""Rough tests for the new order of the film: gathering, take-off, overhead. One shot per run; nothing here is final.
+
+  blender -b SCENE --python build_new_order_tests.py -- SHOT TAIRN.blend OUTPUT.blend
+
+"take" is one continuous shot: head raise, take-off, lightning, camera round to his shoulder, glide.
+
+SHOT        SCENE                      TAIRN
+gathering   sh020_layout_v001.blend    -
+take        sh010_anim_v003.blend      tairn_takeoff_v001.blend
+overhead    sh020_layout_v001.blend    tairn_flight_v001.blend
+"""
+import math
+import os
+import random
+import sys
+
+import bpy
+from mathutils import Matrix, Quaternion, Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import build_sh010_tairn_shot as ridge
+import build_sh020_flight_test as flight
+import tairn_wings
+from build_sh020_flight_test import at
+
+STEP = 3
+
+
+def empty(name, coll):
+    o = bpy.data.objects.new(name, None)
+    bpy.data.collections[coll].objects.link(o)
+    return o
+
+
+def no_marker():
+    for o in [o for o in bpy.data.objects if o.name.startswith("MARK_")]:
+        bpy.data.objects.remove(o)
+
+
+PARTS = ["MARK_tairn_body", "wing_inner", "wing_inner.001", "wing_outer", "wing_outer.001"]     # left wing first
+KINDS = ((1, 1, 1), (.8, 1.18, 1.05), (1.25, .85, .92), (.9, 1.0, 1.22))              # body width, body length, wing length
+
+
+def stand_down(s):
+    """No dragon stands in the ranks any more: people fill those places."""
+    for o in [o for o in s.objects if o.name.startswith("dragon_")]:
+        o.location.y -= 7
+        o.rotation_euler, o.scale = (0, 0, 0), (1, 1, 1)
+        o.data = bpy.data.meshes["block_infantry_1" if o.location.y < 150 else "block_far"]
+        o.name = "block_" + o.name
+
+
+def flock(s, dragons, first=1):
+    """Other dragons in the air: simple shapes, a third to a half of Tairn's size, each with its own wingbeat.
+
+    dragons: (place at frame 1, velocity in metres per second, size)."""
+    me = {n: bpy.data.meshes.get(n) for n in PARTS}
+    if not all(me.values()):
+        with bpy.data.libraries.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../scenes/sh020_layout_v001.blend")) as (_, to):
+            to.meshes = list(PARTS)
+        me = dict(zip(PARTS, to.meshes))
+    skin = bpy.data.materials["MAT_grey_dragon"]
+    coll = bpy.data.collections.new("CH_other_dragons")
+    s.collection.children.link(coll)
+    rng = random.Random(8)
+
+    def part(name, mesh, parent):
+        o = bpy.data.objects.new(name, mesh)
+        coll.objects.link(o)
+        o.parent = parent
+        if mesh:
+            o.material_slots[0].link = "OBJECT"
+            o.material_slots[0].material = skin
+            if first > 1:
+                for f, v in ((1, True), (first, False)):
+                    o.hide_render = v
+                    o.keyframe_insert("hide_render", frame=f)
+        return o
+    for k, (where, speed, size) in enumerate(dragons):
+        wide, long, span = KINDS[k % len(KINDS)]
+        root = part(f"OTHER_{k:02}", None, None)
+        root.scale = (size,) * 3
+        body = part(f"OTHER_{k:02}_body", me[PARTS[0]], root)
+        body.scale = (wide, long, wide)
+        wings = []
+        for side, i in ((1, 1), (-1, 2)):
+            inner = part(f"OTHER_{k:02}_inner", me[PARTS[i]], root)
+            inner.location, inner.scale = (side * 2 * wide, 0, 1.6), (span, 1, 1)
+            outer = part(f"OTHER_{k:02}_outer", me[PARTS[i + 2]], inner)
+            outer.location = (side * 15, -7, 0)
+            wings.append((side, inner, outer))
+        pace, phase, rest = rng.uniform(3.4, 4.6) * (.42 / size) ** .5, rng.uniform(0, 6.28), rng.uniform(0, 6.28)
+        heading = math.atan2(speed.x, -speed.y)
+        for f in range(1 - 4, s.frame_end + 8, 4):
+            t = (f - 1) / 24
+            work = .45 + .55 * math.sin(t * .8 + rest)                # beats for a while, then glides
+            work = max(.12, work)
+            a, b = 6 + 30 * work * math.sin(pace * t + phase), 4 + 22 * work * math.sin(pace * t + phase - 1.1)
+            for side, inner, outer in wings:
+                inner.rotation_euler.y, outer.rotation_euler.y = -side * math.radians(a), -side * math.radians(b)
+                inner.keyframe_insert("rotation_euler", index=1, frame=f)
+                outer.keyframe_insert("rotation_euler", index=1, frame=f)
+            sway = math.sin(t * .6 + rest)
+            root.location = where + speed * t + Vector((sway * 2, 0, -2.2 * size * work * math.sin(pace * t + phase - .4) + 1.5 * sway))
+            root.rotation_euler = (math.radians(-6), math.radians(7 * sway), heading)
+            root.keyframe_insert("location", frame=f)
+            root.keyframe_insert("rotation_euler", frame=f)
+
+
+def gathering(s, _):
+    """The ranks, with dragons in the air above them. The camera starts between the heads and rises until the size of the gathering shows."""
+    no_marker()
+    stand_down(s)
+    s.frame_end = 72
+    rng, air = random.Random(21), [(Vector((44, 118, 27)), Vector((-9, -15, 0)), .42), (Vector((-70, 165, 40)), Vector((8, -16, 0)), .48)]
+    for i in range(22):
+        y = 190 + 24 * i
+        x = (i % 5 - 2) / 2 * .42 * y + rng.uniform(-20, 20)
+        air.append((Vector((x, y, rng.uniform(16, 40) + .07 * y)), Vector((rng.uniform(-8, 8), rng.uniform(-18, -13), 0)), rng.uniform(.34, .50)))
+    flock(s, air)
+    cam = s.camera
+    cam.animation_data_clear()
+    for f in range(1, 73, STEP):
+        k = at([(-20, 0), (78, 1)], f)
+        cam.location = (0, 0, 2.3 + 11.7 * k)
+        cam.rotation_euler.x = math.radians(95 - 3.5 * k)
+        cam.keyframe_insert("location", frame=f)
+        cam.keyframe_insert("rotation_euler", frame=f)
+
+
+def camera_round(s, rig, position, yaw):
+    """From the approved view the camera circles him, over the lowered wing, and settles behind his shoulder."""
+    cam, start = s.camera, {}
+    for f in range(130, s.frame_end + 6, STEP):
+        s.frame_set(f)
+        start[f] = cam.matrix_world.copy()
+    eye, look = Vector((9.5, 13, 29)), Vector((.5, -18, 8.5))      # SHOT 03 framing, in his own directions
+    turned = Matrix.Rotation(yaw, 3, "Z")
+    end = turned @ eye
+    a1, r1 = math.atan2(end.y, end.x), math.hypot(end.x, end.y)
+    keys = []
+    for f in range(130, s.frame_end + 6, STEP):
+        him = position(f - 2 * at([(180, 0), (220, 1)], f))
+        old = start[f].translation - him
+        a0, r0 = math.atan2(old.y, old.x), math.hypot(old.x, old.y)
+        ang = a0 + (a1 - a0) * at([(170, 0), (250, 1)], f)
+        rad = r0 + (r1 - r0) * at([(164, 0), (246, 1)], f)
+        up = at([(172, old.z), (212, 40), (258, 28)], f) if f >= 172 else old.z
+        where = him + Vector((math.cos(ang) * rad, math.sin(ang) * rad, up))
+        k = at([(176, 0), (250, 1)], f)
+        aim = him + (turned @ Vector((0, -3, 11))).lerp(turned @ look, k)
+        q = start[f].to_quaternion().slerp((aim - where).to_track_quat("-Z", "Y"), at([(150, 0), (192, 1)], f))
+        keys.append((f, where, q, at([(146, 50), (178, 36), (236, 25)], f)))
+    act = cam.animation_data.action
+    for bag in (b for la in act.layers for st in la.strips for b in st.channelbags):
+        for c in list(bag.fcurves):
+            for kp in [k for k in reversed(c.keyframe_points) if k.co.x > 129]:
+                c.keyframe_points.remove(kp)
+    cam.rotation_mode, last = "QUATERNION", None
+    cam.rotation_quaternion = start[130].to_quaternion()
+    cam.keyframe_insert("rotation_quaternion", frame=1)
+    for f, where, q, lens in keys:
+        if last and last.dot(q) < 0:
+            q.negate()
+        last = q.copy()
+        cam.location, cam.rotation_quaternion, cam.data.lens = where, q, lens
+        cam.keyframe_insert("location", frame=f)
+        cam.keyframe_insert("rotation_quaternion", frame=f)
+        cam.data.keyframe_insert("lens", frame=f)
+    cam.data.dof.focus_object = rig
+    for name in ("ENV_haze_tairn", "ENV_mist_front"):             # thin sheets the camera flies through
+        o = bpy.data.objects[name]
+        for f, v in ((1, False), (172, True)):
+            o.hide_render = v
+            o.keyframe_insert("hide_render", frame=f)
+
+
+def valley(yaw, place):
+    """What the first view never showed: sky and mountains all round, and the gathering below the ridge."""
+    sky = bpy.data.objects["ENV_storm"].data                      # the wider lens sees past the old edges
+    for q, (x, z) in zip(sky.vertices, ((-2600, -100), (2600, -100), (2600, 3200), (-2600, 3200))):
+        q.co.x, q.co.z = x, z
+    for deg in (62, 124, 186):
+        turn = Matrix.Rotation(math.radians(deg), 4, "Z")
+        for name in ("ENV_storm", "ENV_haze_sky", "ENV_mountain_near", "ENV_mountain_far", "ENV_mist_far"):
+            o = bpy.data.objects[name].copy()
+            o.animation_data_clear()
+            o.matrix_world = turn
+            bpy.data.collections["ENV_ridge"].objects.link(o)
+            if "mountain" in name:
+                continue
+            m = o.data.materials[0].copy()                        # same clouds, read as if the sheet were not turned
+            o.data = o.data.copy()
+            o.data.materials[0] = m
+            t = m.node_tree
+            back = t.nodes.new("ShaderNodeVectorRotate")
+            back.rotation_type, back.inputs["Angle"].default_value = "Z_AXIS", -math.radians(deg)
+            for link in [q for q in t.links if q.from_socket.name == "Position"]:
+                source, target = link.from_socket, link.to_socket
+                t.links.new(back.outputs[0], target)
+                t.links.new(source, back.inputs["Vector"])
+    here = os.path.dirname(os.path.abspath(__file__))
+    flight_deck = bpy.data.materials.get("MAT_grey_dragon")
+    names = ["block_infantry_0", "block_infantry_1", "block_infantry_2", "block_far"]
+    with bpy.data.libraries.load(os.path.join(here, "../scenes/sh020_layout_v001.blend")) as (_, to):
+        to.meshes = list(names)
+    me = dict(zip(names, to.meshes))
+    if not flight_deck:
+        bpy.data.materials["MAT_grey_infantry"].copy().name = "MAT_grey_dragon"
+    ground = bpy.data.materials["MAT_grey_infantry"].copy()
+    ground.name = "MAT_grey_valley"
+    for m, v in ((ground, .20), (bpy.data.materials["MAT_grey_infantry"], .022), (bpy.data.materials["MAT_grey_dragon"], .006)):
+        for n in m.node_tree.nodes:
+            if n.type == "BSDF_PRINCIPLED":
+                n.inputs["Base Color"].default_value = (v, v, v * 1.08, 1)
+            elif n.type == "EMISSION":
+                n.inputs[0].default_value = (.250, .295, .345, 1)
+            elif n.type == "MAP_RANGE":
+                n.inputs[1].default_value, n.inputs[2].default_value = 70, 820
+    coll = bpy.data.collections.new("CROWD_valley")
+    bpy.context.scene.collection.children.link(coll)
+    floor, rng, turned, n = -46, random.Random(2), Matrix.Rotation(yaw, 3, "Z"), 0
+    for y in range(-75, -1100, -21):
+        for b in range(-15, 15):
+            x = (b + .5) * 30 + math.copysign(3.5, b + .5)
+            if abs(x) > .75 * -y + 130:
+                continue
+            n += 1
+            mesh = me[f"block_infantry_{rng.randrange(3)}"] if y > -420 else me["block_far"]
+            o = bpy.data.objects.new(f"below_{n}", mesh)
+            o.location = turned @ Vector((x, y, 0)) + Vector((place.x, place.y, floor))
+            o.rotation_euler.z = yaw
+            coll.objects.link(o)
+    g = bpy.data.meshes.new("ENV_valley_floor")
+    g.from_pydata([(-70, -30, 0), (-700, 900, 0), (-3500, 900, 0), (-3500, -3500, 0), (2500, -3500, 0), (2500, -30, 0)], [], [(0, 1, 2, 3, 4, 5)])
+    g.materials.append(ground)
+    o = bpy.data.objects.new("ENV_valley_floor", g)
+    o.location.z = floor - .05
+    coll.objects.link(o)
+    air = []                                                      # they join him over the valley, lower than he flies
+    for i in range(20):
+        side, away = (-1 if i % 2 else 1), 72 + 15 * i            # away: metres ahead of the ridge at frame 230
+        x = side * (20 + (i % 4) * 17 + .16 * away) + rng.uniform(-6, 6)
+        v = turned @ Vector((-side * rng.uniform(0, 2), -rng.uniform(24, 27), 0))
+        at_230 = turned @ Vector((x, -away, 0)) + Vector((place.x, place.y, floor + 36 + (i % 5) * 7 - .03 * away))
+        air.append((at_230 - v * (229 / 24), v, rng.uniform(.34, .50)))
+    flock(bpy.context.scene, air, 196)
+    behind = o.copy()                                             # the far side; appears inside the flash, never in the approved view
+    behind.name, behind.data = "ENV_valley_floor_behind", g.copy()
+    behind.data.clear_geometry()
+    behind.data.from_pydata([(-4000, -30, -.2), (4000, -30, -.2), (4000, 4000, -.2), (-4000, 4000, -.2)], [], [(0, 1, 2, 3)])
+    coll.objects.link(behind)
+    for f, v in ((1, True), (177, False)):
+        behind.hide_render = v
+        behind.keyframe_insert("hide_render", frame=f)
+    data = bpy.data.lights.new("LGT_storm_ahead", "SUN")          # cold light from ahead of him, for the glide
+    data.color, data.angle = (.80, .89, 1), math.radians(14)
+    lamp = bpy.data.objects.new("LGT_storm_ahead", data)
+    lamp.rotation_euler = (turned @ Vector((-.35, -1, .52))).to_track_quat("Z", "Y").to_euler()
+    bpy.data.collections["LGT_sh010"].objects.link(lamp)
+    for f in (1, 184, 192, 200, 208, 214):
+        data.energy = 3.6 * at([(184, 0), (214, 1)], f)
+        data.keyframe_insert("energy", frame=f)
+    # The ridge lights belong to the first view. From behind they would turn him brown, so they fade as we circle.
+    for name, left in (("LGT_sun", .12), ("LGT_tairn_edge", .03), ("LGT_tairn_edge_tail", .05), ("LGT_tairn_sky", .45)):
+        lamp = bpy.data.objects[name].data
+        full = lamp.energy
+        for f in (180, 186, 192, 198, 204):
+            lamp.energy = full * (1 + (left - 1) * at([(180, 0), (204, 1)], f))
+            lamp.keyframe_insert("energy", frame=f)
+
+
+FLASH = ((1, 0), (177, 1.0), (178, .55), (179, .12), (180, .9), (182, .45), (184, .2), (186, .08), (189, 0))
+
+
+def lightning(s):
+    """One strike behind the mountains at the moment he leaps. It lights him, the clouds and the rain."""
+    rng = random.Random(11)
+    v, f = [], []
+
+    def branch(p, q, wide, depth):
+        points, n = [p], 14 if depth == 0 else 7
+        for i in range(1, n + 1):
+            step = p.lerp(q, i / n)
+            points.append(step + Vector((rng.uniform(-1, 1), 0, rng.uniform(-.4, .4))) * (q - p).length * .035)
+        for i, (a, b) in enumerate(zip(points, points[1:])):
+            w = wide * (1 - .5 * i / n)
+            k = len(v)
+            v.extend((a.x + dx, a.y, a.z) for dx in (-w, w))
+            v.extend((b.x + dx, b.y, b.z) for dx in (w * .95, -w * .95))
+            f.append((k, k + 1, k + 2, k + 3))
+            if depth < 2 and rng.random() < (.45 if depth == 0 else .25):
+                side = rng.choice((-1, 1))
+                branch(b, b + Vector((side * rng.uniform(40, 130), 0, -rng.uniform(60, 150))) * (1 - .45 * depth), w * .45, depth + 1)
+    branch(Vector((-420, 1500, 760)), Vector((-505, 1500, 230)), 3.6, 0)
+    m = bpy.data.materials.new("MAT_ENV_lightning")
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    n.clear()
+    glow, out = n.new("ShaderNodeEmission"), n.new("ShaderNodeOutputMaterial")
+    glow.inputs[0].default_value = (.78, .86, 1, 1)
+    l.new(glow.outputs[0], out.inputs[0])
+    me = bpy.data.meshes.new("ENV_lightning")
+    me.from_pydata(v, [], f)
+    me.materials.append(m)
+    bolt = bpy.data.objects.new("ENV_lightning", me)
+    s.collection.children["ENV_ridge"].objects.link(bolt)
+    data = bpy.data.lights.new("LGT_lightning", "SUN")
+    data.color, data.angle = (.80, .88, 1), math.radians(6)
+    lamp = bpy.data.objects.new("LGT_lightning", data)
+    lamp.rotation_euler = Vector((-.55, .55, .55)).to_track_quat("Z", "Y").to_euler()
+    s.collection.children["LGT_sh010"].objects.link(lamp)
+    nt = bpy.data.materials["MAT_ENV_storm"].node_tree
+    e = next(q for q in nt.nodes if q.type == "EMISSION")
+    old = e.inputs[1].links[0].from_socket
+    boost = nt.nodes.new("ShaderNodeMath")
+    boost.operation = "MULTIPLY"
+    nt.links.new(old, boost.inputs[0])
+    nt.links.new(boost.outputs[0], e.inputs[1])
+    for frame, k in FLASH:
+        for owner, path, value in ((glow.inputs[1], "default_value", 30 * k), (data, "energy", 14 * k),
+                                   (boost.inputs[1], "default_value", 1 + 1.5 * k), (bolt, "hide_render", k < .3)):
+            setattr(owner, path, value)
+            owner.keyframe_insert(path, frame=frame)
+    for owner, path in ((m.node_tree, 'nodes["Emission"]'), (data, "energy"), (nt, f'nodes["{boost.name}"]'), (bolt, "hide_render")):
+        for bag in (b for la in owner.animation_data.action.layers for st in la.strips for b in st.channelbags):
+            for c in bag.fcurves:
+                if path in c.data_path:
+                    for kp in c.keyframe_points:
+                        kp.interpolation = "CONSTANT"
+
+
+def rain(s, brightness=.5, fall=Vector((2.5, -1.0, -13))):
+    """Falling streaks around the camera, near and far. They lean with the wind and with the camera's own speed."""
+    m = bpy.data.materials.new("MAT_ENV_rain")
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    n.clear()
+    glow, clear, mix, out = (n.new(k) for k in ("ShaderNodeEmission", "ShaderNodeBsdfTransparent", "ShaderNodeMixShader", "ShaderNodeOutputMaterial"))
+    glow.inputs[0].default_value, glow.inputs[1].default_value = (.74, .83, .92, 1), brightness
+    mix.inputs[0].default_value = .30
+    for a, b in ((clear.outputs[0], mix.inputs[1]), (glow.outputs[0], mix.inputs[2]), (mix.outputs[0], out.inputs[0])):
+        l.new(a, b)
+    coll = bpy.data.collections.new("FX_rain")
+    s.collection.children.link(coll)
+    rng = random.Random(3)
+    speeds = []
+    for f in range(1, s.frame_end + 4, STEP):
+        s.frame_set(f - 1)
+        a = s.camera.matrix_world.translation.copy()
+        s.frame_set(f + 1)
+        speeds.append((f, (s.camera.matrix_world.translation - a) * 12))
+    for name, box, count, wide, long in (("near", 26, 1500, .0055, .55), ("middle", 70, 5000, .014, 1.5), ("far", 190, 9000, .035, 3.6)):
+        streak = bpy.data.meshes.new(f"FX_drop_{name}")
+        streak.from_pydata([(wide, 0, 0), (-wide / 2, wide * .87, 0), (-wide / 2, -wide * .87, 0), (0, 0, long)], [], [(0, 1, 3), (1, 2, 3), (2, 0, 3)])
+        streak.materials.append(m)
+        drop = bpy.data.objects.new(f"FX_drop_{name}", streak)
+        coll.objects.link(drop)
+        drop.hide_render = True
+        for f, v in speeds:
+            drop.rotation_euler = (v * .6 - fall).to_track_quat("Z", "Y").to_euler()
+            drop.keyframe_insert("rotation_euler", frame=f)
+        me = bpy.data.meshes.new(f"FX_rain_{name}")
+        me.from_pydata([[rng.uniform(0, box) for _ in range(3)] for _ in range(count)], [], [])
+        o = bpy.data.objects.new(f"FX_rain_{name}", me)
+        coll.objects.link(o)
+        o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
+        g = bpy.data.node_groups.new(f"NG_rain_{name}", "GeometryNodeTree")
+        g.interface.new_socket("Geometry", in_out="INPUT", socket_type="NodeSocketGeometry")
+        g.interface.new_socket("Geometry", in_out="OUTPUT", socket_type="NodeSocketGeometry")
+        q = {k: g.nodes.new(t) for k, t in dict(i="NodeGroupInput", o="NodeGroupOutput", pos="GeometryNodeInputPosition", time="GeometryNodeInputSceneTime",
+             cam="GeometryNodeObjectInfo", drop="GeometryNodeObjectInfo", put="GeometryNodeSetPosition", copy="GeometryNodeInstanceOnPoints",
+             move="ShaderNodeVectorMath", add="ShaderNodeVectorMath", low="ShaderNodeVectorMath", high="ShaderNodeVectorMath", wrap="ShaderNodeVectorMath",
+             far="ShaderNodeVectorMath", keep="ShaderNodeMath").items()}
+        q["cam"].inputs["Object"].default_value, q["drop"].inputs["Object"].default_value = s.camera, drop
+        q["cam"].transform_space = q["drop"].transform_space = "RELATIVE"
+        q["move"].operation, q["move"].inputs[0].default_value = "SCALE", fall
+        q["low"].operation = q["high"].operation = "ADD"
+        q["low"].inputs[1].default_value, q["high"].inputs[1].default_value = (-box / 2,) * 3, (box / 2,) * 3
+        q["wrap"].operation = "WRAP"
+        q["far"].operation, q["keep"].operation, q["keep"].inputs[1].default_value = "DISTANCE", "GREATER_THAN", .13 * box   # no drop right at the lens
+        for a, b in ((q["time"].outputs["Seconds"], q["move"].inputs["Scale"]), (q["pos"].outputs[0], q["add"].inputs[0]), (q["move"].outputs[0], q["add"].inputs[1]),
+                     (q["cam"].outputs["Location"], q["low"].inputs[0]), (q["cam"].outputs["Location"], q["high"].inputs[0]),
+                     (q["add"].outputs[0], q["wrap"].inputs[0]), (q["high"].outputs[0], q["wrap"].inputs[1]), (q["low"].outputs[0], q["wrap"].inputs[2]),
+                     (q["pos"].outputs[0], q["far"].inputs[0]), (q["cam"].outputs["Location"], q["far"].inputs[1]),
+                     (q["far"].outputs["Value"], q["keep"].inputs[0]), (q["keep"].outputs[0], q["copy"].inputs["Scale"]),
+                     (q["i"].outputs[0], q["put"].inputs["Geometry"]), (q["wrap"].outputs[0], q["put"].inputs["Position"]),
+                     (q["put"].outputs[0], q["copy"].inputs["Points"]), (q["drop"].outputs["Geometry"], q["copy"].inputs["Instance"]), (q["copy"].outputs[0], q["o"].inputs[0])):
+            g.links.new(a, b)
+        o.modifiers.new("Rain", "NODES").node_group = g
+
+
+def take(s, source):
+    """The approved head raise; he leaps off the ridge; the camera swings round behind his shoulder and flies with him."""
+    old = next(o for o in s.objects if o.type == "ARMATURE")
+    place, yaw = old.location.copy(), old.rotation_euler.z
+    only = bpy.data.collections["LGT_only_tairn"]
+    for o in [o for o in bpy.data.objects if o.library is None and (o == old or o.parent == old)]:
+        bpy.data.objects.remove(o)
+    for lib in list(bpy.data.libraries):                          # the old model leaves completely
+        bpy.data.libraries.remove(lib)
+    rig = flight.link(source, None)
+    for o in s.objects:
+        if o.parent == rig and o.name.startswith("GEO_"):
+            only.objects.link(o)
+    s.frame_end = 296
+    rig.rotation_euler = (0, 0, yaw)
+    rig.location = place
+    ridge.animate(rig)
+    for a in bpy.data.actions:
+        if a.library is None:
+            for bag in (b for la in a.layers for st in la.strips for b in st.channelbags):
+                for c in list(bag.fcurves):
+                    if a == rig.animation_data.action and "wing_" in c.data_path:
+                        bag.fcurves.remove(c)
+                    elif a != rig.animation_data.action:
+                        c.extrapolation = "LINEAR"                 # clouds and slow camera push go on
+    bpy.context.view_layer.update()
+    # Feet hold the rock until he leaves it
+    hold = [(140, 1.0), (183, 1.0), (190, 0.0)]
+    for leg in ("front", "back"):
+        for x in "LR":
+            foot = rig.pose.bones[f"{leg}_foot.{x}"]
+            t = empty(f"CTRL_{leg}_foot.{x}", "CH_subject")
+            t.matrix_world = rig.matrix_world @ foot.bone.matrix_local
+            ik = rig.pose.bones[f"{leg}_lower.{x}"].constraints.new("IK")
+            ik.target, ik.chain_count = t, 2
+            flat = foot.constraints.new("COPY_ROTATION")
+            flat.target = t
+            for c in (ik, flat):
+                for f, v in ((1, 0.0), (139, 0.0)) + tuple(hold):
+                    c.influence = v
+                    c.keyframe_insert("influence", frame=f)
+    ahead = Vector((math.sin(yaw), -math.cos(yaw), 0))
+    opened = {"wing_arm": (150, 170), "wing_fore": (152, 173), "wing_finger": (155, 177), "wing_tip": (158, 180)}
+    beat = [(140, 0), (171, 46), (198, -27), (226, 13), (250, -9), (276, 8), (310, 5)]
+    height = [(140, 0), (174, -1.9), (178, -1.7), (236, 24), (310, 17)]
+    nose = [(140, 0), (172, -5), (192, 19), (230, 7), (262, 3), (310, 3)]
+
+    def position(f):
+        gone = sum(26 / 24 * at([(176, 0), (226, 1)], g + .5) for g in range(176, int(f)))
+        return place + ahead * gone + Vector((0, 0, at(height, f) + .8 * math.sin((f - 178) / 9) * at([(230, 0), (250, 1)], f)))
+    last, wings = {}, [b for b in rig.pose.bones if b.name.startswith("wing")]
+    legs = [b for b in rig.pose.bones if b.name.startswith(("front_upper", "front_lower", "back_upper", "back_lower"))]
+    necks = [b for b in rig.pose.bones if b.name.startswith("neck") or b.name == "head"]
+    tail = [rig.pose.bones[f"tail_{i}"] for i in range(1, 7)]
+    calm = {b.name: b.rotation_quaternion.copy() for b in necks + tail}
+    for f in [1, 60] + list(range(100, s.frame_end + 7, STEP)):
+        def openness(n):
+            a, b = opened[n.rstrip("_1234")]
+            half = .16 * math.exp(-((f - 206) / 9) ** 2)
+            return at([(a, 0), (b, 1)], f) - half * ("finger" in n or "tip" in n)
+
+        def raised(n):
+            speed = lambda g: (at(beat, g + 1) - at(beat, g - 1)) / 2
+            late = {"wing_arm": 0, "wing_fore": 3, "wing_finger": 6, "wing_tip": 9}[n.rstrip("_1234")]
+            bend = {"wing_arm": 0, "wing_fore": -1.5, "wing_finger": -5, "wing_tip": -11}[n.rstrip("_1234")]
+            air = at([(172, 0), (186, 1)], f)
+            settle = at([(70, 0), (112, -2.2), (152, .4)], f) if f < 150 else 0
+            return at(beat, f - late * .5) * {0: 1, 3: 1.05, 6: 1.1, 9: 1.1}[late] + bend * speed(f - late) * air + settle
+        tairn_wings.set_wings(rig, openness, raised)
+        flight.key_bones(wings, f, last, True)
+        rig.location = position(f)
+        rig.rotation_euler = (math.radians(-at(nose, f)), 0, yaw)
+        if f >= 100:
+            rig.keyframe_insert("location", frame=f)
+            rig.keyframe_insert("rotation_euler", frame=f)
+        if f >= 175:                                              # legs trail once he is in the air
+            k = at([(182, 0), (206, 1)], f)
+            for b in legs:
+                front = b.name.startswith("front")
+                flight.turn(b, x=k * ({"upper": 34, "lower": 38} if front else {"upper": 42, "lower": 22})[b.name.split("_")[1][:5]])
+        else:
+            for b in legs:
+                flight.turn(b)
+        flight.key_bones(legs, f, last)
+        if f > 162:
+            for i, b in enumerate(necks[:5]):
+                flight.turn(b, x=1.2 + .28 * at(nose, f - 2) * (.6 + .2 * i) * .8 + 6.5 * at([(205, 0), (262, 1)], f - 2 * i), z=1.5 * at([(230, 0), (290, 1)], f))
+            flight.turn(necks[5] if necks[5].name == "head" else rig.pose.bones["head"], x=.35 * at(nose, f - 4) - 14 * at([(205, 0), (262, 1)], f), z=4 + 4 * at([(230, 0), (290, 1)], f))
+            for i, b in enumerate(tail):
+                flight.turn(b, x=-at([(170, 0), (184, .6), (206, -4.0), (228, 2.5), (250, -2)], f - 2 * i) * (.5 + .22 * i))
+            flight.key_bones([b for b in necks + tail], f, last)
+    # Remove older calm keys of neck and tail that would fight with the leap
+    act = rig.animation_data.action
+    for bag in (b for la in act.layers for st in la.strips for b in st.channelbags):
+        for c in bag.fcurves:
+            if any(f'"{b.name}"' in c.data_path for b in necks + tail):
+                for kp in [k for k in reversed(c.keyframe_points) if k.co.x > 150 and (round(k.co.x) - 100) % STEP]:
+                    c.keyframe_points.remove(kp)
+    camera_round(s, rig, position, yaw)
+    valley(yaw, place)
+    lightning(s)
+
+
+def overhead(s, source):
+    """He flies in over the crowd; the camera tilts up with him until he passes above our heads."""
+    no_marker()
+    stand_down(s)
+    rig = flight.link(source)
+    s.frame_end = 156
+    rng, air = random.Random(5), []
+    for i in range(20):                                           # beside, above and behind him, never in front of him
+        side = -1 if i % 2 else 1
+        y = 215 + 19 * i + rng.uniform(-8, 8)
+        x = side * (62 + (i % 6) * 17 + rng.uniform(-8, 8) + .12 * (y - 200))
+        air.append((Vector((x, y, 46 + (i % 4) * 13 + rng.uniform(-5, 5) + .05 * (y - 200))), Vector((-side * rng.uniform(0, 2.5), -rng.uniform(25, 28), 0)), rng.uniform(.34, .50)))
+    flock(s, air)
+    fly = empty("CTRL_tairn_flight", "CH_layout")
+    rig.parent, rig.location = fly, (0, 0, -10.5)
+    cam = s.camera
+    cam.animation_data_clear()
+    cam.data.lens = 28
+    bones, last = flight.flying_bones(rig), {}
+
+    def path(f):
+        d = 178 - 26 * (f - 1) / 24
+        return Vector((d * .10, d, 37 + 4 * at([(1, 0), (150, 1)], f) + at(flight.LIFT, f + 14)))
+    for f in range(1 - STEP, s.frame_end + 2 * STEP, STEP):
+        here = path(f)
+        fly.location = here
+        fly.rotation_euler = (math.radians(-at(flight.PITCH, f + 14)), math.radians(at(flight.ROLL, f + 14)), math.radians(-6))
+        flight.pose(rig, f + 14)
+        eye = Vector((0, 0, 4.2 + .3 * f / 156))
+        aim = path(f - 3) + Vector((0, -9, 0)) - eye              # follows his chest, a little late
+        follow = math.degrees(math.atan2(aim.z, max(1, aim.y)))
+        up = 8.5 + (follow - 8.5) * at([(30, 0), (112, 1)], f)
+        cam.location, cam.rotation_euler = eye, (math.radians(90 + min(up, 84)), 0, 0)
+        for o, p in ((fly, "location"), (fly, "rotation_euler"), (cam, "location"), (cam, "rotation_euler")):
+            o.keyframe_insert(p, frame=f)
+        flight.key_bones(bones, f, last)
+
+
+if __name__ == "__main__":
+    shot, tairn, output = sys.argv[sys.argv.index("--") + 1:][:3]
+    globals()[shot](bpy.context.scene, os.path.abspath(tairn))
+    rain(bpy.context.scene, .30 if shot == "take" else .55)
+    flight.save(os.path.abspath(output))

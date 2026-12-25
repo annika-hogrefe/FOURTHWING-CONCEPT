@@ -141,7 +141,8 @@ HEAD_AT = (10.15, 0, 8.80)                                        # head hangs l
 HEAD_TILT = Matrix.Rotation(math.radians(30), 3, "X")             # and looks down
 
 
-FLIGHT = False                    # True: open wings, tucked legs, stretched neck and tail
+FLIGHT = False                    # True: wings that can open
+TUCKED = False                    # True: also tucked legs, stretched neck and tail
 WING = "broad"
 # Open wing shapes to choose from. For each finger: tip, then the point it bends through (forward, side, up).
 WINGS = {
@@ -165,8 +166,8 @@ TAIL_END = (-18.2, 0, 4.7)
 
 def set_flight():
     """Switch the same dragon to his flying shape. Head, torso, materials and bone names stay the same."""
-    global FLIGHT, NECK, HEAD_AT, HEAD_TILT, TAIL, MACE, MACE_NECK, TAIL_END
-    FLIGHT = True
+    global TUCKED, NECK, HEAD_AT, HEAD_TILT, TAIL, MACE, MACE_NECK, TAIL_END
+    TUCKED = True
     NECK = [(3.2, 0, 7.4, 2.15, 2.45), (5.1, 0, 8.25, 1.78, 2.05), (7.0, 0, 8.95, 1.50, 1.68),
             (8.9, 0, 9.35, 1.38, 1.48), (10.6, 0, 9.45, 1.32, 1.36), (12.0, 0, 9.30, 1.22, 1.20)]
     HEAD_AT = (11.95, 0, 9.28)
@@ -234,7 +235,7 @@ def jaw_share(p):
 
 
 def leg_front(s):
-    if FLIGHT:                                        # folded under the chest
+    if TUCKED:                                        # folded under the chest
         return [(3.1, s * 1.6, 6.6, 1.22, 1.50), (2.0, s * 2.15, 5.3, 1.10, 1.40), (.5, s * 2.35, 4.75, .82, 1.00),
                 (1.5, s * 2.3, 4.15, .60, .66), (2.5, s * 2.25, 3.95, .54, .52), (3.0, s * 2.25, 3.85, .76, .38)]
     k = 0.75 if s > 0 else -0.95                      # near and far legs are staggered
@@ -244,7 +245,7 @@ def leg_front(s):
 
 
 def leg_back(s):
-    if FLIGHT:                                        # trailing beside the tail
+    if TUCKED:                                        # trailing beside the tail
         return [(-4.7, s * 1.35, 6.0, 1.28, 1.70), (-5.1, s * 1.9, 5.2, 1.20, 1.55), (-5.5, s * 2.15, 4.35, .96, 1.15),
                 (-7.0, s * 2.15, 4.2, .64, .76), (-8.2, s * 2.1, 4.3, .54, .58), (-9.1, s * 2.1, 4.2, .52, .44),
                 (-9.7, s * 2.1, 4.1, .74, .36)]
@@ -296,10 +297,10 @@ def body_mesh(coll, mats):
                 (-3.5 + bk * .4, 2.55, 4.75, (1.25, .82, 1.70)), # front of the thigh
                 (-5.1 + bk * .4, 2.40, 4.85, (1.00, .78, 1.45)), # back of the thigh
                 (-4.35 + bk * .9, 2.75, 2.95, (.80, .55, 1.05))):  # calf
-            if not (FLIGHT and w > 2.3):                         # limb muscles belong to the standing pose
+            if not (TUCKED and w > 2.3):                         # limb muscles belong to the standing pose
                 m.ball(P(f, s * w * .96, u), [q * BULK for q in size])
-        for foot, k in ((leg_front(s)[-1], 1), (leg_back(s)[-1], -1 if FLIGHT else 1)):       # k: way the toes point
-            low = foot[2] if FLIGHT else .40
+        for foot, k in ((leg_front(s)[-1], 1), (leg_back(s)[-1], -1 if TUCKED else 1)):       # k: way the toes point
+            low = foot[2] if TUCKED else .40
             for t in (-.34, -.11, .12, .34):
                 m.tube([(foot[0] - .1 * k, foot[1] + t * 1.0, low - .02, .25, .25),
                         (foot[0] + k * (.60 - abs(t) * .5), foot[1] + t * 1.95, low - .04, .22, .25),
@@ -416,9 +417,9 @@ def details(coll, mats, body):
         if d.dot((MACE_NECK - MACE).normalized()) < .78:
             m.spike(MACE + d * .84, d, 1.02 + random.uniform(-.12, .16), .28)
     for s in (1, -1):
-        for foot, big, k in ((leg_front(s)[-1], 1.0, 1), (leg_back(s)[-1], .9, -1 if FLIGHT else 1)):
+        for foot, big, k in ((leg_front(s)[-1], 1.0, 1), (leg_back(s)[-1], .9, -1 if TUCKED else 1)):
             for t in (-.34, -.11, .12, .34):
-                m.spike(P(foot[0] + k * (1.52 - abs(t) * .9), foot[1] + t * 2.85, (foot[2] if FLIGHT else .40) - .14),
+                m.spike(P(foot[0] + k * (1.52 - abs(t) * .9), foot[1] + t * 2.85, (foot[2] if TUCKED else .40) - .14),
                         Vector((t * .3, -k, -.12)), 1.25 * big, .22, Vector((0, 0, -.30)))
         _, el, wr, _ = wing_points(s)
         big = WINGS[WING].get("arm", 1.0) if FLIGHT else 1.0
@@ -972,9 +973,11 @@ def build():
 
 
 if __name__ == "__main__":
-    args = sys.argv[sys.argv.index("--") + 1:]        # OUTPUT.blend, then for the flying version: flight SHAPE
+    args = sys.argv[sys.argv.index("--") + 1:]        # OUTPUT.blend, then for the flying version: flight SHAPE [standing]
     if "flight" in args:
-        set_flight()
+        FLIGHT = True
+        if "standing" not in args:                    # "standing": on his feet, for the take-off
+            set_flight()
         WING = args[args.index("flight") + 1]
     build()
     bpy.ops.wm.save_as_mainfile(filepath=args[0], compress=True)

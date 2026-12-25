@@ -1,5 +1,5 @@
 # FOURTH WING — THE GATHERING
-## Production Checklist · v0.3
+## Production Checklist · v0.4
 
 Based on the project owner's planning document. Status checked against the repository on
 25 December 2026. Assets: [`asset-inventory.md`](asset-inventory.md).
@@ -11,6 +11,10 @@ Plan for both shots: [`production-plan.md`](production-plan.md). SHOT 02 design:
 - [~] In progress, or a draft exists that the owner has not approved
 - [x] Complete: the result exists **and** the owner approved it
 - [!] Blocked / needs decision
+
+**New order (owner, 25 December 2026):** (1) gathering, (2) head raise and take-off, turning over his
+shoulder, (3) overhead flight. Rain, one lightning strike, and the other dragons fly too. Rough test only; see section 13 of the production plan. The list below
+uses the earlier shot numbers.
 
 **Scope (owner, 25 December 2026):** a film of about 10–20 seconds with at least two distinct shots.
 - **SHOT 01 — THE REVEAL** (`sh010`): Tairn on the ridge. In development.
@@ -27,7 +31,7 @@ Unless a line names SHOT 02, its status describes SHOT 01.
 
 | ID | Blocker | Holds up | Needed to clear it |
 | --- | --- | --- | --- |
-| B1 | **Flight not approved.** Framing and direction of all three shots are approved; wings are chosen (A, 90 m) | SHOT 02 and SHOT 03 | Owner reviews the flight preview |
+| B1 | **New three-shot version not approved.** Wings are chosen (A, 90 m); a rough cut of the new order exists | All shots | Owner reviews `rough_cut_v004` |
 | B2 | **Tairn model not fully approved.** The head shape is approved (`v002`, 25 December 2026); the rest of his look is not. Too simple for close-ups | B3, B4, final dragon shot | Owner approves the rest of the look, or lists changes. The shotlist must show how close the camera gets |
 | B3 | **Tairn rig unproven.** The draft has 42 bones and has only been used for one standing pose | B4 | Shotlist states what he must do. **SHOT 02 needs flight.** Open wings hold in three positions and in a draft wingbeat (25 December 2026) |
 | B4 | **Tairn animation not approved.** A draft exists: breathing, slow head raise, one wing settling | Both shots | Owner reviews the SHOT 01 preview. The SHOT 02 flight exists as a grey draft |
