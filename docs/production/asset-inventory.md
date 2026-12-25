@@ -23,7 +23,7 @@ this project, with no external source.
 | Distant mountain layers | High | [x] | Same file and review | Script |
 | Background landscape | Medium | [~] | Covered by the mountain layers and mist; may be enough, depends on B1 | Script |
 | Atmospheric mist | High | [x] | Same file and review; no simulation | Script |
-| Sky and clouds | Medium | [~] | Storm-cloud sheet in `sh010_anim_v002.blend`; not approved | Script |
+| Sky and clouds | Medium | [~] | Storm-cloud sheet: calm in `sh010_anim_v002.blend`, moving in `sh010_anim_v003.blend`; not approved | Script |
 | Ground and rocks | Medium | [~] | Rock is part of the ridge. No separate or close-up ground | Script |
 
 ### B. DRAGONS

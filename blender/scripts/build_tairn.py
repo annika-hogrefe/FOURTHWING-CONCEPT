@@ -528,7 +528,7 @@ def wing(coll, mats, s):
     # Skin between the upper arm and the flank, so that no gap shows behind the arm
     start = len(verts)
     for i in range(13):
-        k = i / 12
+        k = i / 12 * 1.05                                         # reach a little past the seam, so no light leaks
         low = P(.6, s * 1.9, 7.2).lerp(P(*body_line[-1]), k)
         high = P(*sh).lerp(P(*el), k)
         for j in range(9):

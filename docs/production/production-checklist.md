@@ -92,7 +92,7 @@ final dragon shot. Changing the model's proportions means checking rig and anima
 - [~] Set up materials and lighting. *Draft.*
 - [!] Animate the required movements. *Draft exists; required movements depend on B1-B4.*
 - [~] Set up final camera movements. *Only a draft slow push-in exists.*
-- [~] Render preview frames. *SHOT 01 preview v004 rendered at 960 x 540; waiting for review.*
+- [~] Render preview frames. *SHOT 01 previews v004 (calm sky) and v005 (moving clouds) rendered at 960 x 540; waiting for review.*
 - [ ] Review and adjust the shots.
 
 ### PHASE 5 — FINAL RENDERING
