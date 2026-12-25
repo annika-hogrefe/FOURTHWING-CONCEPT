@@ -1,5 +1,5 @@
 # FOURTH WING — THE GATHERING
-## Production Plan · v0.5
+## Production Plan · v0.6
 
 25 December 2026. Sets the two-shot scope given by the project owner. Status and blockers:
 [`production-checklist.md`](production-checklist.md). Assets: [`asset-inventory.md`](asset-inventory.md).
@@ -16,7 +16,7 @@ SHOT 02 exists as a grey layout only; SHOT 03 as a test still. Everything marked
 - **Overall framing and direction of all three shots approved**, from the rough cut.
 - SHOT 03 is in the film. Tairn's neck and spikes stay prominent, the gathering clearly visible below.
 - **Length: aim for about 18 seconds, 6 + 8 + 4,** unless shortening harms the storytelling. See section 10.
-- **Wings: alternatives are shown before a final design is chosen.** See section 11.
+- **Wings: shape A (broad), widened from 60 m to 90 m.** See sections 11 and 12.
 - **No final render yet.** SHOT 01 stays unchanged.
 
 ## 1. The film
@@ -207,7 +207,7 @@ SHOT 01 can become 6 seconds **without changing the shot**: use frames 25–168 
 between about frames 40 and 150, so the whole reveal stays; only a quiet second at each end goes.
 The scene file is untouched. Shown in `rough_cut_v002_18s.mp4`; *awaiting the owner's approval*.
 
-## 11. Open-wing test *(25 December 2026; design not chosen)*
+## 11. Open-wing test *(25 December 2026; owner chose A, widened to 90 m)*
 
 Three shapes on Tairn's own body, each with wings up, level and down, seen from both shot cameras.
 
@@ -233,3 +233,21 @@ faces, slightly above the 5,000 target. The fingers would not fold into the stan
 
 Files: `build_tairn.py` (`flight broad`, `long` or `heavy`) and `test_wing_positions.py`. The three
 models are not stored; the script rebuilds each in under a minute.
+
+## 12. Tairn's 90 m wings and the flight test *(draft, awaiting the owner's review)*
+
+`tairn_flight_v001.blend` (shape `broad90`), used by `sh020_flight_v001.blend`.
+
+- **Size:** about 90 m stretched flat, about 88 m in his natural glide. Arm, fingers and shoulder muscles
+  are thicker to carry it. The wing is about 1.3 times deeper, not 1.5, so his tail stays visible.
+- **SHOT 02:** the glide ends with wings across 68% of the picture width, still inside the frame.
+- **Flight:** one beat of about 3 seconds, wings half folded as they rise, then a glide to the end. Finger
+  tips bend late; body, neck, legs and tail follow. His lowest point stays at least 16 m above the
+  ground; the gathered dragons are up to about 9 m tall. He flies about 8 m higher at the start than in
+  the grey layout, to leave room for the downstroke.
+- **SHOT 03:** the approved close framing still works, but the wrist claws leave the picture. A wider view
+  (21 mm lens) shows both claws, with a smaller neck. *Owner to choose; close framing is the default.*
+- **Difference from SHOT 01:** the folded wings there belong to a span of at most about 68 m. SHOT 01 stays
+  unchanged. The difference should be hard to see, because he is never shown opening his wings.
+- **Not tested:** real materials and light, final size, and memory. The laptop version has 5,472 faces,
+  above the 5,000 target, and must be lightened before laptop use.

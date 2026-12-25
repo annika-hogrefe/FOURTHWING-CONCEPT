@@ -44,9 +44,9 @@ wings make their widest shape from the front.
 | Tairn | Start | Middle | End |
 | --- | --- | --- | --- |
 | Distance | 330 m | 215 m | 120 m |
-| Width in the picture | 17% | 26% | 46% |
+| Width in the picture (90 m wings: 26%, 40%, 68%) | 17% | 26% | 46% |
 
-- Wingspan: about 60 m, from the present wing bones when stretched (at most about 65 m). The books
+- Wingspan: **90 m, chosen by the owner on 25 December 2026** (first plan: about 60 m); frame widths below are for 60 m. The books
   give no figure, so this is an artistic choice.
 - Height above ground: 28 m falling to 24 m. Speed: about 26 m per second.
 
@@ -126,7 +126,7 @@ be measured. The SHOT 01 result does not apply.
 | --- | --- | --- | --- |
 | 1 | Grey layout: boxes for people, a plain marker for Tairn, 8-second preview. **Approved by the owner** | Owner likes framing, timing and sense of size | Change numbers; nothing is lost |
 | 2 | Tairn's wings open in three positions, plain grey. **Tested 25 December 2026 on three shapes; owner to choose** (production plan, section 11) | No tears, folds or gaps; strong shape from the front | Rework the skin; keep more glide |
-| 3 | Flight preview without crowd | He looks heavy, not floating | Slower beat, longer glide |
+| 3 | Flight preview. **Draft made 25 December 2026, with the grey crowd; awaiting review** | He looks heavy, not floating | Slower beat, longer glide |
 | 4 | Crowd still at 4K, with time and memory | No visible repeats; memory fits the render computer | Lighter figures, more layers, denser mist |
 | 5 | 24 frames of the crowd at final size | No shimmering in the ranks | More samples, softer distance |
 | 6 | Combined frame beside a SHOT 01 frame | Both look like one film | Match light and colour |

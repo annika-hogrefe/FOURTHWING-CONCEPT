@@ -148,6 +148,10 @@ WINGS = {
     "broad": dict(el=(-.5, 5.6, 9.2), wr=(2.3, 8.9, 9.8), hip=(-5.6, 1.0, 6.5), scallop=.17, thick=1.0, fingers=(
         ((-2.2, 20.2, 8.9), (2.0, 14.8, 10.3)), ((-6.6, 17.4, 8.4), (-1.4, 13.8, 10.0)),
         ((-9.4, 12.8, 7.9), (-3.4, 11.4, 9.6)), ((-9.6, 7.9, 7.4), (-3.8, 8.9, 9.1)))),
+    # Chosen by the owner: the broad shape, widened to 90 m. "arm" thickens arm, muscles and wrist claw.
+    "broad90": dict(el=(-1.0, 7.7, 9.6), wr=(2.6, 12.7, 10.5), hip=(-6.6, .9, 6.1), scallop=.16, thick=1.45, arm=1.28, fingers=(
+        ((-3.2, 30.0, 9.2), (2.2, 21.7, 11.2)), ((-8.8, 25.7, 8.5), (-2.2, 20.2, 10.8)),
+        ((-12.4, 18.7, 7.8), (-4.7, 16.5, 10.2)), ((-12.7, 11.2, 7.1), (-5.3, 12.7, 9.5)))),
     "long": dict(el=(-.7, 5.9, 9.2), wr=(2.0, 9.9, 9.9), hip=(-4.6, 1.1, 6.7), scallop=.14, thick=1.0, fingers=(
         ((-4.0, 23.2, 9.1), (1.5, 17.0, 10.5)), ((-6.3, 19.4, 8.6), (-1.0, 15.4, 10.1)),
         ((-7.6, 14.2, 8.1), (-2.5, 12.6, 9.7)), ((-7.4, 8.9, 7.6), (-2.8, 9.9, 9.2)))),
@@ -302,17 +306,18 @@ def body_mesh(coll, mats):
                         (foot[0] + k * (1.50 - abs(t) * .9), foot[1] + t * 2.8, low - .18, .20, .20)], 10, 4)
         if FLIGHT:                                               # arm grows out of the body, with its muscles
             sh, el, wr, _ = wing_points(s)
+            z = WINGS[WING].get("arm", 1.0)
             on = lambda a, b, k, f=0, u=0: [q + (w - q) * k + e for q, w, e in zip(a, b, (f, 0, u))]
-            m.tube([(.9, s * .5, 7.5, 1.7, 1.75), (*sh, 1.50, 1.62), (*on(sh, el, .35, 0, .12), 1.02, 1.16),
-                    (*on(sh, el, .72, 0, .08), .70, .80), (*el, .50, .56)], 18, 7)
-            m.tube([(*el, .50, .56), (*on(el, wr, .30, 0, .06), .60, .68), (*on(el, wr, .70), .40, .45), (*wr, .36, .40)], 16, 7)
-            m.ball(P(*on(sh, el, .10, .35, .35)), (1.45, 1.35, 1.15))         # top of the shoulder
-            m.tube([(3.0, s * .5, 6.3, 1.3, 1.0), (2.5, s * 1.45, 6.75, 1.25, .95), (*on(sh, el, .22, .45, -.45), 1.0, .85),
-                    (*on(sh, el, .55, .1, -.12), .55, .50)], 16, 7)           # chest muscle that pulls the wing down
-            m.ball(P(*on(sh, el, .42, -.45, .05)), (.75, 1.35, .80))          # back of the upper arm
+            m.tube([(.9, s * .5, 7.5, 1.7, 1.75), (*sh, 1.50, 1.62), (*on(sh, el, .35, 0, .12), 1.02 * z, 1.16 * z),
+                    (*on(sh, el, .72, 0, .08), .70 * z, .80 * z), (*el, .50 * z, .56 * z)], 18, 7)
+            m.tube([(*el, .50 * z, .56 * z), (*on(el, wr, .30, 0, .06), .60 * z, .68 * z), (*on(el, wr, .70), .40 * z, .45 * z), (*wr, .36 * z, .40 * z)], 16, 7)
+            m.ball(P(*on(sh, el, .10, .35, .35)), (1.45, 1.35 * z, 1.15 * z))         # top of the shoulder
+            m.tube([(3.0, s * .5, 6.3, 1.3, 1.0), (2.5, s * 1.45, 6.75, 1.25, .95), (*on(sh, el, .22, .45, -.45), 1.0 * z, .85 * z),
+                    (*on(sh, el, .55, .1, -.12), .55 * z, .50 * z)], 16, 7)           # chest muscle that pulls the wing down
+            m.ball(P(*on(sh, el, .42, -.45, .05)), (.75 * z, 1.35 * z, .80 * z))          # back of the upper arm
             m.tube([(-3.8, s * .75, 7.35, .35, .30), (-1.9, s * .95, 7.75, .85, .62), (0, s * 1.2, 7.95, 1.1, .85),
                     (*sh, 1.0, 1.0)], 14, 7)                                  # shoulder blade
-            m.ball(P(*wr), (.46, .42, .46))
+            m.ball(P(*wr), (.46 * z, .42 * z, .46 * z))
     # Thick ridges of scale where the neck meets the shoulders
     for k in (.10, .17, .24):
         p, t, up, h, w = curve_at(NECK, k)
@@ -416,7 +421,8 @@ def details(coll, mats, body):
                 m.spike(P(foot[0] + k * (1.52 - abs(t) * .9), foot[1] + t * 2.85, (foot[2] if FLIGHT else .40) - .14),
                         Vector((t * .3, -k, -.12)), 1.25 * big, .22, Vector((0, 0, -.30)))
         _, el, wr, _ = wing_points(s)
-        m.spike(P(*wr), Vector((s * .15, -.80, .62)), 1.6, .34, Vector((0, -.05, -.62)))
+        big = WINGS[WING].get("arm", 1.0) if FLIGHT else 1.0
+        m.spike(P(*wr), Vector((s * .15, -.80, .62)), 1.6 * big, .34 * big, Vector((0, -.05, -.62)))
         m.spike(P(*el), Vector((s * .1, 1, .1)), .6, .18)
     return m.object("GEO_tairn_details", coll, mats), m.anchor
 

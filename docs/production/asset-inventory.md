@@ -97,9 +97,9 @@ All of this depends on final rendered clips (B1-B5).
 
 | Asset | Priority | Status | Notes |
 |---|---|---|---|
-| Tairn: fully open wings | Critical | [~] | Three shapes built and tested in three positions; owner chooses one |
-| Tairn: flight rig | Critical | [~] | 50 bones; holds wings up, level and down. No movement tested (B3) |
-| Tairn: flight animation | Critical | [!] | Depends on the two rows above (B4) |
+| Tairn: fully open wings | Critical | [~] | `tairn_flight_v001.blend`: shape A at 90 m, chosen by the owner; not yet seen with final materials |
+| Tairn: flight rig | Critical | [~] | 50 bones; one wingbeat and glide tested in `sh020_flight_v001.blend` (B3) |
+| Tairn: flight animation | Critical | [~] | Draft: one heavy beat, then a glide; owner reviews (B4) |
 | Tairn: underside detail | Medium | [ ] | Probably little needed: dark against the light |
 | Soldiers, light and near versions | High | [ ] | Navy-blue uniforms in the books |
 | Riders, light and near versions | High | [ ] | Black in the books |

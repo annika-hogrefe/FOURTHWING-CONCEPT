@@ -27,10 +27,10 @@ Unless a line names SHOT 02, its status describes SHOT 01.
 
 | ID | Blocker | Holds up | Needed to clear it |
 | --- | --- | --- | --- |
-| B1 | **Wing design not chosen.** Framing and direction of all three shots are approved; three wing shapes are tested | Flight animation, SHOT 02 and SHOT 03 | Owner chooses a wing shape |
+| B1 | **Flight not approved.** Framing and direction of all three shots are approved; wings are chosen (A, 90 m) | SHOT 02 and SHOT 03 | Owner reviews the flight preview |
 | B2 | **Tairn model not fully approved.** The head shape is approved (`v002`, 25 December 2026); the rest of his look is not. Too simple for close-ups | B3, B4, final dragon shot | Owner approves the rest of the look, or lists changes. The shotlist must show how close the camera gets |
-| B3 | **Tairn rig unproven.** The draft has 42 bones and has only been used for one standing pose | B4 | Shotlist states what he must do. **SHOT 02 needs flight.** Open wings hold in three positions (25 December 2026); movement is untested |
-| B4 | **Tairn animation not approved.** A draft exists: breathing, slow head raise, one wing settling | Both shots | Owner reviews the SHOT 01 preview. The SHOT 02 flight does not exist |
+| B3 | **Tairn rig unproven.** The draft has 42 bones and has only been used for one standing pose | B4 | Shotlist states what he must do. **SHOT 02 needs flight.** Open wings hold in three positions and in a draft wingbeat (25 December 2026) |
+| B4 | **Tairn animation not approved.** A draft exists: breathing, slow head raise, one wing settling | Both shots | Owner reviews the SHOT 01 preview. The SHOT 02 flight exists as a grey draft |
 | B5 | **No confirmed way to render the final.** 4K is provisional; the laptop did not complete its render tests. One SHOT 01 frame at 4K: 4 min 19 s, 3.7 GB. **SHOT 02 unknown** | Phase 5 | A SHOT 02 test frame, both shots evaluated together, then the owner chooses where to render |
 | B6 | **Blender versions differ.** Approved: 5.2 LTS. Laptop: 5.3.1. The shot has never been opened on the laptop | Work on the laptop | Owner decides on installing 5.2.6; then a test |
 | B7 | **No backup location chosen.** Previews and stills are not in GitHub | Safe archiving | Owner chooses the devices or service |
