@@ -1,0 +1,25 @@
+# Blender backup and recovery files (.blend files themselves are tracked)
+*.blend[0-9]
+*.blend[0-9][0-9]
+*.blend@
+quit.blend
+
+# Blender simulation caches
+blendcache_*/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# Operating system
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors
+.vscode/
+.idea/
+*.swp
