@@ -15,7 +15,7 @@ import bmesh
 import bpy
 from mathutils import Matrix, Vector, noise
 
-VOXEL = 0.065
+VOXEL = 0.068
 SCALE = 1.5                       # shapes below are 12 m tall; the finished dragon is 18 m
 random.seed(7)
 
@@ -136,7 +136,7 @@ TAIL = [(-5.8, 0, 5.45, 1.50, 1.65), (-8.0, 0, 4.7, 1.10, 1.20), (-10.2, 0, 3.35
         (-17.1, 0, 3.5, .35, .35)]
 MACE = P(-17.5, 0, 3.95)
 NECK = [(3.2, 0, 7.4, 2.15, 2.45), (5.0, 0, 8.7, 1.78, 2.05), (6.6, 0, 9.6, 1.42, 1.62),
-        (8.1, 0, 9.9, 1.18, 1.30), (9.3, 0, 9.55, 1.02, 1.08), (10.2, 0, 8.85, .88, .90)]
+        (8.1, 0, 9.9, 1.36, 1.46), (9.3, 0, 9.55, 1.32, 1.36), (10.2, 0, 8.85, 1.22, 1.20)]
 HEAD_AT = (10.15, 0, 8.80)                                        # head hangs low from an arched neck
 HEAD_TILT = Matrix.Rotation(math.radians(30), 3, "X")             # and looks down
 
@@ -146,7 +146,7 @@ MUZZLE = 0.62                     # length of the snout in front of the eyes
 
 
 def hd(f, side, u, *radii):
-    """Place a head point: short, broad and deep, joined to the end of the neck."""
+    """Head and jaw bone positions."""
     g = f - 6.75
     if g > 1.15:
         g = 1.15 + (g - 1.15) * MUZZLE
@@ -160,13 +160,42 @@ def hv(x, y, z):
     return HEAD_TILT @ Vector((x, y, z))
 
 
-SKULL = [hd(*k) for k in (
-    (6.6, 0, 11.0, .50, .54), (7.25, 0, 11.24, .64, .58), (7.9, 0, 11.14, .60, .48),
-    (8.5, 0, 10.93, .47, .38), (9.2, 0, 10.76, .40, .32), (9.75, 0, 10.62, .36, .29),
-    (10.05, 0, 10.48, .22, .18))]
-JAW = [hd(*k) for k in (
-    (7.0, 0, 10.80, .50, .36), (7.8, 0, 10.48, .46, .28), (8.7, 0, 10.26, .37, .20),
-    (9.5, 0, 10.16, .29, .16), (9.80, 0, 10.18, .15, .09))]
+# The head is a separate mesh made from flat planes. Positions are (forward, side, up) from HEAD_AT.
+HINGE = (.42, -.435)                                              # jaw joint (forward, up)
+SNOUT = .84                       # length of the muzzle in front of the eyes
+JAW_OPEN = math.radians(9)                                        # modelled a little open
+# forward, crown height, then crown edge, cheek and lip as (side, up), and underside height
+SKULL = [(-.95, .70, .60, .62, 1.05, .15, .95, -.50, -.70), (-.10, 1.02, .82, .98, 1.46, .30, 1.38, -.58, -.75),
+         (.65, 1.08, .98, 1.08, 1.46, .28, 1.32, -.54, -.62), (1.25, .96, .98, 1.02, 1.22, .22, 1.20, -.48, -.55),
+         (1.85, .86, .70, .80, 1.10, .12, 1.12, -.48, -.52), (2.50, .74, .62, .68, 1.02, .06, 1.06, -.50, -.52),
+         (3.05, .60, .56, .53, .95, .02, .99, -.54, -.54), (3.50, .36, .42, .28, .76, -.10, .80, -.60, -.58),
+         (3.82, -.06, .26, -.10, .46, -.24, .48, -.54, -.54)]
+JAW = [(-.35, -.50, .95, -.50, 1.24, -.70, .95, -1.30, -1.38), (.55, -.56, 1.0, -.56, 1.26, -.74, 1.02, -1.42, -1.50),
+       (1.50, -.60, .90, -.60, 1.08, -.76, .90, -1.40, -1.48), (2.50, -.62, .80, -.62, .98, -.76, .80, -1.32, -1.38),
+       (3.15, -.62, .70, -.62, .88, -.78, .70, -1.30, -1.36), (3.48, -.66, .40, -.66, .52, -.78, .42, -1.00, -1.04)]
+
+
+def H(f, side, u, jaw=False):
+    """Head position to model position; jaw parts are turned open around the hinge."""
+    if jaw:
+        a, b = f - HINGE[0], u - HINGE[1]
+        c, q = math.cos(JAW_OPEN), math.sin(JAW_OPEN)
+        f, u = HINGE[0] + a * c + b * q, HINGE[1] - a * q + b * c
+    f = min(f, 1.6) + max(0, f - 1.6) * SNOUT
+    return P(*HEAD_AT) + HEAD_TILT @ Vector((side, -f, u))
+
+
+def on_head(p):
+    v = HEAD_TILT.transposed() @ (p - P(*HEAD_AT))
+    return min(-v.y, 1.6) + max(0, -v.y - 1.6) / SNOUT, v.x, v.z
+
+
+def jaw_share(p):
+    """How much a point follows the jaw: everything below the line of the mouth."""
+    f, _, u = on_head(p)
+    a = f - HINGE[0]
+    soft = .05 + .40 * (1 - smooth(0, 1.0, a))
+    return (1 - smooth(-soft, soft, u - HINGE[1] + .13 + .08 * a)) * smooth(-.6, .6, a)
 
 
 def leg_front(s):
@@ -203,8 +232,6 @@ def body_mesh(coll, mats):
     m.tube(TORSO, 28, 8)
     m.tube(TAIL, 20, 8)
     m.tube(NECK, 24, 8)
-    m.tube(SKULL, 22, 8)
-    m.tube(JAW, 18, 8)
     m.ball(MACE, (.95, .95, .95))
     for s in (1, -1):
         m.tube(leg_front(s), 18, 7)
@@ -223,10 +250,6 @@ def body_mesh(coll, mats):
                 (-5.1 + bk * .4, 2.40, 4.85, (1.00, .78, 1.45)), # back of the thigh
                 (-4.35 + bk * .9, 2.75, 2.95, (.80, .55, 1.05))):  # calf
             m.ball(P(f, s * w * .96, u), [q * BULK for q in size])
-        m.ball(P(*hd(7.22, s * .38, 10.88)), (.70, .46, .66))         # jaw muscle
-        m.tube([hd(7.25, s * .44, 11.52, .12, .12), hd(7.8, s * .50, 11.50, .17, .14),
-                hd(8.3, s * .40, 11.26, .13, .11), hd(8.95, s * .24, 11.04, .07, .06)], 10, 5)   # brow
-        m.ball(P(*hd(9.70, s * .20, 10.88)), (.19, .20, .18))         # nostril
         for foot, k in ((leg_front(s)[-1], .5), (leg_back(s)[-1], .5)):
             for t in (-.34, -.11, .12, .34):
                 m.tube([(foot[0] - .1, foot[1] + t * 1.0, .38, .25, .25),
@@ -328,26 +351,6 @@ def details(coll, mats, body):
         if d.dot((P(-16.5, 0, 2.95) - MACE).normalized()) < .78:
             m.spike(MACE + d * .84, d, 1.02 + random.uniform(-.12, .16), .28)
     for s in (1, -1):
-        # Horns: artistic choice. A crown of three pairs, then spines along the cheek and brow.
-        for (f, w, u), d, long, thick, curl in (
-                ((7.05, .34, 11.52), (.22, 1, .14), 2.9, .32, .42),
-                ((7.02, .52, 11.34), (.46, 1, .12), 2.0, .24, .30),
-                ((7.40, .22, 11.70), (.12, 1, .55), 1.25, .17, .10)):
-            m.spike(P(*hd(f, s * w, u)), hv(s * d[0], *d[1:]), long, thick, hv(-s * .04, 0, curl), mat=4, sides=14)
-        for i, (f, u, long) in enumerate(((6.98, 11.14, 1.25), (6.95, 10.96, 1.10), (7.0, 10.79, .92), (7.15, 10.64, .72))):
-            m.spike(P(*hd(f, s * .56, u)), hv(s * .55, 1, -.05 - .13 * i), long, .15, hv(0, 0, .10))
-        for i in range(4):
-            m.spike(P(*hd(7.45 + i * .22, s * (.50 - i * .03), 11.56 - i * .075)), hv(s * .35, .8, .75), .42 - i * .06, .11)
-        for i in range(4):                                        # chin and jaw edge
-            m.spike(P(*hd(7.55 + i * .5, s * (.40 - i * .06), 10.32 - i * .03)), hv(s * .4, .9, -.55), .42 - i * .05, .10)
-        for i in range(9):                                        # teeth
-            f = 8.15 + i * .195
-            w = .43 - (f - 8.1) * .055
-            long = .20 if i in (6, 7) else .12 + .03 * (i % 2)
-            m.spike(P(*hd(f, s * w * .86, 10.74 - (f - 8.1) * .145)), hv(0, .15, -1), long * 1.05, .05, mat=2, sides=6)
-            if i < 8:
-                m.spike(P(*hd(f + .06, s * w * .74, 10.46 - (f - 8.1) * .13)), hv(0, .1, 1), long * .8, .045, mat=2, sides=6)
-        m.ball(P(*hd(8.05, s * .525, 11.21)), (.15, .10, .10), mat=3)
         for foot, big in ((leg_front(s)[-1], 1.0), (leg_back(s)[-1], .9)):
             for t in (-.34, -.11, .12, .34):
                 m.spike(P(foot[0] + 1.52 - abs(t) * .9, foot[1] + t * 2.85, .26),
@@ -356,6 +359,130 @@ def details(coll, mats, body):
         m.spike(P(*wr), Vector((s * .15, -.80, .62)), 1.6, .34, Vector((0, -.05, -.62)))
         m.spike(P(*el), Vector((s * .1, 1, .1)), .6, .18)
     return m.object("GEO_tairn_details", coll, mats), m.anchor
+
+
+def loft(m, rows, jaw=False):
+    """Head block from flat planes: eight corners at each step along the head."""
+    rows = spline([list(k) for k in rows], 3)
+    start = len(m.v)
+    for f, top, ew, eh, sw, sh, lw, lh, low in rows:
+        for w, u in ((0, top), (ew, eh), (sw, sh), (lw, lh), (0, low), (-lw, lh), (-sw, sh), (-ew, eh)):
+            m.v.append(H(f, w, u, jaw))
+            m.anchor.append(None)
+    for i in range(len(rows) - 1):
+        for k in range(8):
+            a, b = start + i * 8 + k, start + i * 8 + (k + 1) % 8
+            m.f.append((a, b, b + 8, a + 8))
+    m.f += [tuple(start + k for k in reversed(range(8))), tuple(len(m.v) - 8 + k for k in range(8))]
+    m.mat += [0] * (len(m.f) - len(m.mat))
+
+
+def head(coll, mats, rig):
+    """Broad, wedge-shaped reptile head: one skin mesh and one mesh of plates, horns, teeth and eyes."""
+    def bar(keys, jaw=False, sides=8):
+        m.tube([(-q.y, q.x, q.z, a, b) for q, a, b in ((H(*k[:3], jaw), *k[3:]) for k in keys)], sides, 5)
+
+    m = Mesh()
+    loft(m, SKULL)
+    loft(m, JAW, True)
+    for s in (1, -1):
+        bar([(-.35, s * 1.05, 1.02, .24, .20), (.60, s * 1.12, 1.16, .30, .22), (1.40, s * 1.12, .94, .32, .21),
+             (2.0, s * .84, .78, .22, .18), (2.8, s * .54, .68, .12, .11)])                 # heavy brow, running down the snout
+        bar([(-.4, s * 1.40, .02, .26, .30), (.55, s * 1.42, .06, .24, .26), (1.35, s * 1.16, -.04, .16, .18),
+             (2.2, s * .98, -.12, .10, .12)])                                                # cheekbone
+        bar([(1.6, s * 1.10, -.42, .10, .10), (2.6, s * 1.00, -.45, .11, .10), (3.3, s * .82, -.50, .11, .10),
+             (3.66, s * .34, -.46, .10, .10)])                                               # upper lip
+        m.ball(H(.15, s * 1.10, -.72), (.80, .44, .62))                                      # jaw muscle
+        m.ball(H(3.22, s * .50, .42), (.30, .24, .22))                                       # nostril mound
+    ob = m.object("GEO_tairn_head", coll, mats)
+    bpy.context.view_layer.objects.active = ob
+    q = ob.modifiers.new("r", "REMESH")
+    q.mode, q.voxel_size, q.use_smooth_shade = "VOXEL", .058, True
+    q = ob.modifiers.new("s", "SMOOTH")
+    q.factor, q.iterations = 0.5, 3
+    with bpy.context.temp_override(object=ob, active_object=ob):
+        for name in ("r", "s"):
+            bpy.ops.object.modifier_apply(modifier=name)
+    me = ob.data
+    normals = [n.vector.copy() for n in me.vertex_normals]
+    for v, n in zip(me.vertices, normals):
+        p = v.co.copy()
+        f, w, u = on_head(p)
+        socket = 1 - smooth(.10, .40, math.dist((f, abs(w), u), (1.47, 1.12, .52)))
+        nose = 1 - smooth(.04, .15, math.dist((f, abs(w), u), (3.42, .64, .46)))
+        d = noise.voronoi(p * 3.4)[0]
+        rough = (min(.4, d[1] - d[0]) - .16) * .07 + noise.noise(p * 1.6) * .05
+        v.co = p - n * (socket * .17 + nose * .16) + n * rough * (1 - socket)
+    me.update()
+
+    # Overlapping plates, small on the snout and large towards the back
+    m = Mesh()
+    normals = [n.vector.copy() for n in me.vertex_normals]
+    order = list(range(len(normals)))
+    random.shuffle(order)
+    taken = []
+    along = HEAD_TILT @ Vector((0, 1, 0))
+    for i in order:
+        p, n = me.vertices[i].co, normals[i]
+        f, w, u = on_head(p)
+        jaw = jaw_share(p)
+        if f < -.75 or f > 3.55 or .02 < jaw < .98 or math.dist((f, abs(w), u), (1.47, 1.12, .52)) < .33:
+            continue
+        a = f - HINGE[0]
+        if a > .5 and abs(u - HINGE[1] + .13 + .08 * a) < .20 + .06 * a or abs(n.dot(along)) > .8:
+            continue
+        size = (.30 - .055 * max(0, f)) * random.uniform(.88, 1.12)
+        if any((p - q).length_squared < (size + z) ** 2 * .30 for q, z in taken):
+            continue
+        taken.append((p.copy(), size))
+        t = (along - n * along.dot(n)).normalized()
+        side = n.cross(t)
+        start = len(m.v)
+        for x, y, z in ((-.75, 0, -.10), (-.45, .52, -.10), (.25, .60, -.02), (.95, 0, .16), (.25, -.60, -.02),
+                        (-.45, -.52, -.10), (-.15, 0, .17), (.50, 0, .24)):
+            m.v.append(p + (t * x + side * y + n * z) * size)
+            m.anchor.append(p.copy())
+        for q in ((0, 1, 6), (1, 2, 6), (2, 7, 6), (2, 3, 7), (3, 4, 7), (4, 6, 7), (4, 5, 6), (5, 0, 6)):
+            m.f.append(tuple(start + k for k in q))
+            m.mat.append(0)
+    print("head plates", len(taken))
+    for s in (1, -1):
+        # Horns and spikes: artistic choice, swept back along the line of the neck
+        for (f, w, u), d, long, thick, curl in (
+                ((.05, .78, 1.02), (.26, 1, .16), 3.5, .43, .34), ((-.15, 1.20, .72), (.46, 1, .02), 2.5, .33, .30),
+                ((.45, .34, 1.08), (.10, 1, .42), 1.5, .22, .10)):
+            m.spike(H(f + .30, s * (w - .06), u - .16), hv(s * d[0], *d[1:]), long + .3, thick, hv(-s * .05, 0, curl), mat=4, sides=12)
+        for i, (f, w, u, long) in enumerate(((-.30, 1.42, .38, 1.45), (-.25, 1.48, .08, 1.30), (-.20, 1.46, -.24, 1.10),
+                                             (-.10, 1.36, -.56, .90))):
+            m.spike(H(f, s * w, u), hv(s * .42, 1, .05 - .12 * i), long, .20, hv(0, 0, .08))
+        for f, w, u, long in ((1.15, 1.16, 1.14, .50), (.70, 1.20, 1.24, .62), (.25, 1.18, 1.18, .72)):
+            m.spike(H(f, s * w, u), hv(s * .30, 1, .50), long, .15)                          # along the brow
+        for i in range(5):
+            m.spike(H(.35 + i * .60, s * (1.02 - i * .09), -1.38 + i * .055, True), hv(s * .35, .9, -.50), .56 - i * .07, .13)
+        for i in range(8):                                                                   # teeth
+            f = 1.75 + i * .235
+            w = 1.07 - (f - 1.75) * .10 if f < 3.2 else .90 - (f - 3.2) * 1.4
+            m.spike(H(f, s * w, -.50), hv(s * .10, .10, -1), (.24, .18, .30, .20, .24, .20, .42, .26)[i], .065, mat=2, sides=6)
+            if i < 7:
+                m.spike(H(f + .10, s * (w - .24), -.62, True), hv(s * .05, .05, 1), (.16, .20, .15, .18, .16, .30, .18)[i], .05, mat=2, sides=6)
+        eye = H(1.50, s * 1.00, .50)
+        m.ball(eye, (.165, .14, .145), mat=3)
+        out = hv(s * .86, -.48, .05).normalized()
+        m.ball(eye + out * .112, (.034, .050, .10), mat=1, seg=10, rings=8)                 # slit pupil
+    for i in range(4):
+        m.spike(H(.95 - i * .42, 0, 1.02 + .03 * i), hv(0, 1, .75), .45 + .13 * i, .15, flat=.6)
+    det = m.object("GEO_tairn_head_details", coll, mats)
+    for o, at in ((ob, [v.co for v in me.vertices]), (det, m.anchor)):
+        remember_rest(o)
+        groups = [o.vertex_groups.new(name=n) for n in ("head", "jaw")]
+        for i, p in enumerate(at):
+            k = jaw_share(p)
+            k = round(k) if o is det else k
+            groups[0].add([i], 1 - k, "REPLACE")
+            groups[1].add([i], k, "REPLACE")
+        o.parent = rig
+        o.modifiers.new("Armature", "ARMATURE").object = rig
+    return ob, det
 
 
 def wing(coll, mats, s):
@@ -401,7 +528,7 @@ def wing(coll, mats, s):
     # Skin between the upper arm and the flank, so that no gap shows behind the arm
     start = len(verts)
     for i in range(13):
-        k = i / 12
+        k = i / 12 * 1.05                                         # reach a little past the seam, so no light leaks
         low = P(.6, s * 1.9, 7.2).lerp(P(*body_line[-1]), k)
         high = P(*sh).lerp(P(*el), k)
         for j in range(9):
@@ -592,7 +719,7 @@ def build():
     skin = material("MAT_tairn_scales", (.0092, .0093, .0102), .60, .28, 5.0)
     horn = material("MAT_tairn_horn", (.011, .010, .010), .52, .32)
     teeth = material("MAT_tairn_teeth", (.20, .17, .13), .4)
-    eye = material("MAT_tairn_eye", (.55, .27, .03), .22, .6)
+    eye = material("MAT_tairn_eye", (.85, .42, .05), .22, .6)
     membrane = material("MAT_tairn_membrane", (.0075, .007, .0075), .62, .30)
     wrinkles(membrane)
     horns = material("MAT_tairn_horns", (.040, .035, .029), .50, .35)
@@ -606,7 +733,7 @@ def build():
     det, anchors = details(coll, mats, body)
     remember_rest(det)
     bind(det, rig, size, names, anchors, 9.0)
-    parts = [body, det]
+    parts = [body, det, *head(coll, mats, rig)]
     for sgn, x in ((1, "L"), (-1, "R")):
         w = [n for n in names if n.startswith("wing") and n.endswith(x)]
         bones, sk = wing(coll, mats, sgn)
@@ -625,7 +752,7 @@ def build():
     light = bpy.data.collections.new("CH_tairn_laptop")
     coll.children.link(light)
     flat = material("MAT_tairn_laptop", (.03, .03, .035), .6)
-    for ob, ratio in zip(parts, (.007, .04, .05, .05, .05, .05)):
+    for ob, ratio in zip(parts, (.0065, .028, .019, .06, .05, .05, .05, .05)):
         lo = ob.copy()
         lo.data = ob.data.copy()
         lo.name = ob.name.replace("GEO_", "LOW_")
@@ -641,7 +768,7 @@ def build():
         lo.hide_render = True
         ob.hide_viewport = True
     count = lambda pre: sum(len(o.data.polygons) for o in bpy.data.objects if o.name.startswith(pre))
-    print("TAIRN final faces", count("GEO_"), "laptop faces", count("LOW_"), "bones", len(rig.data.bones))
+    print("TAIRN final faces", count("GEO_"), "laptop faces", count("LOW_"), {o.name: len(o.data.polygons) for o in light.objects}, "bones", len(rig.data.bones))
     return rig
 
 
