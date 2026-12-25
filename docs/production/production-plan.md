@@ -261,13 +261,15 @@ models are not stored; the script rebuilds each in under a minute.
 
 | Shot | Content | Length | Scene file |
 | --- | --- | --- | --- |
-| 1. The gathering | Only the gathering. Camera rises from between the heads until the size of the crowd shows; dragons fly above | 3 s | `sh005_gathering_test_v001` |
-| 2. The take-off | Approved ridge view and head raise (old SHOT 01); he crouches, opens his wings and leaps as lightning strikes. The camera turns over his shoulder and flies with him (old SHOT 03) above the gathering | 10.5 s | `sh010_take_test_v001` |
-| 3. Overhead | He flies over the crowd (old SHOT 02); the camera tilts up until he passes above our heads | 6.5 s | `sh020_overhead_test_v001` |
+| 1. The gathering | **Only the soldiers, no dragons.** Camera rises from between the heads until the size of the crowd shows | 3 s | `sh005_gathering_test_v002` |
+| 2. The take-off | Approved ridge view and head raise (old SHOT 01); he crouches, opens his wings and leaps as lightning strikes. The camera turns over his shoulder and flies with him (old SHOT 03) above the gathering | 10.5 s | `sh010_take_test_v002` |
+| 3. Overhead | The soldiers again; he comes from far away leading the others (old SHOT 02); the camera tilts up and the film ends as he passes above our heads | 10 s | `sh020_overhead_test_v002` |
 
-Total 20 seconds, 480 frames: the upper end of the 10-20 second scope.
+Total 23.5 seconds, 564 frames. This is over the 10-20 second scope because the owner asked for more time in the last
+shot; the owner has not yet confirmed the longer total.
 
-**Also decided by the owner:** rain; a lightning strike as he takes off; **the other dragons fly too**.
+**Also decided by the owner:** rain; a lightning strike as he takes off; **the other dragons fly too, behind
+Tairn in formation, and he is clearly their leader**.
 
 **How it works**
 - Shot 2 is one continuous take, frames 37-288. The lightning strikes at frame 177. The gathering now lies in the
@@ -275,11 +277,12 @@ Total 20 seconds, 480 frames: the upper end of the 10-20 second scope.
 - `tairn_takeoff_v001.blend` is Tairn on his feet with the 90 m wings. Folded, the wings are shortened and turned to
   copy the approved ridge look closely, though not exactly. `tairn_wings.py` opens and closes them.
 - The approved scene `sh010_anim_v003` and model `tairn_model_v002` are unchanged; the test is a new file.
-- About 20 other dragons per shot, a third to a half of Tairn's size, each with its own wingbeat. None stand in the
-  ranks any more, so standing poses are no longer needed. The final 3-4 body types now need wings that open.
+- 20 other dragons in shots 2 and 3, a third to a half of Tairn's size, each with its own wingbeat. They fly in an
+  arrowhead with Tairn at the point. In shot 2 the camera looks forward past his shoulder, so most of them are behind
+  the camera; four climb out of the valley and he overtakes them. None stand in the ranks any more, so standing poses are no longer needed. The final 3-4 body types now need wings that open.
 - Rain is simple geometry around the camera, no simulation. The far valley floor appears during the flash.
 - Measured at sampled frames, the camera stays at least 15 m from Tairn, and the other dragons' centres at least
-  48 m from the camera and 59 m from his.
+  41 m from the camera and 63 m from his.
 
 **Draft quality only:** block people, simple dragon shapes, plain sky in shots 1 and 3. Their light and sky do not
 match the darker ridge yet. The rough cut has a placeholder rain and thunder sound made by a script.

@@ -53,7 +53,7 @@ def stand_down(s):
 def flock(s, dragons, first=1):
     """Other dragons in the air: simple shapes, a third to a half of Tairn's size, each with its own wingbeat.
 
-    dragons: (place at frame 1, velocity in metres per second, size)."""
+    dragons: (path, size), where path(frame) gives the place."""
     me = {n: bpy.data.meshes.get(n) for n in PARTS}
     if not all(me.values()):
         with bpy.data.libraries.load(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../scenes/sh020_layout_v001.blend")) as (_, to):
@@ -72,12 +72,25 @@ def flock(s, dragons, first=1):
             o.material_slots[0].link = "OBJECT"
             o.material_slots[0].material = skin
             if first > 1:
-                for f, v in ((1, True), (first, False)):
+                for f, v in ((1, True), (shown, False)):
                     o.hide_render = v
                     o.keyframe_insert("hide_render", frame=f)
         return o
-    for k, (where, speed, size) in enumerate(dragons):
+    view = {}
+    if first > 1:
+        for f in range(first, s.frame_end + 1, 2):
+            s.frame_set(f)
+            view[f] = s.camera.matrix_world.inverted(), 18 / s.camera.data.lens
+
+    def outside(place, size, f):
+        """True when nothing of a dragon at this place is in the picture."""
+        to_eye, wide = view[f]
+        p, reach = to_eye @ place, 60 * size
+        return abs(p.x) - reach > max(0, -p.z) * wide or abs(p.y) - reach > max(0, -p.z) * wide / 2.39
+    for k, (path, size) in enumerate(dragons):
         wide, long, span = KINDS[k % len(KINDS)]
+        # Never pops up in the picture: it appears only while it is outside the frame
+        shown = next((f for f in view if outside(path(f), size, f)), 9999) if view else 1
         root = part(f"OTHER_{k:02}", None, None)
         root.scale = (size,) * 3
         body = part(f"OTHER_{k:02}_body", me[PARTS[0]], root)
@@ -90,7 +103,6 @@ def flock(s, dragons, first=1):
             outer.location = (side * 15, -7, 0)
             wings.append((side, inner, outer))
         pace, phase, rest = rng.uniform(3.4, 4.6) * (.42 / size) ** .5, rng.uniform(0, 6.28), rng.uniform(0, 6.28)
-        heading = math.atan2(speed.x, -speed.y)
         for f in range(1 - 4, s.frame_end + 8, 4):
             t = (f - 1) / 24
             work = .45 + .55 * math.sin(t * .8 + rest)                # beats for a while, then glides
@@ -101,29 +113,37 @@ def flock(s, dragons, first=1):
                 inner.keyframe_insert("rotation_euler", index=1, frame=f)
                 outer.keyframe_insert("rotation_euler", index=1, frame=f)
             sway = math.sin(t * .6 + rest)
-            root.location = where + speed * t + Vector((sway * 2, 0, -2.2 * size * work * math.sin(pace * t + phase - .4) + 1.5 * sway))
+            speed = path(f + 2) - path(f - 2)
+            heading = math.atan2(speed.x, -speed.y)
+            root.location = path(f) + Vector((sway * 1.5, 0, -2.2 * size * work * math.sin(pace * t + phase - .4) + sway))
             root.rotation_euler = (math.radians(-6), math.radians(7 * sway), heading)
             root.keyframe_insert("location", frame=f)
             root.keyframe_insert("rotation_euler", frame=f)
 
 
+def wedge():
+    """Places behind Tairn in an arrowhead with him at the point: (side, metres behind him, metres higher, size)."""
+    rng, out = random.Random(5), []
+    for i in range(7):                                            # the two long arms
+        for side in (1, -1):
+            out.append((side * (60 + 27 * i) + rng.uniform(-4, 4), 42 + 36 * i + rng.uniform(-6, 6), 3 + 5 * i + rng.uniform(-3, 3), rng.uniform(.38, .50)))
+    for i in range(3):                                            # a second, smaller arrowhead inside
+        for side in (1, -1):
+            out.append((side * (34 + 27 * i) + rng.uniform(-4, 4), 150 + 36 * i + rng.uniform(-6, 6), 14 + 5 * i + rng.uniform(-3, 3), rng.uniform(.34, .44)))
+    return out
+
+
 def gathering(s, _):
-    """The ranks, with dragons in the air above them. The camera starts between the heads and rises until the size of the gathering shows."""
+    """Only the soldiers, no dragons at all. The camera starts between the heads and rises until the size of the gathering shows."""
     no_marker()
     stand_down(s)
     s.frame_end = 72
-    rng, air = random.Random(21), [(Vector((44, 118, 27)), Vector((-9, -15, 0)), .42), (Vector((-70, 165, 40)), Vector((8, -16, 0)), .48)]
-    for i in range(22):
-        y = 190 + 24 * i
-        x = (i % 5 - 2) / 2 * .42 * y + rng.uniform(-20, 20)
-        air.append((Vector((x, y, rng.uniform(16, 40) + .07 * y)), Vector((rng.uniform(-8, 8), rng.uniform(-18, -13), 0)), rng.uniform(.34, .50)))
-    flock(s, air)
     cam = s.camera
     cam.animation_data_clear()
     for f in range(1, 73, STEP):
         k = at([(-20, 0), (78, 1)], f)
         cam.location = (0, 0, 2.3 + 11.7 * k)
-        cam.rotation_euler.x = math.radians(95 - 3.5 * k)
+        cam.rotation_euler.x = math.radians(95 - 8 * k)
         cam.keyframe_insert("location", frame=f)
         cam.keyframe_insert("rotation_euler", frame=f)
 
@@ -237,14 +257,6 @@ def valley(yaw, place):
     o = bpy.data.objects.new("ENV_valley_floor", g)
     o.location.z = floor - .05
     coll.objects.link(o)
-    air = []                                                      # they join him over the valley, lower than he flies
-    for i in range(20):
-        side, away = (-1 if i % 2 else 1), 72 + 15 * i            # away: metres ahead of the ridge at frame 230
-        x = side * (20 + (i % 4) * 17 + .16 * away) + rng.uniform(-6, 6)
-        v = turned @ Vector((-side * rng.uniform(0, 2), -rng.uniform(24, 27), 0))
-        at_230 = turned @ Vector((x, -away, 0)) + Vector((place.x, place.y, floor + 36 + (i % 5) * 7 - .03 * away))
-        air.append((at_230 - v * (229 / 24), v, rng.uniform(.34, .50)))
-    flock(bpy.context.scene, air, 196)
     behind = o.copy()                                             # the far side; appears inside the flash, never in the approved view
     behind.name, behind.data = "ENV_valley_floor_behind", g.copy()
     behind.data.clear_geometry()
@@ -491,21 +503,31 @@ def take(s, source):
     camera_round(s, rig, position, yaw)
     valley(yaw, place)
     lightning(s)
+    turned = Matrix.Rotation(yaw, 3, "Z")
+
+    def follower(n, side, behind, up):
+        """Four climb out of the valley and he overtakes them; the rest come from behind."""
+        def path(f):
+            base = position(max(f, 236)) - ahead * 26 / 24 * max(0, 236 - f)
+            base.z = place.z + 22 - 5 * at([(236, 0), (310, 1)], f)
+            if n < 4:
+                pair, t = n // 2, (f - 196) / 24
+                return base + turned @ Vector(((36 + 16 * pair + 4 * t) * (1 if side > 0 else -1), -84 - 34 * pair + 13 * t, -30 + 5 * t))
+            return base + turned @ Vector((side, behind, up - 26 * (1 - at([(196, 0), (250, 1)], f))))
+        return path
+    flock(s, [(follower(n, *w[:3]), w[3]) for n, w in enumerate(wedge())], 164)
 
 
 def overhead(s, source):
-    """He flies in over the crowd; the camera tilts up with him until he passes above our heads."""
+    """The soldiers again; he comes from far away over them; the camera tilts up until he passes above our heads."""
     no_marker()
     stand_down(s)
     rig = flight.link(source)
-    s.frame_end = 156
-    rng, air = random.Random(5), []
-    for i in range(20):                                           # beside, above and behind him, never in front of him
-        side = -1 if i % 2 else 1
-        y = 215 + 19 * i + rng.uniform(-8, 8)
-        x = side * (62 + (i % 6) * 17 + rng.uniform(-8, 8) + .12 * (y - 200))
-        air.append((Vector((x, y, 46 + (i % 4) * 13 + rng.uniform(-5, 5) + .05 * (y - 200))), Vector((-side * rng.uniform(0, 2.5), -rng.uniform(25, 28), 0)), rng.uniform(.34, .50)))
-    flock(s, air)
+    s.frame_end = 240
+    # Two heavy beats on the long way in, then the glide
+    flight.ARM = flight.ARM[:4] + [(130, 5), (152, 25), (186, -15), (222, 8), (262, 5)]
+    flight.LIFT = flight.LIFT[:4] + [(134, 0), (156, -1.3), (190, 1.6), (226, -.4), (262, 0)]
+    flight.PITCH = flight.PITCH[:4] + [(134, 5), (156, 7), (188, 3), (224, 5.5), (262, 4)]
     fly = empty("CTRL_tairn_flight", "CH_layout")
     rig.parent, rig.location = fly, (0, 0, -10.5)
     cam = s.camera
@@ -514,17 +536,19 @@ def overhead(s, source):
     bones, last = flight.flying_bones(rig), {}
 
     def path(f):
-        d = 178 - 26 * (f - 1) / 24
-        return Vector((d * .10, d, 37 + 4 * at([(1, 0), (150, 1)], f) + at(flight.LIFT, f + 14)))
+        d = 302 - 29.4 * (f - 1) / 24
+        return Vector((d * .10, d, 38 + 3 * at([(1, 0), (230, 1)], f) + at(flight.LIFT, f)))
+    flock(s, [((lambda f, w=w: path(f) + Vector((w[0], w[1], w[2]))), w[3]) for w in wedge()])   # he leads, they follow
     for f in range(1 - STEP, s.frame_end + 2 * STEP, STEP):
         here = path(f)
         fly.location = here
-        fly.rotation_euler = (math.radians(-at(flight.PITCH, f + 14)), math.radians(at(flight.ROLL, f + 14)), math.radians(-6))
-        flight.pose(rig, f + 14)
-        eye = Vector((0, 0, 4.2 + .3 * f / 156))
+        fly.rotation_euler = (math.radians(-at(flight.PITCH, f)), math.radians(at(flight.ROLL, f)), math.radians(-6))
+        flight.pose(rig, f)
+        eye = Vector((0, 0, 4.2 + .5 * f / 240))
         aim = path(f - 3) + Vector((0, -9, 0)) - eye              # follows his chest, a little late
         follow = math.degrees(math.atan2(aim.z, max(1, aim.y)))
-        up = 8.5 + (follow - 8.5) * at([(30, 0), (112, 1)], f)
+        rest = 2.5 + 6 * at([(16, 0), (84, 1)], f)               # first the soldiers, then the sky
+        up = rest + (follow - rest) * at([(128, 0), (204, 1)], f)
         cam.location, cam.rotation_euler = eye, (math.radians(90 + min(up, 84)), 0, 0)
         for o, p in ((fly, "location"), (fly, "rotation_euler"), (cam, "location"), (cam, "rotation_euler")):
             o.keyframe_insert(p, frame=f)

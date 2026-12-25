@@ -103,7 +103,7 @@ All of this depends on final rendered clips (B1-B5).
 | Tairn: underside detail | Medium | [ ] | Probably little needed: dark against the light |
 | Soldiers, light and near versions | High | [ ] | Navy-blue uniforms in the books |
 | Riders, light and near versions | High | [ ] | Black in the books |
-| Other dragons, 3-4 body types | Critical | [ ] | **All flying** (owner, 25 December 2026), so open wings and a wingbeat each. Different tails and colours; no black ones; not recoloured Tairns. Simple shapes stand in for now |
+| Other dragons, 3-4 body types | Critical | [ ] | **All flying, in formation behind Tairn** (owner, 25 December 2026), so open wings and a wingbeat each. Different tails and colours; no black ones; not recoloured Tairns. Simple shapes stand in for now |
 | Tairn: take-off model | Critical | [~] | `tairn_takeoff_v001.blend`: standing, wings fold and open; rough test |
 | Rain | High | [~] | Simple falling geometry; rough test |
 | Lightning strike | High | [~] | Bolt, flash and lit clouds at the leap; rough test |
