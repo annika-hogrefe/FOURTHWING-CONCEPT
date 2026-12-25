@@ -27,7 +27,7 @@ approval before modelling them.
 **Avoid:** metallic or glossy skin, grey highlights, glowing eyes, decorative armour, and any
 design copied from another film, game or artist.
 
-## 2. Size: proposed, needs approval
+## 2. Size: approved 25 December 2026
 
 **12 metres (about 40 feet) from the ground to the top of the raised head.** The books give no
 height for Tairn. *Fourth Wing* ch. 12, p. 194 says the dragons lined up there average 25 feet
@@ -54,7 +54,7 @@ in solid black. Test this first.
 | Upper edges of the wings; tail spikes | Folded inner wing surfaces |
 | Scale relief along the lit edges | Fine skin detail, invisible at this distance |
 
-## 4. Movement: proposed, needs approval
+## 4. Movement: approved 25 December 2026
 
 He stands still and breathes. At about 2 seconds he **slowly raises his head and turns it slightly
 towards the camera**, then holds. One wing settles a little as he stops. The feet never move.
@@ -94,7 +94,5 @@ made from scratch. No paid assets.
 
 ## Open decisions for the project owner
 
-1. Size: 12 m, as proposed?
-2. Movement: the slow head raise, as proposed?
-3. Which wing carries the visible scars? The camera-facing one would show them best.
-4. Who makes the model, how they will be credited, and what each side may do with it.
+1. Which wing carries the visible scars? The camera-facing one would show them best.
+2. Who makes the model, how they will be credited, and what each side may do with it.
