@@ -26,7 +26,8 @@ settings (24 fps, 4K, 2.39:1, Cycles, AgX) stay as they are.
 | Cloud session (4 cores, 15 GB, no graphics card) | Running scripts, building files, checks, Cycles stills | Long renders; storage, because it is temporary |
 | Stronger computer or render farm | Final frames, heavy detail | |
 
-The cloud session cannot run EEVEE at present, so EEVEE previews are made on the laptop.
+The cloud session runs EEVEE only in software, which is slow, so EEVEE previews are planned for
+the laptop. That depends on the result of `07_laptop_performance_test.md`.
 
 ## Versions of each creature
 

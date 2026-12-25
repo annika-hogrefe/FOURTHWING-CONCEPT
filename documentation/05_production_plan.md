@@ -39,7 +39,7 @@ Tested in the cloud session with a neutral jointed tube, not a dragon.
 | Cycles, 1920 x 1080, 64 samples | 20 seconds a frame |
 | Cycles, 3840 x 2160, 64 samples | 87 seconds a frame |
 | OpenEXR output | Pass |
-| EEVEE | **Fail**: the graphics library `libEGL` is missing |
+| EEVEE | Works in software after installing free graphics libraries; slow. See `07_laptop_performance_test.md` |
 
 **Rendering is the bottleneck.** One minute of film is 1,440 frames. At 87 seconds each that
 is about 35 hours for a plain tube, and detailed creatures will take longer. The session is
