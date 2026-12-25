@@ -27,24 +27,32 @@ approval before modelling them.
 **Avoid:** metallic or glossy skin, grey highlights, glowing eyes, decorative armour, and any
 design copied from another film, game or artist.
 
-## 2. Size: approved 25 December 2026
+## 2. Size: enlarged at the owner's request, 25 December 2026
 
-**12 metres (about 40 feet) from the ground to the top of the raised head.** The books give no
+**About 18 metres (60 feet) to the top of the head, a little more to the wing claws.** The first
+version was 12 m. The books give no
 height for Tairn. *Fourth Wing* ch. 12, p. 194 says the dragons lined up there average 25 feet
-(7.6 m), and Tairn is the second-largest on the Continent. The figure of 12 m is our choice.
+(7.6 m), and Tairn is the second-largest on the Continent. The figure of 18 m is our choice.
 
-In this shot, 12 m fills a little over a third of the picture height, with space above.
+In this shot he fills most of the space between the ridge and the top of the frame.
+
+**Look requested by the owner:** heavy, muscular body, thick arched neck with the head held low, short
+snout, small spikes over neck, shoulders, legs and tail, crown of horns, cheek spines, hooked wing
+claws, large talons and broad leathery wings. Fan art supplied by the owner was used for these
+general qualities only; no artist's design is copied. The model is built by
+`blender/scripts/build_tairn.py`.
 
 ## 3. The shot
 
 - **Place:** standing on the crest at the marker `CH_subject_place`, about 110 m from the camera.
   The nearly level ground is roughly 20 m wide and 16 m deep.
-- **Pose:** side-on, turned slightly to the camera, head to the **left** of frame. Wings folded
-  but clearly readable. The tail follows the slope to the right, with the spikes against the mist.
+- **Pose:** three-quarter view towards the camera, head to the **left** of frame. Wings half open
+  and clearly readable. The tail follows the slope to the right, with the spikes against the mist.
 - **Frame limit:** the body and tail must stay within 28 m to the right of the marker.
-- **Light:** the sun is behind him. He is almost a silhouette, with a thin warm edge of light.
+- **Light:** the sun is behind him, under a storm sky. Soft sky light shows the scales; a thin warm
+  edge follows his outline.
 
-**The outline matters most.** Head, neck spikes, folded wings and tail must each be readable
+**The outline matters most.** Head, neck spikes, wings and tail must each be readable
 in solid black. Test this first.
 
 | Needs real detail | Can be simple |
@@ -57,7 +65,7 @@ in solid black. Test this first.
 ## 4. Movement: approved 25 December 2026
 
 He stands still and breathes. At about 2 seconds he **slowly raises his head and turns it slightly
-towards the camera**, then holds. One wing settles a little as he stops. The feet never move.
+towards the camera**, then holds, neck arched and looking down over the ridge. One wing settles a little as he stops. The feet never move.
 
 ## 5. Technical needs
 

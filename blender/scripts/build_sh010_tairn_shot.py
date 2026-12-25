@@ -3,7 +3,7 @@
   blender --background blender/scenes/sh010_layout_v001.blend \\
       --python blender/scripts/build_sh010_tairn_shot.py -- TAIRN.blend OUTPUT.blend
 
-The ridge scene is used unchanged. Tairn is linked, so later fixes to his file reach the shot.
+The ridge itself is unchanged; storm cloud, light on Tairn and a little haze are added here. Tairn is linked, so later fixes to his file reach the shot.
 """
 import math
 import sys
@@ -11,8 +11,8 @@ import sys
 import bpy
 from mathutils import Matrix, Vector
 
-YAW = -68                         # degrees; side-on, turned a little towards the camera
-SINK = 0.10                       # metres that the feet press into the broken rock
+YAW = -54                         # degrees; three-quarter view, chest and both wings visible
+SINK = 0.18                       # metres that the feet press into the broken rock
 
 
 def turn(pb, x=0.0, z=0.0):
@@ -34,20 +34,15 @@ def animate(rig):
     # The raise starts at the base of the neck and travels up to the head.
     for i in range(1, 6):
         pb, d = pose[f"neck_{i}"], 3 * (i - 1)
-        key(pb, 1, 8.0)
-        key(pb, 40 + d, 8.6)
-        key(pb, 122 + d, -0.6, 3.2)
-        key(pb, 150 + d, 0.0, 3.4)
-        key(pb, 192, 0.2, 3.4)
-    key(pose["head"], 1, -20)
-    key(pose["head"], 52, -21)
-    key(pose["head"], 136, 1.5, 10)
-    key(pose["head"], 162, 0, 11)
-    key(pose["head"], 192, 0.4, 11)
-    key(pose["jaw"], 1, -7.5)                                     # calm: mouth almost closed
-    key(pose["jaw"], 104, -7.5)
-    key(pose["jaw"], 146, -4.5)
-    key(pose["jaw"], 192, -6.0)
+        key(pb, 1, 5.4, -2.0)
+        key(pb, 40 + d, 5.9, -2.0)
+        key(pb, 122 + d, -.7, 1.0)
+        key(pb, 150 + d, 0.0, 1.2)
+        key(pb, 192, 0.2, 1.2)
+    for f, x, z in ((1, -10, 0), (52, -11, 0), (136, 2, 5), (162, 0, 6), (192, .5, 6)):
+        key(pose["head"], f, x, z)
+    for f, x in ((1, -10), (104, -10), (146, -8), (192, -9)):       # calm: mouth almost closed
+        key(pose["jaw"], f, x)
     # One wing settles as he comes to rest
     for name, a, b, c in (("wing_arm.L", 0, -3.2, 0.8), ("wing_arm.R", 0, -1.2, 0.2)):
         for f, v in ((1, a), (70, a), (112, b), (152, c), (192, c * .6)):
@@ -71,9 +66,9 @@ def light(s, tairn):
     for o in tairn:
         group.objects.link(o)
     for name, power, colour, angle, towards in (
-            ("LGT_tairn_edge", 6.0, (1.0, .80, .58), 12, (-.45, .72, .62)),
-            ("LGT_tairn_edge_tail", 3.5, (1.0, .84, .66), 12, (.80, .60, .50)),
-            ("LGT_tairn_fill", .9, (.62, .78, 1.0), 40, (-.75, -.45, .75))):
+            ("LGT_tairn_edge", 5.0, (1.0, .88, .74), 12, (-.45, .72, .62)),
+            ("LGT_tairn_edge_tail", 3.0, (1.0, .90, .78), 12, (.80, .60, .50)),
+            ("LGT_tairn_sky", 5.0, (.84, .92, 1.0), 70, (-.80, -.55, .75))):
         data = bpy.data.lights.new(name, "SUN")
         data.energy, data.color, data.angle = power, colour, math.radians(angle)
         ob = bpy.data.objects.new(name, data)
@@ -109,6 +104,77 @@ def haze(s):
     s.collection.children["ENV_ridge"].objects.link(ob)
 
 
+def storm(s):
+    """Heavy moving cloud behind the mountains: one flat sheet, no simulation."""
+    m = bpy.data.materials.new("MAT_ENV_storm")
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    n.clear()
+
+    def calc(op, a, b=0.0, c=0.0):
+        q = n.new("ShaderNodeMath")
+        q.operation = op
+        for k, v in enumerate((a, b, c)):
+            if hasattr(v, "is_output"):
+                l.new(v, q.inputs[k])
+            else:
+                q.inputs[k].default_value = v
+        return q.outputs[0]
+
+    def ramp(v, a, b):
+        q = n.new("ShaderNodeMapRange")
+        q.interpolation_type = "SMOOTHSTEP"
+        l.new(v, q.inputs[0])
+        q.inputs[1].default_value, q.inputs[2].default_value = a, b
+        return q.outputs[0]
+    geo = n.new("ShaderNodeNewGeometry")
+
+    def cloud(offset):
+        """Cloud density; read twice, a little apart, to find the side facing the sun."""
+        place = n.new("ShaderNodeMapping")
+        l.new(geo.outputs["Position"], place.inputs["Vector"])
+        place.inputs["Scale"].default_value = (.0024, 0, .0040)
+        tex = n.new("ShaderNodeTexNoise")
+        tex.noise_dimensions = "4D"
+        for key_, v in (("Scale", 1.0), ("Detail", 7.0), ("Roughness", .50), ("Distortion", 0.0)):
+            tex.inputs[key_].default_value = v
+        for f, k in ((1, 0.0), (s.frame_end, 1.0)):
+            place.inputs["Location"].default_value = (3.1 + offset[0] - .055 * k, 0, 1.7 + offset[1])
+            place.inputs["Location"].keyframe_insert("default_value", frame=f)
+            tex.inputs["W"].default_value = 4.4 + .05 * k
+            tex.inputs["W"].keyframe_insert("default_value", frame=f)
+        l.new(place.outputs[0], tex.inputs["Vector"])
+        return tex.outputs[0]
+    here, there = cloud((0, 0)), cloud((.03, -.13))
+    lit = calc("MULTIPLY_ADD", calc("SUBTRACT", here, there), 3.0, .52)
+    thick = ramp(here, .40, .64)
+    shade = calc("MAXIMUM", calc("ADD", calc("MULTIPLY", lit, .95), calc("MULTIPLY", thick, -.34)), .07)
+    flip = n.new("ShaderNodeVectorMath")
+    flip.operation, flip.inputs[3].default_value = "SCALE", -1
+    l.new(geo.outputs["Incoming"], flip.inputs[0])
+    air = n.new("ShaderNodeGroup")
+    air.node_tree = bpy.data.node_groups["NG_air_colour"]
+    l.new(flip.outputs[0], air.inputs[0])
+    glow, clear, mix, out = (n.new(k) for k in ("ShaderNodeEmission", "ShaderNodeBsdfTransparent",
+                                               "ShaderNodeMixShader", "ShaderNodeOutputMaterial"))
+    l.new(air.outputs[0], glow.inputs[0])
+    l.new(calc("MULTIPLY", shade, 1.75), glow.inputs[1])
+    z = n.new("ShaderNodeSeparateXYZ")
+    l.new(geo.outputs["Position"], z.inputs[0])
+    l.new(calc("MULTIPLY", ramp(z.outputs[2], 90, 420), .96), mix.inputs[0])   # open, bright horizon
+    l.new(clear.outputs[0], mix.inputs[1])
+    l.new(glow.outputs[0], mix.inputs[2])
+    l.new(mix.outputs[0], out.inputs[0])
+    m.surface_render_method = "BLENDED"
+    me = bpy.data.meshes.new("ENV_storm")
+    me.from_pydata([(-1900, 2700, -100), (1900, 2700, -100), (1900, 2700, 1300), (-1900, 2700, 1300)], [], [(0, 1, 2, 3)])
+    me.materials.append(m)
+    ob = bpy.data.objects.new("ENV_storm", me)
+    ob.visible_shadow = ob.visible_diffuse = ob.visible_glossy = False
+    s.collection.children["ENV_ridge"].objects.link(ob)
+    s.view_settings.exposure = -.25
+
+
 def main():
     source, out = sys.argv[sys.argv.index("--") + 1:]
     s = bpy.context.scene
@@ -138,7 +204,12 @@ def main():
     animate(rig)
     light(s, [o for o in s.objects if o.type == "MESH" and o.override_library and o.name.startswith("GEO_")])
     haze(s)
+    storm(s)
     s.render.filepath = "//../../renders/animation_tests/sh010_tairn_v001_"
+    for a in [a for a in bpy.data.actions if a.library is None and a != rig.animation_data.action]:
+        for fc in (c for la in a.layers for st in la.strips for bag in st.channelbags for c in bag.fcurves):
+            for kp in fc.keyframe_points:
+                kp.interpolation = "LINEAR"
     s.frame_set(1)
     bpy.ops.wm.save_as_mainfile(filepath=out, compress=True)
     for lib in bpy.data.libraries:                     # keep the link working on any computer
