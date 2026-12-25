@@ -126,7 +126,8 @@ approval gate. The backup devices or service are still to be chosen.
 ## Approval gates
 
 1. Canon table checked against the books (done: `dragon-canon-audit.md`)
-2. Base models and licences chosen
+2. Production owner for each creature chosen (replaces base models and licences; see
+   `05_production_plan.md`)
 3. This specification approved (done)
 4. Wing test
 5. Blockout
@@ -138,7 +139,6 @@ No modelling starts before gates 1 to 3 are approved.
 
 - Computer: graphics card, memory and operating system
 - Target length and number of dragons on screen
-- Budget for models
 - Where the film will be shown
 
 ## Sources

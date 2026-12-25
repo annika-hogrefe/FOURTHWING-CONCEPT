@@ -44,8 +44,8 @@ shots that need it, and always cache it.
 ## Rigify
 
 Rigify can generate the body from a four-legged metarig. Wings, membrane and
-some facial controls will need custom bones. Its quadruped options in Blender 5.2
-were not checked, because the documentation site was blocked.
+some facial controls will need custom bones. Blender 5.2.6 includes a basic
+quadruped, cat, horse, wolf, bird and shark, but no dragon.
 
 ## Animation
 

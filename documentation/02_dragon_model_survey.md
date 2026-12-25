@@ -1,5 +1,8 @@
 # Survey of existing 3D dragon models
 
+> **Superseded on 25 December 2026.** There is no budget for purchased models. See
+> `05_production_plan.md`. Kept for reference.
+
 Researched 25 December 2026 from search-result summaries. The listing pages
 could not be opened, so **confirm price, licence, formats and leg count on the
 page before buying or downloading.** Nothing has been downloaded.
