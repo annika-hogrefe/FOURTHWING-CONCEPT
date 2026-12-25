@@ -4,8 +4,38 @@
 *.blend@
 quit.blend
 
-# Blender simulation caches
+# Simulation caches
 blendcache_*/
+cache/
+caches/
+*.bphys
+*.vdb
+
+# Rendered output (stored outside GitHub; folders are kept by .gitkeep)
+/renders/**
+!/renders/**/
+!/renders/**/.gitkeep
+
+# Image sequences and video exports used in postproduction
+/postproduction/**/*.exr
+/postproduction/**/*.png
+/postproduction/**/*.tif
+/postproduction/**/*.tiff
+/postproduction/**/*.dpx
+/postproduction/**/*.mov
+/postproduction/**/*.mp4
+/postproduction/**/*.mxf
+
+# Purchased assets: keep them in a folder named "purchased"
+purchased/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+*.temp
+*.bak
+*~
 
 # Python
 __pycache__/
