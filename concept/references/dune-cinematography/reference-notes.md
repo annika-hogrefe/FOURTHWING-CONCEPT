@@ -4,7 +4,7 @@ Dune is a reference for camera, light, atmosphere and scale only. Its world, arc
 costumes, landscapes and creatures are not used. The setting and dragons come from the three
 books and the approved `documentation/dragon-design-bible.md`.
 
-The "For our film" entries are suggestions. They do not change the approved creative direction.
+The "For our film" entries are suggestions, except the approved look at the end. They do not change the approved creative direction.
 
 ## Material reviewed
 
@@ -120,10 +120,11 @@ folders on your computer.
 would turn his scales grey, which the Design Bible warns against. A bright mist behind him and a
 thin edge light solve both problems.
 
-## Suggested starting point for the first shot
+## Approved look for the first shot
 
 A combination of references 1, 2 and 3: a wide 2.39:1 frame, two pale mountain layers, a dark
 near ridge, bright mist behind the subject, and a locked or barely moving camera. The only
 action is one slow movement by the dragon.
 
-This is a proposal and needs the owner's approval. No scene or model has been created.
+**Approved by the owner on 25 December 2026** as the basis for the first shot. No scene or model
+has been created.
