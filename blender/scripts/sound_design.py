@@ -2,7 +2,7 @@
 
 Run from the repository root:  python3 blender/scripts/sound_design.py FOLDER
 FOLDER holds ev_take.json and ev_fire.json (made by war_events.py). Writes FOLDER/sound.wav (48 kHz stereo) and
-FOLDER/stems/*.wav (storm, battle, dragons, fire, blasts, score), so that each layer can be balanced later.
+FOLDER/stems/*.wav (storm, battle, dragons, fire, jet = Tairn's fire, blasts, score), so that each layer can be balanced later.
 Times follow the locked edit through the rhythm in render_war.py.
 """
 import ast, json, os, re, sys, wave
@@ -22,7 +22,7 @@ for shot, keys in RHYTHM.items():
         a, b = next((p, q) for p, q in zip(keys, keys[1:]) if p[0] <= f <= q[0])
         f += a[1] + (b[1] - a[1]) * (f - a[0]) / (b[0] - a[0])
 CUT = len(CLOCK["take"]) / FPS
-STEMS = {k: np.zeros((2, N)) for k in ("storm", "battle", "dragons", "fire", "blasts", "score")}
+STEMS = {k: np.zeros((2, N)) for k in ("storm", "battle", "dragons", "fire", "jet", "blasts", "score")}
 SEND = {k: np.zeros((2, N)) for k in STEMS}                       # goes to the echo of the valley
 
 
@@ -267,13 +267,25 @@ q = axis(b - a + 1.6)
 n = len(q)
 hold = np.clip(q / .10, 0, 1) * np.where(q < b - a, 1, np.exp(-(q - (b - a)) / .38))
 flutter = 1 + .30 * slow(n, 13) + .18 * np.sin(2 * np.pi * np.cumsum(21 + 4 * slow(n, 3)) / R)
-for c, pan in ((0, .32), (1, .68)):
-    jet = 1.0 * band(noise(n), 38, 210) + .75 * band(noise(n), 210, 1100) * (1 + .3 * slow(n, 25)) + .62 * band(noise(n), 1100, 9000, 1) * (1 + .4 * slow(n, 30))
-    add("fire", np.tanh(jet * hold * flutter * .8), a, .235, pan, .35)
-q = axis(1.3)
-add("fire", np.tanh(1.6 * np.sin(2 * np.pi * np.cumsum(34 + 60 * np.exp(-q / .09)) / R) * np.exp(-q / .3) + band(noise(len(q)), 80, 1500) * swell(q, .07, .16)), a - .05, .42, .5, .4)       # it catches
+near = np.interp(q / (b - a), [0, .15, 1], [.72, .85, 1.15])      # he comes closer while he burns the field
+gulps = 1 + .55 * np.clip(slow(n, 6), -.8, 1.2)                   # the stream surges, it is no even hiss
+for c, pan in ((0, .30), (1, .70)):
+    core = band(noise(n), 45, 190) * (1 + .35 * np.sin(2 * np.pi * np.cumsum(17 + 5 * slow(n, 3)) / R))        # deep fluttering roar
+    body = band(noise(n), 180, 900) * (1 + .45 * slow(n, 19))
+    tear = band(noise(n), 900, 4200) * (1 + .6 * slow(n, 34)) * gulps                                         # air torn apart
+    snaps = np.zeros(n)
+    at = g.integers(0, n, 520)
+    snaps[at] = g.exponential(1, len(at)) ** 1.7 * g.choice((-1, 1), len(at))
+    crackle = np.tanh(band(snaps, 700, 8000) * .5)
+    jet = np.tanh((1.0 * core + 1.0 * body + .62 * tear) * gulps * .75) + .55 * crackle
+    add("jet", jet * hold * near, a, .40, pan, .30)
+q = axis(1.5)                                                     # it catches: a blow, a whoosh that opens upwards
+sweep = sum(band(noise(len(q)), lo, hi) * swell(q, u, d) for lo, hi, u, d in ((60, 400, .10, .30), (300, 1500, .16, .22), (1200, 6000, .22, .14)))
+add("jet", np.tanh(1.8 * np.sin(2 * np.pi * np.cumsum(36 + 70 * np.exp(-q / .09)) / R) * np.exp(-q / .32) + .9 * sweep), a - .10, .62, .5, .4)
+q = axis(1.4)                                                     # it dies: the last flames flap out
+add("jet", band(noise(len(q)), 90, 1400) * np.clip(1 + 1.2 * np.sin(2 * np.pi * np.cumsum(13 - 5 * q) / R), 0, 3) * swell(q, .05, .32), b - .05, .20, .5, .4)
 for f in (100, 121, 141, 160):                                    # the stream strikes the ground and rolls on
-    add("fire", band(noise(int(1.4 * R)), 45, 480) * swell(axis(1.4), .16, .3), when("fire", f), .13, g.uniform(.3, .7), .4)
+    add("jet", band(noise(int(1.4 * R)), 45, 700) * swell(axis(1.4), .12, .3), when("fire", f), .24, g.uniform(.3, .7), .4)
 
 # ---------------------------------------------------------------- dragons
 low = lambda sec, p0, p1, p2, br=.5: voice(sec, [p0, p1, p2], [THROAT[0], THROAT[0], THROAT[2]], .7, br, 19)
@@ -349,14 +361,14 @@ for k in STEMS:
     for c in range(2):
         STEMS[k][c] += .55 * np.fft.irfft(np.fft.rfft(SEND[k][c], size) * spectrum[c], size)[:N]
 
-BALANCE = {"storm": 1.5, "battle": 2.1, "dragons": .62, "fire": 1.25, "blasts": .88, "score": .75}
+BALANCE = {"storm": 1.5, "battle": 2.1, "dragons": .62, "fire": 1.25, "jet": .68, "blasts": .88, "score": .75}
 f = np.fft.rfftfreq(N, 1 / R)
 tilt = (.72 + .28 / (1 + (55 / np.maximum(f, 1)) ** 4)) * (1 + 1.15 / (1 + (1700 / np.maximum(f, 1)) ** 2)) * (1 - .42 * np.exp(-((np.log2(np.maximum(f, 1) / 210)) / .9) ** 2))       # less mud, more air: must also work on small speakers
 for k in STEMS:
     STEMS[k] = np.stack([np.fft.irfft(np.fft.rfft(x) * tilt, N) for x in STEMS[k]]) * BALANCE[k]
 
 # ---------------------------------------------------------------- mix: great blows push the rest down for a moment, then a soft limiter
-loud = np.abs(STEMS["blasts"]).max(0) + .7 * np.abs(STEMS["dragons"]).max(0)
+loud = np.abs(STEMS["blasts"]).max(0) + .7 * np.abs(STEMS["dragons"]).max(0) + .8 * np.abs(STEMS["jet"]).max(0)
 step = 480
 steps = np.array([loud[i:i + step].max() for i in range(0, N, step)])
 follow = np.zeros(len(steps))

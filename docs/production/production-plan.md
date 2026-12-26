@@ -436,3 +436,7 @@ dull and needs more dragon roars. Changed, everything else compared and identica
   left and right are not alike. His mouth opens for the roar.
 - *Sound:* brighter (more above 1.5 kHz), sharper blows, and ten new roars from Tairn, his followers and dragons in the fight, besides
   the rebuilt roars of the leap, the red dragon and the last picture. Not yet approved.
+
+**After preview `rough_cut_v011`:** "Make the legs hang more, no bent knees and add sound for the fire Tairn spills". The legs now hang long
+from the push-off on, knees almost straight, and swing like pendulums (thigh, shin, paw one after the other). Tairn's fire has its own sound
+layer: it catches with a blow, roars and crackles in surges, and flaps out. Not yet approved.

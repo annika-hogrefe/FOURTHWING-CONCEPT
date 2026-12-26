@@ -984,8 +984,8 @@ JAW = 30
 
 
 def limber_legs(rig):
-    """The leap once more, for the legs alone: feet roll off over the toes, elbows, wrists and knees fold, paws hang loosely
-    and swing late, and no two legs move alike. Everything else about the leap stays as approved."""
+    """The leap once more, for the legs alone: feet roll off over the toes, then the legs hang long and loose
+    and swing late, and no two of them move alike. Everything else about the leap stays as approved."""
     legs = [b for b in rig.pose.bones if b.name.split("_")[0] in ("front", "back") and "_" in b.name]
     for bag in (b for la in rig.animation_data.action.layers for st in la.strips for b in st.channelbags):
         for c in bag.fcurves:
@@ -1005,22 +1005,24 @@ def limber_legs(rig):
                 t.matrix_world = about @ start
                 t.keyframe_insert("location", frame=f)
                 t.keyframe_insert("rotation_euler", frame=f)
-    # Plus swings a limb back, minus forward. Turning points per joint
-    way = {"front_upper": [(174, 0), (184, 14), (195, 46), (208, 34), (222, 42), (238, 36), (262, 41), (290, 37)],
-           "front_lower": [(174, 0), (182, -22), (194, -84), (206, -62), (221, -76), (238, -66), (262, -74), (290, -68)],
-           "front_foot": [(174, 0), (182, 60), (194, 124), (207, 82), (221, 108), (239, 88), (263, 100), (294, 90)],
-           "back_upper": [(178, 0), (189, 42), (194, 48), (207, -26), (221, 0), (240, 40), (264, 34), (290, 42)],
-           "back_lower": [(178, 0), (189, -44), (194, -40), (206, 60), (221, 36), (240, 4), (264, 14), (290, 6)],
-           "back_foot": [(182, 0), (194, 60), (200, 74), (212, 20), (226, 54), (244, 34), (268, 44), (294, 34)]}
+    # In the air they hang long and heavy, knees almost straight, and swing like pendulums: thigh first, then shin, then paw.
+    # Angles against the vertical, plus is backwards; "rest" is how each limb stands in the model.
+    nose = [(140, 0), (172, -6), (188, 27), (202, 21), (232, 7), (262, 3), (310, 3)]                                  # as in the approved leap
+    rest = {"front": (9, -19.5, -26), "back": (-13, 46, -42)}
+    hang = {"front": (4, -2, 26), "back": (4, 9, 14)}
+    swing = {"front": [(176, -14), (188, 2), (200, 27), (213, 5), (227, 21), (242, 10), (258, 18), (276, 12), (300, 16)],
+             "back": [(180, 6), (193, 32), (207, 6), (221, 26), (236, 13), (252, 23), (270, 16), (300, 20)]}
     last = {}
     for f in range(172, 304, 2):
         for b in legs:
             kind, x = b.name.split(".")
-            front = kind.startswith("front")
-            late, much = (0, 1) if (x == "L") == front else (3.5, .86)            # diagonal pairs, as an animal runs
-            loose = at([(196, 0), (206, 1)], f) * {"upper": 1.2, "lower": 2.2, "foot": 4.5}[kind.split("_")[1]]
-            out = {"front_upper": 7, "back_upper": 5}.get(kind, 0) * at([(184, 0), (200, 1)], f - late) * (1 if x == "L" else -1)
-            flight.turn(b, x=at(way[kind], f - late) * (much if f > 180 else 1) + loose * math.sin((f - late) / 5.2), y=-out)
+            leg, part = kind.split("_")
+            k = ("upper", "lower", "foot").index(part)
+            late, much = (0, 1) if (x == "L") == (leg == "front") else (4, .8)
+            angle = lambda n: hang[leg][n] + (1, 1.08, 1.3)[n] * much * at(swing[leg], f - late - (0, 2.5, 5.5)[n]) + (1.0, 1.4, 3.5)[n] * math.sin((f - late) / 5.4 - n)
+            own = angle(k) - rest[leg][k] - (angle(k - 1) - rest[leg][k - 1] if k else -at(nose, f))
+            out = {"front": 5, "back": 4}[leg] * (k == 0) * at([(184, 0), (200, 1)], f - late) * (1 if x == "L" else -1)
+            flight.turn(b, x=own * at([(174, 0), (188, 1)] if leg == "front" else [(180, 0), (192, 1)], f), y=-out)
         flight.key_bones(legs, f, last)
     jaw = rig.pose.bones["jaw"]                                   # his mouth opens for the roar in the leap
     for bag in (b for la in rig.animation_data.action.layers for st in la.strips for b in st.channelbags):
