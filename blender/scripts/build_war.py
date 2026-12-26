@@ -32,9 +32,9 @@ def rise(y):
     return max(0, y - 150) * .025
 
 
-FLAME = ((.0, (.09, .003, .0002)), (.22, (.50, .030, .002)), (.45, (1, .115, .007)), (.70, (1, .27, .025)), (1.0, (1, .56, .13)))
+FLAME = ((.0, (.09, .003, .0002)), (.22, (.50, .030, .002)), (.45, (1, .15, .006)), (.70, (1, .34, .025)), (1.0, (1, .62, .14)))
 BLUE_FLAME = ((.0, (.003, .010, .10)), (.22, (.010, .06, .55)), (.45, (.03, .22, 1)), (.70, (.12, .52, 1)), (1.0, (.50, .84, 1)))
-FOOT, ROOM = .42, 1.55              # height of a flame's foot in its cell; size of a cell compared to its fireball
+FOOT, ROOM = .29, 1.75              # height of a flame's foot in its cell; size of a cell compared to its fireball
 
 
 class Fire:
@@ -147,8 +147,17 @@ class Fire:
         dense = M("ADD", M("MULTIPLY", one.outputs[1], M("SUBTRACT", 1, part)), M("MULTIPLY", two.outputs[1], part))
         far = M("SQRT", M("ADD", M("MULTIPLY", x, x), M("MULTIPLY", y, y)))
         dense = M("MULTIPLY", dense, n.ramp(far, .40, .50, 1, 0) if kind == "burst" else n.ramp(M("ABSOLUTE", x), .42, .5, 1, 0))
+        dense = M("MULTIPLY", dense, n.ramp(both.outputs[2], 0, .5, .5, 1.25))                 # its smoke is thinner than its fire
         dense = M("MINIMUM", M("MULTIPLY", dense, info.outputs["Alpha"]), 1)
-        hot = M("MINIMUM", M("MULTIPLY", both.outputs[0], M("ADD", .25, M("MULTIPLY", heat, .85))), 1)
+        hot = M("MULTIPLY", both.outputs[0], M("ADD", .25, M("MULTIPLY", heat, .85)))
+        if kind == "burst":                                       # white-hot in the folds, dark and sooty at the rims, torn into fine threads
+            thread = n.new("TexNoise", noise_dimensions="4D")
+            thread.inputs["Scale"].default_value, thread.inputs["Detail"].default_value, thread.inputs["Roughness"].default_value, thread.inputs["Distortion"].default_value = 5, 7, .62, 1.6
+            n.put(uv.outputs["UV"], thread.inputs["Vector"])
+            n.put(M("ADD", M("MULTIPLY", dice, 50), M("MULTIPLY", age, 4)), thread.inputs["W"])
+            fold = M("SUBTRACT", 1, M("MULTIPLY", M("ABSOLUTE", M("SUBTRACT", thread.outputs[0], .5)), 5.5))
+            hot = n.ramp(M("ADD", hot, M("MULTIPLY", M("SUBTRACT", fold, .5), .32)), .16, 1.0)
+        hot = M("MINIMUM", M("MAXIMUM", hot, 0), 1)
         ramps = []
         for colours in (FLAME, BLUE_FLAME):
             q = n.new("ValToRGB")
@@ -162,7 +171,7 @@ class Fire:
         glow, clear, mix = n.new("Emission"), n.new("BsdfTransparent"), n.new("MixShader")
         shine = n.new("VectorMath", operation="SCALE")            # colour with its strength, before smoke is mixed in
         n.put(n.mix(blue, *ramps), shine.inputs[0])
-        n.put(M("ADD", .7, M("MULTIPLY", M("POWER", hot, 2.2), 9)), shine.inputs["Scale"])
+        n.put(M("ADD", .7 if kind == "flame" else .45, M("MULTIPLY", M("POWER", hot, 2.2), 9 if kind == "flame" else 11)), shine.inputs["Scale"])
         n.put(n.mix(n.ramp(both.outputs[2], .05, .75), shade, shine.outputs[0]), glow.inputs[0])
         n.put(dense, mix.inputs[0])
         n.put(clear.outputs[0], mix.inputs[1])
@@ -195,6 +204,35 @@ class Fire:
                 o.hide_render = v
                 o.keyframe_insert("hide_render", frame=f)
 
+    def lick(self, start, speed, small, big, birth, life, heat, density, blue, drag, lift, cool):
+        """Like puff, but a long tongue of flame that points where it flies: for the stream from Tairn's jaws. Needs self.eye[frame]."""
+        o = bpy.data.objects.new(f"FX_lick_{self.n:04}", self.flame)
+        self.n += 1
+        self.coll.objects.link(o)
+        o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
+        o.rotation_mode = "QUATERNION"
+        q = self.rng2
+        wide, moment, before = q.uniform(.75, 1.1), q.uniform(0, 1), None
+        for i in range(9):
+            t = i / 8
+            f, sec = birth + life * t, life * t / 24
+            o.location = start + speed * drag * (1 - math.exp(-sec / drag)) + Vector((0, 0, lift * sec))
+            size = (small + (big - small) * (1 - (1 - t) ** 1.8)) * 2.5
+            o.scale = (size * wide * .8, size, 1)
+            z = (self.eye[min(max(self.eye), max(min(self.eye), round(f)))] - o.location).normalized()
+            y = speed.normalized() * (1 - t) + Vector((0, 0, .9)) * t       # at the end the flame rises as flames do
+            y = (y - z * y.dot(z)).normalized()
+            turn = Matrix((y.cross(z), y, z)).transposed().to_quaternion()
+            if before and before.dot(turn) < 0:
+                turn.negate()
+            o.rotation_quaternion = before = turn
+            o.color = (heat * (1.15 - .4 * t), blue, moment + life * t / 64 * 1.5, density * 1.5 * min(1, t * 9) * (1 - t) ** .7)
+            for path in ("location", "scale", "color", "rotation_quaternion"):
+                o.keyframe_insert(path, frame=f)
+        for f, v in ((birth - 1, True), (birth, False), (birth + life, True)):
+            o.hide_render = v
+            o.keyframe_insert("hide_render", frame=f)
+
     def puff(self, start, speed, small, big, birth, life, heat, density, blue=0, drag=.8, lift=0.0, cool=1.6, loop=False):
         """One card. heat falls to zero during its life, then it is smoke."""
         real = heat > .5                                          # flame: from the simulation; plain smoke and dust stay as they were
@@ -212,7 +250,7 @@ class Fire:
             o.scale = (small + (big - small) * (1 - (1 - t) ** 2.2),) * 3
             if real:                                              # the simulated fireball fills a part of its cell only
                 o.scale = [q * ROOM for q in o.scale]
-                o.color = (heat, blue, min(1, .02 + t * cool * .46), density * min(1, t * 10) * min(1, (1 - t) * 4))
+                o.color = (heat, blue, min(1, .02 + t * cool * .36), density * min(1, t * 10) * min(1, (1 - t) * 4))
             else: o.color = (heat * max(0, 1 - t * cool) ** 1.2, blue, t * life / 60, density * min(1, t * 8) * (1 - t) ** .9)
             for path in ("location", "scale", "color"):
                 o.keyframe_insert(path, frame=f)
@@ -665,7 +703,7 @@ def catapults(s, fx, mist, frame, floor, spots, since=None):
             fly = lambda t: start + ahead * reach * t / t_all + Vector((0, 0, up * t - 4.9 * t * t))
             ball = bpy.data.objects.new("FX_fire_stone", fx.spark[0])
             s.collection.objects.link(ball)
-            ball.scale = (.75,) * 3
+            ball.scale = (.38,) * 3
             for f in range(0, last + 1, 2):
                 ball.location, ball.rotation_euler = fly(f / 24), (f * .3, f * .2, 0)
                 ball.keyframe_insert("location", frame=f0 + 3 + f)
@@ -896,19 +934,20 @@ def fire(s, source):
         open_ = at([(first - 12, 0), (first, 1)], f) * (1 - at([(last, 0), (last + 14, 1)], f))
         flight.turn(jaw, x=-8 + JAW * open_)
         jaw.keyframe_insert("rotation_quaternion", frame=f)
-    mouth = {}
+    mouth, fx.eye = {}, {}
     for f in range(first, last + 1):
         s.frame_set(f)
+        fx.eye[f] = s.camera.matrix_world.translation.copy()
         head = rig.matrix_world @ rig.pose.bones["head"].matrix
         lip = rig.matrix_world @ rig.pose.bones["jaw"].tail
         mouth[f] = lip.copy()
     hits = lambda f: Vector((mouth[f].x * .6 + 9 * math.sin(f / 13), mouth[f].y - 34, rise(mouth[f].y)))
     r = fx.rng
     for f in range(first, last):
-        for _ in range(5):
+        for k in range(5):
             p, q = mouth[f], hits(f) + Vector((r.gauss(0, 3), r.gauss(0, 3), 0))
             d = q - p
-            fx.puff(p + d * r.uniform(0, .05), d * 3.0 + Vector((0, -29, 0)) * .5, 1.7, r.uniform(9, 15), f + r.random(), r.uniform(20, 32), 1.1, 1.2, 0, .42, 4, 1.05)
+            (fx.lick if k < 3 else fx.puff)(p + d * r.uniform(0, .05), d * 3.0 + Vector((0, -29, 0)) * .5, 1.7, r.uniform(9, 15), f + r.random(), r.uniform(20, 32), 1.1, 1.2, 0, .42, 4, 1.05)
         if f % 6 == 0:
             q = hits(f)
             for _ in range(5):
