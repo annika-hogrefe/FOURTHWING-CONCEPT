@@ -256,36 +256,61 @@ for at, e, x, far in blasts:
     add("blasts", boom(np.clip((e / 1e5) ** .2, .7, 1.4), dull), at + min(.12, far / 3400), vol, x, .25 + .5 * dull, .006)
 
 # ---------------------------------------------------------------- fires that burn on the field, and Tairn's own
-for c in range(2):
-    pops = np.zeros(N)
-    at = g.integers(0, N, 1500)
-    pops[at] = g.exponential(1, len(at)) ** 1.6
-    burn = .6 * band(noise(N), 70, 520) * (1 + .45 * slow(N, 9)) + .5 * band(pops, 900, 6500)
-    STEMS["fire"][c] += .034 * burn * env((0, .12), (LEAP + 1, .25), (CUT, .5), (CUT + .02, 1), (T - 1, .8), (T, .3))
 a, b = when("fire", 84), when("fire", 176)
-q = axis(b - a + 1.6)
+def drift(n, hz, rough=.75):
+    """Movement without a beat: slow surges with ever smaller, faster ones on top, like flames."""
+    y = sum(rough ** k * slow(n, hz * 2.1 ** k) for k in range(5))
+    return y / y.std()
+
+
+def blaze(sec, surge, pops=60):
+    """Burning gas: warm and dark at the core, softer the higher it gets. Every part of the sound moves by itself, nothing repeats.
+    surge: loudness over time. Highs open only when a billow is strong, as in a real flame. pops: crackles per second."""
+    n = len(surge)
+    y = np.zeros(n)
+    for lo, hi, v, hz, much in ((35, 80, .75, 2.0, .35), (80, 160, 1.0, 2.6, .40), (160, 320, .95, 3.4, .45), (320, 640, .66, 4.5, .50),
+                                (640, 1250, .40, 6, .55), (1250, 2500, .21, 8, .62), (2500, 5000, .100, 11, .70), (5000, 9500, .045, 14, .75)):
+        y += v * band(noise(n), lo, hi, 1) * np.exp(much * drift(n, hz) - much ** 2 / 2) * surge ** (1 + .22 * np.log2(lo / 35))
+    snaps = np.zeros(n + 2400)
+    count = int(pops * sec)
+    for i in g.choice(n, count, p=surge / surge.sum()):           # each crackle: a tiny burst with its own pitch and size
+        m = int(R * g.uniform(.0015, .009))
+        k = np.arange(m) / m
+        snaps[i:i + m] += (np.sin(2 * np.pi * g.uniform(500, 3200) * k * m / R + g.uniform(0, 6)) + .8 * noise(m)) * (1 - k) ** 3 * min(6, g.pareto(1.7) + .15)
+    return y + .34 * snaps[:n]
+
+
+def billow(sec, up, top):
+    """A ball of flame that rolls past: whoomph. The tone opens and closes with it."""
+    q = axis(sec)
+    e = swell(q, up, sec * .22) * np.clip((sec - q) / .08, 0, 1)
+    dark, light = band(noise(len(q)), 40, 220, 1), band(noise(len(q)), 180, top, 1)
+    return (dark * e + .55 * light * e ** 2.2) * np.exp(.35 * drift(len(q), 7))
+
+
+field = env((0, .12), (LEAP + 1, .25), (CUT, .5), (CUT + .02, 1), (T - 1, .8), (T, .3))                      # the fires on the field
+for c in range(2):
+    STEMS["fire"][c] += .040 * blaze(T, np.clip(field * np.exp(.25 * drift(N, 2)), 1e-4, 2.5), 26)
+
+
+sec = b - a + 1.7
+q = axis(sec)
 n = len(q)
-hold = np.clip(q / .10, 0, 1) * np.where(q < b - a, 1, np.exp(-(q - (b - a)) / .38))
-flutter = 1 + .30 * slow(n, 13) + .18 * np.sin(2 * np.pi * np.cumsum(21 + 4 * slow(n, 3)) / R)
-near = np.interp(q / (b - a), [0, .15, 1], [.72, .85, 1.15])      # he comes closer while he burns the field
-gulps = 1 + .55 * np.clip(slow(n, 6), -.8, 1.2)                   # the stream surges, it is no even hiss
-for c, pan in ((0, .30), (1, .70)):
-    core = band(noise(n), 45, 190) * (1 + .35 * np.sin(2 * np.pi * np.cumsum(17 + 5 * slow(n, 3)) / R))        # deep fluttering roar
-    body = band(noise(n), 180, 900) * (1 + .45 * slow(n, 19))
-    tear = band(noise(n), 900, 4200) * (1 + .6 * slow(n, 34)) * gulps                                         # air torn apart
-    snaps = np.zeros(n)
-    at = g.integers(0, n, 520)
-    snaps[at] = g.exponential(1, len(at)) ** 1.7 * g.choice((-1, 1), len(at))
-    crackle = np.tanh(band(snaps, 700, 8000) * .5)
-    jet = np.tanh((1.0 * core + 1.0 * body + .62 * tear) * gulps * .75) + .55 * crackle
-    add("jet", jet * hold * near, a, .40, pan, .30)
-q = axis(1.5)                                                     # it catches: a blow, a whoosh that opens upwards
-sweep = sum(band(noise(len(q)), lo, hi) * swell(q, u, d) for lo, hi, u, d in ((60, 400, .10, .30), (300, 1500, .16, .22), (1200, 6000, .22, .14)))
-add("jet", np.tanh(1.8 * np.sin(2 * np.pi * np.cumsum(36 + 70 * np.exp(-q / .09)) / R) * np.exp(-q / .32) + .9 * sweep), a - .10, .62, .5, .4)
-q = axis(1.4)                                                     # it dies: the last flames flap out
-add("jet", band(noise(len(q)), 90, 1400) * np.clip(1 + 1.2 * np.sin(2 * np.pi * np.cumsum(13 - 5 * q) / R), 0, 3) * swell(q, .05, .32), b - .05, .20, .5, .4)
+hold = np.clip(q / .16, 0, 1) ** .7 * np.where(q < b - a, 1, np.exp(-(q - (b - a)) / .42)) * np.interp(q / (b - a), [0, .12, .3, 1], [.85, 1, .8, 1.15])
+shared = np.exp(.30 * drift(n, 1.7) - .05)                        # both ears hear the same billows, but their own flames
+for pan in (.16, .5, .84):
+    surge = np.maximum(1.35 * np.tanh(hold * shared * np.exp(.18 * drift(n, 2.5)) / 1.35), 1e-4)
+    add("jet", blaze(sec, surge), a, .155, pan, .16)
+add("jet", billow(1.5, .13, 1700), a - .06, .52, .5, .3)          # it catches
+add("jet", billow(1.1, .22, 2600), a + .10, .30, .42, .3)
+at = a + .55
+while at < b - .1:                                                # flames that roll over each other, never at even distances
+    add("jet", billow(g.uniform(.6, 1.15), g.uniform(.14, .30), g.uniform(900, 2400)), at, g.uniform(.14, .30), g.uniform(.25, .75), .25)
+    at += g.uniform(.17, .55)
 for f in (100, 121, 141, 160):                                    # the stream strikes the ground and rolls on
-    add("jet", band(noise(int(1.4 * R)), 45, 700) * swell(axis(1.4), .12, .3), when("fire", f), .24, g.uniform(.3, .7), .4)
+    add("jet", billow(1.5, .18, 800), when("fire", f), .30, g.uniform(.3, .7), .4)
+for k in range(5):                                                # the last flames flap out
+    add("jet", billow(g.uniform(.35, .6), .08, 1300), b + .10 + .17 * k + g.uniform(-.04, .05), .22 * .68 ** k, g.uniform(.35, .65), .3)
 
 # ---------------------------------------------------------------- dragons
 low = lambda sec, p0, p1, p2, br=.5: voice(sec, [p0, p1, p2], [THROAT[0], THROAT[0], THROAT[2]], .7, br, 19)
@@ -361,11 +386,11 @@ for k in STEMS:
     for c in range(2):
         STEMS[k][c] += .55 * np.fft.irfft(np.fft.rfft(SEND[k][c], size) * spectrum[c], size)[:N]
 
-BALANCE = {"storm": 1.5, "battle": 2.1, "dragons": .62, "fire": 1.25, "jet": .68, "blasts": .88, "score": .75}
+BALANCE = {"storm": 1.5, "battle": 2.1, "dragons": .62, "fire": 1.25, "jet": .66, "blasts": .88, "score": .75}
 f = np.fft.rfftfreq(N, 1 / R)
 tilt = (.72 + .28 / (1 + (55 / np.maximum(f, 1)) ** 4)) * (1 + 1.15 / (1 + (1700 / np.maximum(f, 1)) ** 2)) * (1 - .42 * np.exp(-((np.log2(np.maximum(f, 1) / 210)) / .9) ** 2))       # less mud, more air: must also work on small speakers
 for k in STEMS:
-    STEMS[k] = np.stack([np.fft.irfft(np.fft.rfft(x) * tilt, N) for x in STEMS[k]]) * BALANCE[k]
+    STEMS[k] = np.stack([np.fft.irfft(np.fft.rfft(x) * (tilt if k not in ("jet", "fire") else tilt ** .65), N) for x in STEMS[k]]) * BALANCE[k]
 
 # ---------------------------------------------------------------- mix: great blows push the rest down for a moment, then a soft limiter
 loud = np.abs(STEMS["blasts"]).max(0) + .7 * np.abs(STEMS["dragons"]).max(0) + .8 * np.abs(STEMS["jet"]).max(0)

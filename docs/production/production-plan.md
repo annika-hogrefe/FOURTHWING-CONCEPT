@@ -443,3 +443,6 @@ layer: it catches with a blow, roars and crackles in surges, and flaps out. Not 
 
 **Back again:** the owner liked the legs better before. The legs of preview `rough_cut_v011` (folded, loose paws) are restored, in script
 and scene; the new sound of Tairn's fire stays.
+
+**After preview `rough_cut_v012`:** "This doesn't sound like fire." Tairn's fire and the fires on the field are rebuilt: many bands of noise that
+surge without any beat, billows that open and close, random crackles; warm instead of hissing. Preview `rough_cut_v013`. Not yet approved.
