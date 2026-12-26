@@ -459,7 +459,7 @@ same voice with more scream. Not yet approved.
 The final render still needs the owner's explicit go-ahead, after the full-quality time test.
 
 **After the first 4K test pictures:** the owner approved fixing the white diamond sparks and asked for more depth and detail in the sky,
-"maybe some clouds. But not distracting." Done in `build_war.py`, not yet approved:
+"maybe some clouds. But not distracting." Done in `build_war.py`. The owner on the new sky: "Looks good to me", no new preview needed:
 - `deep_sky`: cloud banks, a torn storm ceiling and thin mist at the horizon. Only the camera sees it; the approved light is unchanged.
 - `open_mountain`: the grey painted mountain that filled the sky behind Basgiath dissolves into cloud. The college keeps every pixel.
 - `richer_sheet`: finer, darker clouds behind Tairn on the ridge.
