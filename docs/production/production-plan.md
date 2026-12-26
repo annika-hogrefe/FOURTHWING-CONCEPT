@@ -457,3 +457,11 @@ same voice with more scream. Not yet approved.
 
 **Roars settled:** the owner finds B1 and B2 both fine; B1 stays, as in preview `rough_cut_v015`. The fire sound was called "okay" before.
 The final render still needs the owner's explicit go-ahead, after the full-quality time test.
+
+**After the first 4K test pictures:** the owner approved fixing the white diamond sparks and asked for more depth and detail in the sky,
+"maybe some clouds. But not distracting." Done in `build_war.py`, not yet approved:
+- `deep_sky`: cloud banks, a torn storm ceiling and thin mist at the horizon. Only the camera sees it; the approved light is unchanged.
+- `open_mountain`: the grey painted mountain that filled the sky behind Basgiath dissolves into cloud. The college keeps every pixel.
+- `richer_sheet`: finer, darker clouds behind Tairn on the ridge.
+- Sparks are small torn embers; the stones of the catapults are burning rocks (the largest "diamond" was one of these).
+Lock check against the version before, at 16 moments of both shots: only the sparks differ. Camera, dragons, wyverns, soldiers and timing are identical.

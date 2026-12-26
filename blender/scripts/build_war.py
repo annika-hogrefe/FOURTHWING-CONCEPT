@@ -15,8 +15,9 @@ import os
 import random
 import sys
 
+import bmesh
 import bpy
-from mathutils import Matrix, Vector
+from mathutils import Matrix, Vector, noise
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_new_order_tests as film
@@ -98,9 +99,18 @@ class Fire:
             m = bpy.data.materials.new(f"MAT_FX_spark_{blue}")
             m.use_nodes = True
             b = m.node_tree.nodes["Principled BSDF"]
-            b.inputs["Base Color"].default_value, b.inputs["Emission Color"].default_value, b.inputs["Emission Strength"].default_value = (0, 0, 0, 1), (*colour, 1), 26
-            me = self.stone.copy()
-            me.materials[0] = m
+            b.inputs["Base Color"].default_value, b.inputs["Emission Color"].default_value, b.inputs["Emission Strength"].default_value = (0, 0, 0, 1), (*colour, 1), 7
+            me = bpy.data.meshes.new(f"FX_spark_{blue}")          # a small torn flake, never a clean diamond
+            ball, dice = bmesh.new(), random.Random(5)
+            bmesh.ops.create_icosphere(ball, subdivisions=2, radius=1)
+            for v in ball.verts:
+                v.co *= .62 + .5 * noise.noise(v.co * 1.7 + Vector((3, 1, 7))) + dice.uniform(0, .12)
+                v.co.x *= 1.5
+                v.co.z *= .7
+            ball.to_mesh(me)
+            ball.free()
+            me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+            me.materials.append(m)
             self.spark[blue] = me
 
     def simulated(self, kind):
@@ -437,6 +447,175 @@ def ruins(s, mist, spots):
     s.collection.objects.link(bpy.data.objects.new("ENV_ruins", b.mesh("ENV_ruins", [stone, wood])))
 
 
+def deep_sky(s, glow, mist, rise, strength=1.0, speed=1.0):
+    """Gives the sky depth: cloud banks that tower behind the mountains, a torn ceiling above them, thin mist only at the horizon.
+    Only the camera sees it. The light on Tairn and the field stays that of film.storm_sky.
+    glow: where the light breaks through. mist: colour of the air at the horizon. rise: how high the banks stand (0 = horizon, 1 = overhead)."""
+    w = s.world
+    n, l = w.node_tree.nodes, w.node_tree.links
+
+    def node(kind, **k):
+        q = n.new("ShaderNode" + kind)
+        for a, b in k.items():
+            setattr(q, a, b)
+        return q
+
+    def put(v, q):
+        if hasattr(v, "is_output"):
+            l.new(v, q)
+        else:
+            q.default_value = v
+
+    def maths(op, a, b=0.0, c=0.0):
+        q = node("Math", operation=op)
+        for i, v in enumerate((a, b, c)):
+            put(v, q.inputs[i])
+        return q.outputs[0]
+
+    def vec(op, a, b=None, c=None):
+        q = node("VectorMath", operation=op)
+        for i, v in enumerate((a, b, c)):
+            if v is not None:
+                put(v, q.inputs[i])
+        return q.outputs["Value" if op == "DOT_PRODUCT" else "Vector"]
+
+    def ramp(v, a, b, lo=0.0, hi=1.0):
+        q = node("MapRange", interpolation_type="SMOOTHSTEP")
+        for i, x in enumerate((v, a, b, lo, hi)):
+            put(x, q.inputs[i])
+        return q.outputs[0]
+
+    def noise(v, scale, detail, rough):
+        q = node("TexNoise")
+        q.inputs["Scale"].default_value, q.inputs["Detail"].default_value, q.inputs["Roughness"].default_value = scale, detail, rough
+        l.new(v, q.inputs["Vector"])
+        return q
+
+    def moving(way):
+        q = node("CombineXYZ")
+        for k, v in enumerate(way):
+            q.inputs[k].default_value = 0
+            q.inputs[k].keyframe_insert("default_value", frame=1)
+            q.inputs[k].default_value = v * speed
+            q.inputs[k].keyframe_insert("default_value", frame=241)
+        return q
+
+    def blend(k, a, b):
+        q = node("Mix", data_type="RGBA")
+        put(k, q.inputs[0])
+        for i, x in ((6, a), (7, b)):
+            put(x if hasattr(x, "is_output") else (*x, 1), q.inputs[i])
+        return q.outputs[2]
+    drifts = []
+    way = vec("SCALE", node("NewGeometry").outputs["Incoming"])
+    way.node.inputs["Scale"].default_value = -1
+    xyz = node("SeparateXYZ")
+    l.new(way, xyz.inputs[0])
+    up = maths("MAXIMUM", xyz.outputs["Z"], 0)
+    beam = ramp(vec("DOT_PRODUCT", way, tuple(glow.normalized())), .70, 1.0)
+
+    def clouds(place, scale, detail, light, dense, soft, relief):
+        """Returns how thick the cloud is and how much light its side catches."""
+        warp = vec("MULTIPLY_ADD", noise(place, scale * .8, 3, .5).outputs["Color"], (.5 / scale,) * 3, place)
+        here = noise(warp, scale, detail, .57).outputs[0]
+        there = noise(vec("ADD", warp, light), scale, detail, .57).outputs[0]
+        thick = ramp(maths("ADD", here, dense), .5 - soft, .5 + soft)
+        side = maths("MULTIPLY_ADD", maths("SUBTRACT", here, there), relief, .5)
+        return thick, maths("MINIMUM", maths("MAXIMUM", side, 0), 1)
+    # The ceiling: flat clouds high above, that run towards the horizon
+    deep = maths("ADD", up, .13)
+    flat = node("CombineXYZ")
+    l.new(maths("DIVIDE", xyz.outputs["X"], deep), flat.inputs[0])
+    l.new(maths("DIVIDE", xyz.outputs["Y"], deep), flat.inputs[1])
+    drifts.append(moving((.42, -.30, .16)))
+    thick, side = clouds(vec("ADD", flat.outputs[0], drifts[-1].outputs[0]), 1.9, 10, (glow.x * .10, glow.y * .10, .10), .02, .13, 3.6)
+    gap = blend(beam, (.180, .212, .248), (.460, .482, .490))
+    colour = blend(thick, gap, blend(side, (.036, .046, .060), (.240, .274, .308)))
+    dark = node("VectorMath", operation="SCALE")                  # heavier overhead
+    l.new(colour, dark.inputs[0])
+    l.new(ramp(up, .34, .66, 1, .50), dark.inputs["Scale"])
+    colour = dark.outputs[0]
+    # Two rows of cloud banks: their tops stand out against what lies behind; the nearer row is larger and darker
+    for scale, foot, dense, dark, lit, wind in ((5.2, 2.3, .33, (.066, .080, .098), (.350, .382, .408), .035), (2.9, 2.1, .20, (.036, .045, .058), (.270, .303, .334), .055)):
+        drifts.append(moving((wind, -.4 * wind, .3 * wind)))
+        place = vec("ADD", vec("MULTIPLY", way, (1, 1, 1.9)), drifts[-1].outputs[0])
+        thick, side = clouds(place, scale, 9, (glow.x * .10 / scale, glow.y * .10 / scale, .42 / scale), maths("MULTIPLY_ADD", maths("SUBTRACT", up, rise), -foot, dense), .055, 3.7)
+        colour = blend(maths("MULTIPLY", thick, .88), colour, blend(side, dark, blend(beam, lit, tuple(v * 1.35 for v in lit))))
+    air = blend(maths("MULTIPLY", beam, .6), mist, (.33, .355, .372))
+    colour = blend(ramp(up, .02, .8 * rise + .02, .85, .04), colour, air)
+    # Only for the camera
+    back = [q for q in n if q.type == "BACKGROUND"][-1]
+    old = back.inputs[0].links[0].from_socket
+    path = node("LightPath")
+    vec_strength = back.inputs[1].default_value
+    k = strength / vec_strength
+    seen = node("Mix", data_type="RGBA", blend_type="MULTIPLY")
+    seen.inputs[0].default_value, seen.inputs[7].default_value = 1, (k, k, k, 1)
+    l.new(colour, seen.inputs[6])
+    l.new(blend(path.outputs["Is Camera Ray"], old, seen.outputs[2]), back.inputs[0])
+    names = tuple(f'nodes["{q.name}"]' for q in drifts)
+    for la in w.node_tree.animation_data.action.layers:           # an even wind, before the first and after the last key
+        for st in la.strips:
+            for bag in st.channelbags:
+                for c in bag.fcurves:
+                    if c.data_path.startswith(names):
+                        c.extrapolation = "LINEAR"
+                        for q in c.keyframe_points:
+                            q.interpolation = "LINEAR"
+
+
+def open_mountain(s, low=.28, high=.46):
+    """The mist-grey mountain painted behind the college filled the whole sky. It now dissolves into cloud at an uneven height.
+    The college itself (dark stone, lit windows) keeps every pixel."""
+    t = bpy.data.materials["MAT_basgiath_matte"].node_tree
+    n, l = t.nodes, t.links
+    pic = next(q for q in n if q.type == "TEX_IMAGE")
+    coord = next(q for q in n if q.type == "TEX_COORD")
+    mix = next(q for q in n if q.type == "MIX_SHADER")
+    new = lambda kind: n.new("ShaderNode" + kind)
+
+    def maths(op, a, b=0.0, c=0.0):
+        q = new("Math")
+        q.operation = op
+        for i, v in enumerate((a, b, c)):
+            if hasattr(v, "is_output"):
+                l.new(v, q.inputs[i])
+            else:
+                q.inputs[i].default_value = v
+        return q.outputs[0]
+
+    def ramp(v, a, b, lo, hi):
+        q = new("MapRange")
+        q.interpolation_type = "SMOOTHSTEP"
+        l.new(v, q.inputs[0])
+        for i, x in enumerate((a, b, lo, hi)):
+            q.inputs[i + 1].default_value = x
+        return q.outputs[0]
+    grey, rgb, uv, wide, wisps = new("RGBToBW"), new("SeparateColor"), new("SeparateXYZ"), new("VectorMath"), new("TexNoise")
+    l.new(pic.outputs[0], grey.inputs[0])
+    l.new(pic.outputs[0], rgb.inputs[0])
+    l.new(coord.outputs["UV"], uv.inputs[0])
+    wide.operation, wide.inputs[1].default_value = "MULTIPLY", (3, 1.3, 1)
+    l.new(coord.outputs["UV"], wide.inputs[0])
+    l.new(wide.outputs[0], wisps.inputs["Vector"])
+    wisps.inputs["Scale"].default_value, wisps.inputs["Detail"].default_value, wisps.inputs["Roughness"].default_value = 3.2, 8, .58
+    stone = ramp(grey.outputs[0], .13, .20, 1, 0)
+    window = ramp(maths("SUBTRACT", rgb.outputs[0], rgb.outputs[2]), -.015, .01, 0, 1)
+    college = maths("MULTIPLY", maths("MAXIMUM", stone, window), ramp(uv.outputs[1], .53, .55, 1, 0))
+    rock = ramp(maths("MULTIPLY_ADD", maths("SUBTRACT", wisps.outputs[0], .5), .42, uv.outputs[1]), low, high, 1, 0)
+    old = mix.inputs[0].links[0].from_socket
+    l.new(maths("MULTIPLY", old, maths("MAXIMUM", college, rock)), mix.inputs[0])
+
+
+def richer_sheet():
+    """The cloud sheet of the first view behind Tairn: same clouds, with finer billows and darker undersides."""
+    for q in bpy.data.materials["MAT_ENV_storm"].node_tree.nodes:
+        if q.type == "TEX_NOISE":
+            q.inputs["Detail"].default_value, q.inputs["Roughness"].default_value = 12, .60
+        elif q.type == "MATH" and q.operation == "MULTIPLY" and abs(q.inputs[1].default_value + .34) < .001:
+            q.inputs[1].default_value = -.50
+
+
 def field(s, _):
     """Shot 1. The camera rises out of the running soldiers; before the college the two armies crash into each other."""
     film.no_marker()
@@ -656,6 +835,33 @@ def defences(s, fx, mist, frame, floor, wall_y, reach, breach, bows, fallen, sta
                 o.keyframe_insert("hide_render", frame=f)
 
 
+def burning_rock():
+    """The stone a catapult throws: a rough black rock whose cracks glow."""
+    if "FX_burning_rock" in bpy.data.meshes:
+        return bpy.data.meshes["FX_burning_rock"]
+    m = bpy.data.materials.new("MAT_FX_burning_rock")
+    m.use_nodes = True
+    n, l = m.node_tree.nodes, m.node_tree.links
+    b, at_, tex, ramp = n["Principled BSDF"], n.new("ShaderNodeTexCoord"), n.new("ShaderNodeTexNoise"), n.new("ShaderNodeValToRGB")
+    b.inputs["Base Color"].default_value, b.inputs["Roughness"].default_value, b.inputs["Emission Strength"].default_value = (.02, .016, .014, 1), .9, 5
+    tex.inputs["Scale"].default_value, tex.inputs["Detail"].default_value, tex.inputs["Roughness"].default_value = 1.9, 6, .65
+    e = ramp.color_ramp.elements
+    e[0].position, e[0].color, e[1].position, e[1].color = .44, (.012, .002, 0, 1), .66, (1, .46, .10, 1)
+    e.new(.54).color = (.75, .13, .012, 1)
+    l.new(at_.outputs["Object"], tex.inputs["Vector"])
+    l.new(tex.outputs[0], ramp.inputs[0])
+    l.new(ramp.outputs[0], b.inputs["Emission Color"])
+    me, ball = bpy.data.meshes.new("FX_burning_rock"), bmesh.new()
+    bmesh.ops.create_icosphere(ball, subdivisions=4, radius=1)
+    for v in ball.verts:
+        v.co *= .88 + .42 * noise.noise(v.co * 1.3) + .16 * noise.noise(v.co * 4)
+    ball.to_mesh(me)
+    ball.free()
+    me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
+    me.materials.append(m)
+    return me
+
+
 def catapults(s, fx, mist, frame, floor, spots, since=None):
     """They hurl burning stones over the fighters. spots: (x, y, turn, distance, frames at which they shoot)."""
     wood, iron, stone = parade_ground.plain("MAT_catapult_wood", (.034, .024, .016), .65), parade_ground.plain("MAT_catapult_iron", (.03, .03, .032), .4, .8), parade_ground.stone(.7)
@@ -701,7 +907,7 @@ def catapults(s, fx, mist, frame, floor, spots, since=None):
             t_all = last / 24
             up = 4.9 * t_all - 14.5 / t_all
             fly = lambda t: start + ahead * reach * t / t_all + Vector((0, 0, up * t - 4.9 * t * t))
-            ball = bpy.data.objects.new("FX_fire_stone", fx.spark[0])
+            ball = bpy.data.objects.new("FX_fire_stone", burning_rock())
             s.collection.objects.link(ball)
             ball.scale = (.38,) * 3
             for f in range(0, last + 1, 2):
@@ -788,19 +994,27 @@ def shaken(s, fx, first, last, hand=.0035, extra=()):
 
 
 def embers(fx, world, box, count, last):
-    """Glowing ash that drifts through the air."""
+    """Glowing ash that drifts through the air. Flakes that come near the camera are kept small."""
     r = fx.rng
+    now, eyes = bpy.context.scene.frame_current, {}
+    for f in range(0, last + 8, 8):
+        bpy.context.scene.frame_set(f)
+        eyes[f] = bpy.context.scene.camera.matrix_world.translation.copy()
+    bpy.context.scene.frame_set(now)
     for k in range(count):
         o = bpy.data.objects.new("FX_ember", fx.spark[0])
         fx.coll.objects.link(o)
-        o.scale = (r.uniform(.012, .035),) * 3
+        size = r.uniform(.012, .035) * .8
         p = Vector([r.uniform(a, b) for a, b in box])
         v = Vector((r.uniform(1.0, 3.5), r.uniform(-1.5, .5), r.uniform(.2, 1.8)))
         turn = r.uniform(0, 6)
         for f in range(0, last + 8, 8):
             t = f / 24
             o.location = world(*(p + v * t + Vector((.5 * math.sin(t * 2 + turn), 0, .4 * math.sin(t * 2.7 + turn)))))
-            o.keyframe_insert("location", frame=f)
+            o.rotation_euler = (t * 3 + turn, t * 2, turn * 2)
+            o.scale = (min(size, .0011 * (o.location - eyes[f]).length),) * 3
+            for what in ("location", "rotation_euler", "scale"):
+                o.keyframe_insert(what, frame=f)
 
 
 def clash(rng, spots, floor=None, ours=.5):
@@ -905,10 +1119,12 @@ def fire(s, source):
     film.overhead(s, source)
     mist = lambda m: film.fade_into_mist(m, 25, 520, SMOKE_AIR)
     s.world.node_tree.nodes["Background"].inputs[1].default_value = 1.0
+    deep_sky(s, Vector((.02, 1, .16)), SMOKE_AIR, .24)
     bpy.data.objects["LGT_sun"].data.energy = 1.8
     parade_ground.build(s, Matrix(), rise, 28.7, 45, 535, lambda m: film.fade_into_mist(m, 25, 1100, SMOKE_AIR, .8), near=-40, wild=True, wet=.8)
     mountain_valley.build(s, Matrix(), rise, lambda y: 84 + .24 * y, 60, 540, 80, lambda m: film.fade_into_mist(m, 80, 1150, SMOKE_AIR, .82), forest=345, trees=1900, wide=300)
     film.basgiath((0, 540, 4), .78, (.86, .92, .98), top=(.52, .80))
+    open_mountain(s)
     for o in s.objects:
         if o.name.startswith("ENV_mountain_"):                    # these layers would stand in front of the college
             o.hide_render = True
@@ -1056,6 +1272,9 @@ def take(s, source):
     film.take(s, source)
     limber_legs(next(o for o in s.objects if o.name == "RIG_tairn" and o.override_library))
     grey = (.190, .215, .245)
+    deep_sky(s, Vector((.12, 1, .14)), grey, .12)
+    open_mountain(s)
+    richer_sheet()
     for q in bpy.data.materials["MAT_grey_valley"].node_tree.nodes:      # the plain beyond has the colours of the battlefield
         if q.type == "BSDF_PRINCIPLED":
             q.inputs["Base Color"].default_value = (.045, .044, .043, 1)
