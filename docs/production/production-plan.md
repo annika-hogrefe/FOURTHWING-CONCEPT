@@ -398,3 +398,9 @@ the flags and formation (squares) from the gathering. I want full on war atmosph
 - **Preview `rough_cut_v007`** (26 December 2026, outside GitHub): 386 frames, 16.1 s, 25 % size, 8 samples. Checked: every
   frame exists and no jumps between pictures. Seen: the leap is very dark for about a second (take-off frames 112-124).
   The sound is a placeholder made by a script (`war_events.py`, `battle_sound.py`): rain, thunder, explosions, fire, wingbeats.
+
+**After the owner watched `rough_cut_v007` (26 December 2026):** *"there are too many dragons and wyverns now"*, and yes to
+brightening the leap. Take-off: six followers instead of twenty, three passing wyverns instead of nine, two fighting pairs in the
+valley instead of five. Attack: six followers, two fighting pairs, no chase; the red dragon that slams a wyvern stays. In both,
+three wyverns attack the college and one circles; all its towers still burn. The leap has extra cool light (`LGT_leap*`), most
+of it on Tairn only. Shapes, colours and camera are unchanged. New preview being made.
