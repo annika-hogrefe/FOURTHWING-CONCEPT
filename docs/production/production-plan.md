@@ -428,3 +428,11 @@ sound. Then an updated preview and a full-quality time test. **No final render u
   wings and fire, the red dragon, wyverns, valley echo, dark ground tone. Everything is synthesised; no recordings, no outside material.
 - *Check of the lock:* camera, lens, timing and the place and pose of every object were compared between the approved scenes (v002)
   and the new ones (`war_sh02_take_v003`, `war_sh03_fire_v003`) at 9 and 7 moments: no differences except flames and skin.
+
+**After the owner's first look at the refined preview (26 December 2026):** "The legs look extremely stiff during takeoff"; the sound is
+dull and needs more dragon roars. Changed, everything else compared and identical (camera, timing, blasts, all other objects):
+
+- *Legs in the leap* (`limber_legs` in `build_war.py`): feet roll off over the toes; elbows, wrists and knees fold; paws hang and swing late;
+  left and right are not alike. His mouth opens for the roar.
+- *Sound:* brighter (more above 1.5 kHz), sharper blows, and eleven new roars from Tairn, his followers and dragons in the fight, besides
+  the rebuilt roars of the leap, the red dragon and the last picture. Not yet approved.

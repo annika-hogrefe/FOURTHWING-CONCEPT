@@ -983,6 +983,56 @@ def fire(s, source):
 JAW = 30
 
 
+def limber_legs(rig):
+    """The leap once more, for the legs alone: feet roll off over the toes, elbows, wrists and knees fold, paws hang loosely
+    and swing late, and no two legs move alike. Everything else about the leap stays as approved."""
+    legs = [b for b in rig.pose.bones if b.name.split("_")[0] in ("front", "back") and "_" in b.name]
+    for bag in (b for la in rig.animation_data.action.layers for st in la.strips for b in st.channelbags):
+        for c in bag.fcurves:
+            if any(f'"{b.name}"' in c.data_path for b in legs) and "rotation" in c.data_path:
+                for kp in [k for k in reversed(c.keyframe_points) if k.co.x > 171]:
+                    c.keyframe_points.remove(kp)
+    # Feet: the heel comes up and the foot turns over its toes before it leaves the rock
+    roll = {"front": [(170, 0), (177, 30), (183, 66)], "back": [(177, 0), (186, 30), (194, 72)]}
+    for leg in roll:
+        for x, late in (("L", 0), ("R", 1.5)):
+            t = bpy.data.objects[f"CTRL_{leg}_foot.{x}"]
+            foot, start = rig.data.bones[f"{leg}_foot.{x}"], t.matrix_world.copy()
+            toe = start @ Vector((0, foot.length, 0))
+            side = (rig.matrix_world.to_3x3() @ Vector((1, 0, 0))).normalized()
+            for f in range(166, 200, 2):
+                about = Matrix.Translation(toe) @ Matrix.Rotation(math.radians(at(roll[leg], f - late)), 4, side) @ Matrix.Translation(-toe)
+                t.matrix_world = about @ start
+                t.keyframe_insert("location", frame=f)
+                t.keyframe_insert("rotation_euler", frame=f)
+    # Plus swings a limb back, minus forward. Turning points per joint
+    way = {"front_upper": [(174, 0), (184, 14), (195, 46), (208, 34), (222, 42), (238, 36), (262, 41), (290, 37)],
+           "front_lower": [(174, 0), (182, -22), (194, -84), (206, -62), (221, -76), (238, -66), (262, -74), (290, -68)],
+           "front_foot": [(174, 0), (182, 60), (194, 124), (207, 82), (221, 108), (239, 88), (263, 100), (294, 90)],
+           "back_upper": [(178, 0), (189, 42), (194, 48), (207, -26), (221, 0), (240, 40), (264, 34), (290, 42)],
+           "back_lower": [(178, 0), (189, -44), (194, -40), (206, 60), (221, 36), (240, 4), (264, 14), (290, 6)],
+           "back_foot": [(182, 0), (194, 60), (200, 74), (212, 20), (226, 54), (244, 34), (268, 44), (294, 34)]}
+    last = {}
+    for f in range(172, 304, 2):
+        for b in legs:
+            kind, x = b.name.split(".")
+            front = kind.startswith("front")
+            late, much = (0, 1) if (x == "L") == front else (3.5, .86)            # diagonal pairs, as an animal runs
+            loose = at([(196, 0), (206, 1)], f) * {"upper": 1.2, "lower": 2.2, "foot": 4.5}[kind.split("_")[1]]
+            out = {"front_upper": 7, "back_upper": 5}.get(kind, 0) * at([(184, 0), (200, 1)], f - late) * (1 if x == "L" else -1)
+            flight.turn(b, x=at(way[kind], f - late) * (much if f > 180 else 1) + loose * math.sin((f - late) / 5.2), y=-out)
+        flight.key_bones(legs, f, last)
+    jaw = rig.pose.bones["jaw"]                                   # his mouth opens for the roar in the leap
+    for bag in (b for la in rig.animation_data.action.layers for st in la.strips for b in st.channelbags):
+        for c in bag.fcurves:
+            if '"jaw"' in c.data_path:
+                for kp in [k for k in reversed(c.keyframe_points) if k.co.x > 184]:
+                    c.keyframe_points.remove(kp)
+    for f in range(185, 262, 2):
+        flight.turn(jaw, x=-9 + .85 * JAW * at([(186, 0), (193, 1), (206, .86), (222, .1), (230, 0)], f))
+        flight.key_bones([jaw], f, last)
+
+
 def take(s, source):
     """Shot 2. The approved ridge view and leap; below him the battle now rages in a valley between cliffs."""
     old = next(o for o in s.objects if o.type == "ARMATURE")
@@ -1004,6 +1054,7 @@ def take(s, source):
     flock = film.flock
     film.flock = lambda s, d, first: flock(s, d[:4], first, near=80, far=1700)
     film.take(s, source)
+    limber_legs(next(o for o in s.objects if o.name == "RIG_tairn" and o.override_library))
     grey = (.190, .215, .245)
     for q in bpy.data.materials["MAT_grey_valley"].node_tree.nodes:      # the plain beyond has the colours of the battlefield
         if q.type == "BSDF_PRINCIPLED":
