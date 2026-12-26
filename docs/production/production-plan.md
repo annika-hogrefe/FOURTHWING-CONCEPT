@@ -465,3 +465,13 @@ The final render still needs the owner's explicit go-ahead, after the full-quali
 - `richer_sheet`: finer, darker clouds behind Tairn on the ridge.
 - Sparks are small torn embers; the stones of the catapults are burning rocks (the largest "diamond" was one of these).
 Lock check against the version before, at 16 moments of both shots: only the sparks differ. Camera, dragons, wyverns, soldiers and timing are identical.
+
+**Full-quality time test (4K, 24 samples, cloud computer with 4 processor cores, current version of both shots).** Minutes per picture:
+
+| Shot | Pictures measured (scene frame) | Memory | Calculated |
+|---|---|---|---|
+| 1. Take-off, 191 pictures | 110: 8.6 (9.9 with the old sky), 265: 7.9 (old sky) | 3.9 GB | about 26 hours |
+| 2. Attack, 195 pictures | 125: 10.9 (11.0 with the old sky), 40: 8.2 (old sky) | 3.8 GB | about 31 hours |
+
+Together about 57 hours for 386 pictures, calculated from four pictures, not a measurement of the film. The new sky costs no extra time.
+Attack frame 180 took 17.0 minutes, but other work ran at the same time; if such frames are really slower, the total can reach about 70 hours.
