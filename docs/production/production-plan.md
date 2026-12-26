@@ -454,3 +454,6 @@ Preview `rough_cut_v014`, with three voices to choose from (A as in the preview,
 **After preview `rough_cut_v014`:** voice B (deeper) is best, "but sounds too much like a car". The even tone and the hum are gone: the roar is
 now three voices whose pitch leaps, breaks and trembles, with breath torn through them. Preview `rough_cut_v015` uses B1 (deep); B2 is the
 same voice with more scream. Not yet approved.
+
+**Roars settled:** the owner finds B1 and B2 both fine; B1 stays, as in preview `rough_cut_v015`. The fire sound was called "okay" before.
+The final render still needs the owner's explicit go-ahead, after the full-quality time test.
