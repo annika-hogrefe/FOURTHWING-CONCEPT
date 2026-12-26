@@ -410,3 +410,8 @@ of it on Tairn only. Shapes, colours and camera are unchanged. **Preview `rough_
 red dragon with its prey, two wyverns at the college), take-off 11 (four followers, two fighting pairs, one passing wyvern, two at the
 college). The wyvern behind Tairn's neck is gone. No chase and no fighting pairs in the attack. *Number approved by the owner from
 stills, 26 December 2026.* **Preview `rough_cut_v009`** made and sent, awaiting review: 386 frames, 16.1 s, no jumps.
+
+**Locked by the owner after `rough_cut_v009` (26 December 2026):** *"I approve both shots in terms of composition, content and the
+number of dragons and wyverns. Please keep these decisions locked."* Edit, timing (386 frames), dragon count, camera movements and
+visual direction must not change. Allowed before the final render: better flames, clean creases at chest and front legs, cinematic
+sound. Then an updated preview and a full-quality time test. **No final render until the owner has reviewed the updated version.**
