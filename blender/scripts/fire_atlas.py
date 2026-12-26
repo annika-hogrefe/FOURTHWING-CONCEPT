@@ -9,8 +9,8 @@ def cells(kind,arrs,foot_px=None):
             size=int(round(H*3.0/5)); a=a[:,H-size:]                     # lower three metres
             L=np.zeros((n,size,size,4),np.float32); o=(size-W)//2; L[:,:,o:o+W]=a; a=L
             top=np.clip(np.arange(size)/(size*.30),0,1)[None,:,None]; side=np.clip(np.minimum(np.arange(size)-o,o+W-1-np.arange(size))/(W*.08),0,1)[None,None,:]
-            k=1-(np.arange(size)+.5)/size; k=np.clip((k-.14)/.17,0,1); xx=np.abs((np.arange(size)+.5)/size-.5)/.32; yy=1-(np.arange(size)+.5)/size; k=np.clip((yy[:,None]-.12-.07*np.clip(xx,0,1.2)[None]**2)/.2,0,1); low=(k*k*(3-2*k))[None]
-            a[...,3]*=top*side*low
+            x01=(np.arange(size)+.5)/size; xx=np.abs(x01-.5)/.32; yy=1-x01; rag=sum(h*np.sin(x01*w*6.283+v*2.1+w) for h,w in((.05,2.3),(.04,5.1),(.025,11.7))); k=np.clip((yy[:,None]-.13-rag[None]-.05*np.clip(xx,0,1.2)[None]**2)/.38,0,1); low=(k*k*(3-2*k))[None]
+            a[...,3]*=top*side*low; a[...,0]*=.45+.55*low             # the foot fades unevenly and glows darker
             S=n-66; seq=[]
             for i in range(64):
                 q=a[S+i]

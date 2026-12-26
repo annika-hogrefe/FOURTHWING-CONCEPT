@@ -437,6 +437,8 @@ def details(coll, mats, body):
             continue
         taken.append(p.copy())
         k = random.uniform(.7, 1.25)
+        if ROOTS and n.y < -.3 and 1 < f < 8 and side < 4.2 and u > 5:               # on the front of chest and shoulders they point at us and look like holes
+            continue
         m.spike(p.copy(), n * .75 + back * .85 + Vector((0, 0, .15)), long * k, .085 * k, back * .15, sides=6)
     print("small spikes", len(taken))
     for i in range(26):                                           # morningstar
@@ -1042,6 +1044,37 @@ def scars(rig, body, m):
     t.links.new(groove.outputs[0], skin.inputs["Normal"])
 
 
+def fill_pits(me, centres, radius, rounds=1000):
+    """Fill the hollows where the shoulders meet the chest, which no light reaches. The skin only moves outwards there."""
+    count = len(me.vertices)
+    co = np.empty(count * 3, np.float32)
+    me.vertices.foreach_get("co", co)
+    co = co.reshape(-1, 3).astype(float)
+    ed = np.empty(len(me.edges) * 2, np.int32)
+    me.edges.foreach_get("vertices", ed)
+    ed = ed.reshape(-1, 2)
+    d = np.min([np.linalg.norm(co - np.array(c), axis=1) for c in centres], axis=0)
+    k = np.clip(1.6 * (1 - d / radius), 0, 1)
+    k = (k * k * (3 - 2 * k))[:, None]
+    ed = ed[(k[ed[:, 0], 0] > 0) | (k[ed[:, 1], 0] > 0)]
+    near = np.maximum(np.bincount(ed.ravel(), minlength=count), 1)[:, None]
+    for r in range(rounds):
+        total = np.zeros_like(co)
+        np.add.at(total, ed[:, 0], co[ed[:, 1]])
+        np.add.at(total, ed[:, 1], co[ed[:, 0]])
+        if r % 10 == 0:
+            me.vertices.foreach_set("co", co.astype(np.float32).ravel())
+            me.update()
+            normal = np.empty(count * 3, np.float32)
+            me.vertex_normals.foreach_get("vector", normal)
+            normal = normal.reshape(-1, 3)
+        pull = (total / near - co) * (k > 0)
+        out = (pull * normal).sum(1, keepdims=True)
+        co += k * .5 * np.where(out > 0, pull, pull - normal * out)
+    me.vertices.foreach_set("co", co.astype(np.float32).ravel())
+    me.update()
+
+
 def soft_folds(ob, rig):
     """Chest, belly and legs share their movement over a wider band, so that the skin folds softly where the legs are drawn up."""
     me = ob.data
@@ -1140,6 +1173,7 @@ def build():
     bind(det, rig, size, names, anchors, 9.0)
     if ROOTS:
         follow_skin(det, body, anchors)
+        fill_pits(body.data, ((-2.4, -3.67, 6.4), (2.4, -3.67, 6.4)), 1.73)
     parts = [body, det, *head(coll, mats, rig)]
     for sgn, x in ((1, "L"), (-1, "R")):
         w = [n for n in names if n.startswith("wing") and n.endswith(x)]

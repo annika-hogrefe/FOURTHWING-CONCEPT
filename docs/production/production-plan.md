@@ -421,7 +421,9 @@ sound. Then an updated preview and a full-quality time test. **No final render u
 - *Flames:* all burning fires, explosions and fire streams now play our own fire simulation (Mantaflow in Blender:
   `fire_simulation.py`, `fire_projection.py`, `fire_atlas.py`; pictures in `assets/effects/fire/`). Same places, times and sizes.
 - *Tairn's chest and legs* (`tairn_takeoff_v003`, `tairn_flight_v003`; v002 unchanged): spikes, claws and horns have closed roots
-  (the black marks were hollow ends); chest, elbows, wrists, knees and ankles bend softly. Shape, head, wings, scars and colours unchanged.
+  (the black marks were hollow ends); chest, elbows, wrists, knees and ankles bend softly. The hollow where each shoulder meets the chest is
+  filled (no light reached it), and the small spikes on the front of chest and shoulders are left out, as they pointed at the camera.
+  Overall shape, head, neck and back spikes, wings, scars and colours unchanged.
 - *Sound* (`sound_design.py`): rain, thunder, crowd, steel, crossbows, catapults, layered explosions, Tairn's breath, growl, roar,
   wings and fire, the red dragon, wyverns, valley echo, dark ground tone. Everything is synthesised; no recordings, no outside material.
 - *Check of the lock:* camera, lens, timing and the place and pose of every object were compared between the approved scenes (v002)
