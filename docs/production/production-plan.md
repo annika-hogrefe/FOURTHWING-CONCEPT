@@ -440,3 +440,6 @@ dull and needs more dragon roars. Changed, everything else compared and identica
 **After preview `rough_cut_v011`:** "Make the legs hang more, no bent knees and add sound for the fire Tairn spills". The legs now hang long
 from the push-off on, knees almost straight, and swing like pendulums (thigh, shin, paw one after the other). Tairn's fire has its own sound
 layer: it catches with a blow, roars and crackles in surges, and flaps out. Not yet approved.
+
+**Back again:** the owner liked the legs better before. The legs of preview `rough_cut_v011` (folded, loose paws) are restored, in script
+and scene; the new sound of Tairn's fire stays.
