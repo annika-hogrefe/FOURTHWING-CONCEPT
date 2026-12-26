@@ -37,12 +37,15 @@ if __name__ == "__main__":
     r.image_settings.file_format, r.image_settings.color_depth = "PNG", "8" if percent < 100 else "16"
     if percent < 100:                                             # quick denoising for previews
         s.cycles.use_denoising, s.cycles.denoising_quality, s.cycles.denoising_prefilter, s.cycles.denoising_input_passes = True, "FAST", "NONE", "RGB"
+    else:                                                         # as measured in the full-quality time test
+        s.cycles.adaptive_threshold, s.cycles.tile_size = .02, 512
     for k in range(first, min(last, len(times)) + 1):
         path = os.path.join(os.path.abspath(folder), f"f_{k:04}.png")
         if os.path.exists(path):
             continue
         t = times[k - 1]
         s.frame_set(int(t), subframe=t - int(t))
-        r.filepath = path
+        r.filepath = path[:-4] + "_unfinished.png"                # so that a broken picture never counts as finished
         bpy.ops.render.render(write_still=True)
+        os.replace(r.filepath, path)
     print("RENDERED", args[0], first, last)

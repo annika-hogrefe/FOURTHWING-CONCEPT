@@ -457,6 +457,7 @@ same voice with more scream. Not yet approved.
 
 **Roars settled:** the owner finds B1 and B2 both fine; B1 stays, as in preview `rough_cut_v015`. The fire sound was called "okay" before.
 The final render still needs the owner's explicit go-ahead, after the full-quality time test.
+(Given later, see below.)
 
 **After the first 4K test pictures:** the owner approved fixing the white diamond sparks and asked for more depth and detail in the sky,
 "maybe some clouds. But not distracting." Done in `build_war.py`. The owner on the new sky: "Looks good to me", no new preview needed:
@@ -475,3 +476,7 @@ Lock check against the version before, at 16 moments of both shots: only the spa
 
 Together about 57 hours for 386 pictures, calculated from four pictures, not a measurement of the film. The new sky costs no extra time.
 Attack frame 180 took 17.0 minutes, but other work ran at the same time; if such frames are really slower, the total can reach about 70 hours.
+
+**Final render: approved by the owner ("Yes, start the final render") and started on the cloud computer.** 4K, 24 samples, 386 pictures, written to
+`renders/final/` (not in the repository). First 12 pictures of each shot, to check that the new clouds move calmly, then the rest.
+Not finished until all pictures are checked and joined with the sound.
