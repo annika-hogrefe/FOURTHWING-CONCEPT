@@ -20,11 +20,13 @@ COAT, SKIN, METAL, LEATHER, WOOD, TRIM, PANEL, HAIR, TUNIC, CAPE = range(10)
 class Shape:
     def __init__(self):
         self.v, self.f, self.m, self.tone = [], [], [], []
+        self.part, self.parts = "", []                            # which limb each point belongs to
 
     def loft(self, rings, mat, tone, closed=True, cap=False):
         n, i = len(rings[0]), len(self.v)
         for r in rings:
             self.v += r
+            self.parts += [self.part] * len(r)
         for a in range(len(rings) - 1):
             for k in range(n if closed else n - 1):
                 q = (k + 1) % n
@@ -45,7 +47,7 @@ class Shape:
         self.loft([[tuple(p + (x * math.cos(t) + y * math.sin(t)) * r) for t in (2 * math.pi * k / n for k in range(n))] for p, r in ((a, r0), (b, r1))], mat, tone, cap=True)
 
 
-def figure(s, x, y, rng, kind, detail):
+def figure(s, x, y, rng, kind, detail, spears=True):
     """detail 2 = close to the camera, 1 = middle, 0 = far."""
     officer, rider = kind == "officer", kind == "riders"
     h, tone = rng.uniform(.94, 1.06), rng.uniform(.8, 1.2)
@@ -94,8 +96,10 @@ def figure(s, x, y, rng, kind, detail):
     fine = detail == 2
     # Tall boots
     for side in (-1, 1):
+        s.part = "leg" + "RL"[side > 0]
         tube([((side * .10, 0, .04), .055), ((side * .10, -.005, .12), .050), ((side * .105, -.01, .36), .068), ((side * .105, 0, .56), .078)], LEATHER, 1.2, 10 if fine else 5)
         s.rod(place(side * .10, -.06, .045), place(side * .125, .19, .035), .052, .036, LEATHER, 1.2, 7 if fine else 4)
+    s.part = "skirt"
     # Coat skirt in two halves, open at the front and with a vent at the back; the edges carry the trim
     hem, top = (.62, 1.02) if officer else (.34, 1.02)
     levels = [hem, hem + .022] + [hem + (top - hem) * q for q in (.3, .55, .8, 1)] if fine else [hem, hem + .03, top]
@@ -112,6 +116,7 @@ def figure(s, x, y, rng, kind, detail):
             rings.append(ring(z, .160 + (flare - .160) * low ** .8, .122 + (flare * .78 - .122) * low ** .8, angles, .055 * low))
         last = len(rings[0]) - 2
         s.loft(rings, lambda a, k, last=last: edge if k in (0, last) or a == 0 else main, shade, closed=False)
+    s.part = ""
     # Upper body with a lighter double-breasted front
     n = 32 if fine else 12
     a = [t + math.pi / n for t in round_(n)]
@@ -130,6 +135,7 @@ def figure(s, x, y, rng, kind, detail):
     # Arms: sleeve with a stripe on the outside, wide cuff, glove
     bend = rng.uniform(-.01, .03)
     for side in (-1, 1):
+        s.part = "arm" + "RL"[side > 0]
         ribs = 12 if fine else 6
         out = 0 if side > 0 else ribs // 2
         arm = [((side * .165, -.005, 1.435), .060), ((side * .205, -.01, 1.40), .066), ((side * .235, -.02, 1.28), .058), ((side * .262, -.03, 1.13), .050), ((side * .272, .02 + bend, .98), .043), ((side * .272, .045 + bend, .90), .038)]
@@ -142,6 +148,7 @@ def figure(s, x, y, rng, kind, detail):
             s.loft(strip[::-1], edge, 1, closed=False)
         tube([((side * .272, .045 + bend, .90), .045), ((side * .272, .040 + bend, .925), .052), ((side * .270, .012 + bend, 1.035), .068), ((side * .270, .012 + bend, 1.04), .052)], CAPE if officer else edge, 1, 12 if fine else 6)
         tube([((side * .272, .045 + bend, .91), .030), ((side * .270, .055 + bend, .86), .040), ((side * .262, .062 + bend, .80), .030), ((side * .258, .065 + bend, .765), .012)], LEATHER, 2.2, 8 if fine else 4)
+    s.part = "head"
     # Neck and head
     s.loft([ring(z, p, q, round_(10 if fine else 6)) for z, p, q in ((1.48, .058, .060), (1.60, .056, .060))], SKIN, 1)
     n = 16 if fine else 8
@@ -187,6 +194,7 @@ def figure(s, x, y, rng, kind, detail):
         tube([((0, -.085, 1.675), .020), ((0, -.105, 1.69), .040), ((0, -.135, 1.70), .036), ((0, -.150, 1.705), .010)], HAIR, hair, 8 if fine else 5)
     if style == "tail":
         tube([((0, -.085, 1.70), .020), ((0, -.125, 1.68), .030), ((.01, -.165, 1.56), .026), ((.01, -.170, 1.40), .020), ((.01, -.160, 1.28), .006)], HAIR, hair, 7 if fine else 4)
+    s.part = ""
     if fine:                                                      # buckle and buttons
         f = .139
         s.rod(place(0, f - .01, 1.033), place(0, f + .008, 1.033), .036, .034, METAL, 1, 4)
@@ -216,7 +224,7 @@ def figure(s, x, y, rng, kind, detail):
                 q = Vector((d.z, 0, -d.x)) * .055
                 s.rod(place(*(q1 - q)), place(*(q1 + q)), .010, .010, METAL, 1, 4)
                 s.rod(place(*(q1 + d * .16)), place(*(q1 + d * .19)), .018, .015, METAL, 1, 5)
-    elif not officer and rng.random() < .22:                      # some of the infantry carry spears
+    elif not officer and spears and rng.random() < .22:           # some of the infantry carry spears
         top, lean = 2.45 * rng.uniform(.98, 1.02), rng.uniform(-.03, .03)
         s.rod(place(.325, .10, .02), place(.325 + lean, .10, top), .015, .012, WOOD, 1, 5)
         s.rod(place(.325 + lean, .10, top), place(.325 + lean, .10, top + .08), .012, .030, METAL, 1, 4)
@@ -343,4 +351,5 @@ def main():
     bpy.ops.render.render(write_still=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -24,6 +24,7 @@ import tairn_wings
 from build_sh020_flight_test import at
 
 STEP = 3
+COLLEGE = (1230, 1.2)                                             # distance and size in the take
 
 
 def empty(name, coll):
@@ -588,7 +589,12 @@ def rain(s, brightness=.5, fall=Vector((2.5, -1.0, -13))):
     n.clear()
     glow, clear, mix, out = (n.new(k) for k in ("ShaderNodeEmission", "ShaderNodeBsdfTransparent", "ShaderNodeMixShader", "ShaderNodeOutputMaterial"))
     glow.inputs[0].default_value, glow.inputs[1].default_value = (.74, .83, .92, 1), brightness
-    mix.inputs[0].default_value = .30
+    thin = n.new("ShaderNodeAttribute")                           # soft at both ends
+    thin.attribute_name = "body"
+    weak = n.new("ShaderNodeMath")
+    weak.operation, weak.inputs[1].default_value = "MULTIPLY", .30
+    l.new(thin.outputs["Fac"], weak.inputs[0])
+    l.new(weak.outputs[0], mix.inputs[0])
     for a, b in ((clear.outputs[0], mix.inputs[1]), (glow.outputs[0], mix.inputs[2]), (mix.outputs[0], out.inputs[0])):
         l.new(a, b)
     coll = bpy.data.collections.new("FX_rain")
@@ -602,7 +608,10 @@ def rain(s, brightness=.5, fall=Vector((2.5, -1.0, -13))):
         speeds.append((f, (s.camera.matrix_world.translation - a) * 12))
     for name, box, count, wide, long in (("near", 26, 1500, .0055, .55), ("middle", 70, 5000, .014, 1.5), ("far", 190, 9000, .035, 3.6)):
         streak = bpy.data.meshes.new(f"FX_drop_{name}")
-        streak.from_pydata([(wide, 0, 0), (-wide / 2, wide * .87, 0), (-wide / 2, -wide * .87, 0), (0, 0, long)], [], [(0, 1, 3), (1, 2, 3), (2, 0, 3)])
+        parts = ((0, .25, 0), (.18, .8, .55), (.42, 1, 1), (.72, .7, .5), (1, .2, 0))                 # place, width, strength
+        streak.from_pydata([(wide * .62 * w * c, wide * .62 * w * d, long * q) for q, w, _ in parts for c, d in ((1, 0), (-.5, .87), (-.5, -.87))], [],
+                           [(3 * j + k, 3 * j + (k + 1) % 3, 3 * j + 3 + (k + 1) % 3, 3 * j + 3 + k) for j in range(4) for k in range(3)])
+        streak.attributes.new("body", "FLOAT", "POINT").data.foreach_set("value", [a for _, _, a in parts for _ in range(3)])
         streak.materials.append(m)
         drop = bpy.data.objects.new(f"FX_drop_{name}", streak)
         coll.objects.link(drop)
@@ -754,7 +763,7 @@ def take(s, source):
     valley(yaw, place)
     for name in ("ENV_mountain_near.002", "ENV_mountain_far.002", "ENV_mist_far.002"):
         bpy.data.objects[name].hide_render = True                 # the college stands here instead
-    basgiath(place + ahead * 1230 + Vector((0, 0, -46 - place.z)), 1.2, (.66, .72, .77), yaw + math.pi)
+    basgiath(place + ahead * COLLEGE[0] + Vector((0, 0, -46 - place.z)), COLLEGE[1], (.66, .72, .77), yaw + math.pi)
     # From the flash on: clouds all round without edges, in place of the flat sheets
     storm_sky(s, Vector((.12, 1, .14)), 1, 178)
     for o in [o for o in s.objects if o.name.startswith("ENV_storm")]:

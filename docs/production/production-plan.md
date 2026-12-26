@@ -1,5 +1,5 @@
 # FOURTH WING — THE GATHERING
-## Production Plan · v0.8
+## Production Plan · v0.9
 
 25 December 2026. Sets the two-shot scope given by the project owner. Status and blockers:
 [`production-checklist.md`](production-checklist.md). Assets: [`asset-inventory.md`](asset-inventory.md).
@@ -338,3 +338,29 @@ skin at the chest in shot 3; a straight line across the path between the soldier
 nearest soldiers look like figurines (smooth cloth, stiff identical stance). Flicker between frames is not tested at 4K.
 
 **`rough_cut_v006`** (26 December 2026) contains all changes listed above; awaits the owner's review.
+
+## 14. The battle for Basgiath *(owner, 26 December 2026; preview being made, awaiting review)*
+
+**The calm gathering is replaced by war from the start.** Same three shots, order and length (23.5 seconds). Section 13
+stays as a record; its scenes and `rough_cut_v006` are kept. The owner's reason: the place looked empty and random.
+
+| Owner's decision | How it is built |
+| --- | --- |
+| War in all three shots, with fire and explosions | `build_war.py`: soft cards, small stones and lights; no simulation |
+| The enemy: wyverns and venin | `build_wyverns.py`, `build_fighters.py` |
+| Tairn spills fire | Shot 3, frames 84-176: his jaw opens and he burns a path through the enemy |
+| A dragon grabs a wyvern and pushes it to the ground | Shot 3: the red Scorpiontail seizes it at frame 72 and strikes the ground at 116 |
+| Closer to Basgiath, with mountains, cliffs and trees around | `mountain_valley.py`; the college fills most of the picture in shot 1 |
+
+- **Wyverns, from the books:** grey and leathery, bleary sightless eyes, horns, spiderwebbed wings riddled with holes, two
+  hind legs, talons on the wings, barbed tail, blue fire (green also occurs). Body and wingbeat start from Tairn's
+  skeleton. Gaunt body and ragged edges are our choice. *Awaits approval.*
+- **Venin, from the books:** purple or red robes, staffs, blue flame, red veins round the eyes. *Await approval.*
+- **Soldiers** wear the approved uniforms and now run, strike and fall, in a loop with its own rhythm for each person.
+- **Colours tell the sides apart:** orange fire is ours, blue fire is theirs.
+- **The place:** `parade_ground.py`, a stone road with banners and fire bowls, a platform before the college and a
+  gatehouse at the other end. Own design, not from the books.
+- Wyverns appear in shot 1. The earlier decision "no dragons in the first shot" is kept for our own dragons.
+- Rain is thinner and softer (a fault from the 4K test). The dark spots on Tairn's chest are sharp folds, not holes; not fixed yet.
+- The three war scenes are not in GitHub yet: they are large and the scripts rebuild them in about a minute.
+- **Not tested:** 4K time and memory. The 38 hours of section 13 do not apply to this version.
