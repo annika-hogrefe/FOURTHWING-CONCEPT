@@ -927,6 +927,102 @@ def wrinkles(m):
     l.new(mix.outputs[0], n["Material Output"].inputs[0])
 
 
+# Old battle scars: bone, place along it, side they are on, slant in degrees, length, width, distance between claw marks (0 = one cut)
+OLD_SCARS = (("spine", .35, (1, 0, .25), 28, 6.4, .13, 1.15), ("spine", .55, (-1, 0, .15), -35, 6.6, .13, 1.25),
+             ("neck_2", .4, (1, -.1, .15), 42, 4.6, .11, .90), ("neck_4", .5, (1, 0, -.1), -38, 3.4, .10, 0), ("neck_3", .5, (-1, 0, .05), -30, 4.6, .13, 0),
+             ("neck_1", .6, (-.35, -.3, -1), 50, 4.0, .12, .95), ("neck_3", .4, (.35, -.3, -1), -40, 3.6, .11, 0),
+             ("chest", .75, (.35, -.5, -1), 35, 4.6, .13, 1.0), ("chest", .5, (1, -.2, .1), -48, 4.6, .13, 0), ("chest", .30, (-.8, 0, .7), 45, 4.8, .13, 1.1),
+             ("back_upper.L", .35, (1, 0, .1), 35, 5.0, .12, 1.0), ("back_upper.R", .40, (-1, 0, .1), -20, 5.0, .13, 0),
+             ("front_upper.L", .45, (1, -.2, 0), -30, 3.6, .11, 0), ("front_upper.R", .45, (-1, -.2, 0), 30, 3.4, .10, .80),
+             ("tail_2", .4, (.9, 0, .5), 60, 3.2, .10, .80))
+
+
+def scars(rig, body, m):
+    """Healed claw marks and cuts: paler, smooth skin in a shallow groove. Lies in the material, so his shape is unchanged."""
+    from mathutils.bvhtree import BVHTree
+    tree = BVHTree.FromPolygons([v.co for v in body.data.vertices], [p.vertices for p in body.data.polygons])
+    g = bpy.data.node_groups.new("old_scar", "ShaderNodeTree")
+    for name, kind in (("Rest", "Vector"), ("Centre", "Vector"), ("Across", "Vector"), ("Along", "Vector"), ("Out", "Vector"), ("Length", "Float"), ("Width", "Float"), ("Gap", "Float"), ("Side marks", "Float")):
+        g.interface.new_socket(name, in_out="INPUT", socket_type="NodeSocket" + kind)
+    g.interface.new_socket("Scar", in_out="OUTPUT", socket_type="NodeSocketFloat")
+    n, l = g.nodes, g.links
+    i, o = n.new("NodeGroupInput").outputs, n.new("NodeGroupOutput")
+
+    def math_(op, a, b=0.0, c=None):
+        q = n.new("ShaderNodeMath")
+        q.operation = op
+        for k, v in enumerate((a, b, c)):
+            if v is None:
+                continue
+            if isinstance(v, (int, float)):
+                q.inputs[k].default_value = v
+            else:
+                l.new(v, q.inputs[k])
+        return q.outputs[0]
+
+    def vec(op, a, b):
+        q = n.new("ShaderNodeVectorMath")
+        q.operation = op
+        l.new(a, q.inputs[0])
+        l.new(b, q.inputs[1])
+        return q.outputs["Value" if op == "DOT_PRODUCT" else "Vector"]
+    from_centre = vec("SUBTRACT", i["Rest"], i["Centre"])
+    wob = n.new("ShaderNodeTexNoise")
+    wob.inputs["Scale"].default_value, wob.inputs["Detail"].default_value = 1.1, 5
+    l.new(i["Rest"], wob.inputs["Vector"])
+    shake = math_("MULTIPLY", math_("SUBTRACT", wob.outputs[0], .5), .45)
+    along = math_("DIVIDE", vec("DOT_PRODUCT", from_centre, i["Along"]), math_("MULTIPLY", i["Length"], .5))
+    bow = math_("MULTIPLY", math_("MULTIPLY", along, along), .35)
+    across = math_("DIVIDE", math_("ADD", math_("ADD", vec("DOT_PRODUCT", from_centre, i["Across"]), shake), bow), i["Gap"])
+    nearest = math_("MAXIMUM", math_("MINIMUM", math_("ROUND", across), i["Side marks"]), math_("MULTIPLY", i["Side marks"], -1))
+    away = math_("MULTIPLY", math_("ABSOLUTE", math_("SUBTRACT", across, nearest)), i["Gap"])
+    along2 = math_("ADD", math_("ABSOLUTE", math_("ADD", along, math_("MULTIPLY", nearest, .12))), math_("MULTIPLY", math_("ABSOLUTE", nearest), .16))      # outer marks are shorter
+    wide = math_("MULTIPLY", i["Width"], math_("MAXIMUM", math_("SUBTRACT", 1, math_("POWER", along2, 2.5)), .0001))
+    line = math_("MAXIMUM", math_("SUBTRACT", 1, math_("DIVIDE", away, wide)), 0)
+    near = math_("LESS_THAN", math_("ABSOLUTE", vec("DOT_PRODUCT", from_centre, i["Out"])), 1.7)
+    l.new(math_("MULTIPLY", math_("MINIMUM", math_("MULTIPLY", line, 1.8), 1), near), o.inputs[0])
+    t = m.node_tree
+    rest = next(q for q in t.nodes if q.type == "ATTRIBUTE").outputs["Vector"]
+    total = None
+    for bone, k, side, slant, long, width, gap in OLD_SCARS:
+        b = rig.data.bones[bone]
+        middle, d = b.head_local.lerp(b.tail_local, k), Vector(side).normalized()
+        hit, normal, _, _ = tree.ray_cast(middle, d)                 # from inside him outwards, so nothing is in the way
+        if hit is None:
+            print("SCAR MISSED", bone)
+            continue
+        normal = normal if normal.dot(d) > 0 else -normal
+        up = Vector((0, -.2, 1)) if abs(normal.z) < .8 else Vector((0, -1, 0))
+        up = (up - normal * up.dot(normal)).normalized()
+        along_ = Matrix.Rotation(math.radians(slant), 3, normal) @ up
+        q = t.nodes.new("ShaderNodeGroup")
+        q.node_tree = g
+        t.links.new(rest, q.inputs["Rest"])
+        for name, v in (("Centre", hit), ("Across", normal.cross(along_)), ("Along", along_), ("Out", normal), ("Length", long), ("Width", width), ("Gap", gap or 1.0), ("Side marks", 1.0 if gap else 0.0)):
+            q.inputs[name].default_value = v
+        if total is None:
+            total = q.outputs[0]
+        else:
+            x = t.nodes.new("ShaderNodeMath")
+            x.operation = "MAXIMUM"
+            t.links.new(total, x.inputs[0])
+            t.links.new(q.outputs[0], x.inputs[1])
+            total = x.outputs[0]
+    skin = t.nodes["Principled BSDF"]
+    base = skin.inputs["Base Color"]
+    mix = t.nodes.new("ShaderNodeMix")
+    mix.data_type = "RGBA"
+    mix.inputs[6].default_value, mix.inputs[7].default_value = base.default_value, (.120, .098, .092, 1)
+    t.links.new(total, mix.inputs[0])
+    t.links.new(mix.outputs[2], base)
+    scale_bump = skin.inputs["Normal"].links[0].from_node
+    groove = t.nodes.new("ShaderNodeBump")
+    groove.invert, groove.inputs["Distance"].default_value, groove.inputs["Strength"].default_value = True, .16, .9
+    t.links.new(total, groove.inputs["Height"])
+    t.links.new(scale_bump.outputs[0], groove.inputs["Normal"])
+    t.links.new(groove.outputs[0], skin.inputs["Normal"])
+
+
 def remember_rest(ob):
     at = ob.data.attributes.new("rest", "FLOAT_VECTOR", "POINT")
     at.data.foreach_set("vector", [c for v in ob.data.vertices for c in v.co])
@@ -979,6 +1075,8 @@ def build():
     rig.data.transform(big)
     for ob in parts:
         ob.data.transform(big)
+    if FLIGHT and WINGS[WING].get("lean"):
+        scars(rig, body, skin)
     # Light version for the laptop: same skeleton, few faces
     light = bpy.data.collections.new("CH_tairn_laptop")
     coll.children.link(light)
@@ -1011,4 +1109,5 @@ if __name__ == "__main__":
             set_flight()
         WING = args[args.index("flight") + 1]
     build()
+    bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=args[0], compress=True)

@@ -24,6 +24,7 @@ import tairn_wings
 from build_sh020_flight_test import at
 
 STEP = 3
+TAIRN_MIST = 720                                                   # metres at which the mist has swallowed him
 OTHERS_FILE = "dragons/others/others_v001.blend"
 REST = {"wing_arm": .56, "wing_fore": .50, "wing_finger": .36, "wing_tip": .36}      # how far his wings are open on the ridge
 COLLEGE = (1230, 1.2)                                             # distance and size in the take
@@ -914,7 +915,7 @@ def misty_scales(s, rig):
             old = slot.material
             if old.name not in done:
                 done[old.name] = old.copy()
-                fade_into_mist(done[old.name], 45, 720)
+                fade_into_mist(done[old.name], 45, TAIRN_MIST)
             slot.link = "OBJECT"
             slot.material = done[old.name]
 

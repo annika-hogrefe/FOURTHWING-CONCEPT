@@ -371,7 +371,7 @@ The owner's words: "Quit shot 1 entirely and start with the takeoff. Look at the
 the flags and formation (squares) from the gathering. I want full on war atmosphere. The wyverns are attacking Basgiath."
 
 - **The film is now two shots:** take-off (10.5 s, frames 37-288) and Tairn's attack (10 s, frames 1-240). Together
-  **20.5 seconds, 492 frames** instead of 23.5. `war_sh01_field_v001` is kept but no longer used.
+  20.5 seconds instead of 23.5 at first; see the new rhythm below. `war_sh01_field_v001` is kept but no longer used.
 - **Wings, new version `war90`** (`tairn_takeoff_v002`, `tairn_flight_v002`; v001 is unchanged): the elbow lies further
   back, the arm is lean and bends smoothly, there is deep skin in front of it, the fingers are stronger and the edge is
   hardly torn. On the ridge he holds them half open instead of folded; folding made the skin bulge beside his neck. Span
@@ -380,4 +380,18 @@ the flags and formation (squares) from the gathering. I want full on war atmosph
 - **The wyverns attack Basgiath:** they stream past behind Tairn towards the college, circle it, dive and breathe blue
   fire on the towers. The burning college now also stands behind him in the last shot.
 - Scenes: `war_sh02_take_v002`, `war_sh03_fire_v002`, built by `build_war.py`.
+
+**Added the same day, on the owner's wishes:**
+
+- *"All a bit faster and more hectic"*: `render_war.py` sets the rhythm. Build-up 1.45 times as fast, leap 1.1, flight 1.28,
+  attack 1.3, the last look into his face at normal speed. The film is now **16.1 seconds (191 + 195 = 386 frames)**. The
+  picture shakes as if held by hand, and explosions jolt it; the approved camera paths are unchanged.
+- *"Some old scars to Tairn's body"*: thin healed claw marks and cuts on neck, chest, shoulders, flanks, thighs and tail.
+  They lie in the skin material; shape and head are unchanged. *Awaits approval.*
+- *"Attack Basgiath with their fire and move it closer"*: the college stands at 560 m (take-off) and 540 m (attack)
+  instead of 860 m and 800 m. Six wyverns each swoop at a tower of their own with blue fire; five more circle.
+- *Filling the empty space* (our ideas, invited by the owner): a broken outer wall, cross-bolts that shoot (the weapon is in
+  the books), fallen wyverns, burning barricades. The owner loves the cross-bolts.
+- *"Catapults and more dragons and wyverns clawing into each other"*: catapults throw burning stones; dragons and wyverns
+  fight in pairs in both shots; a dragon chases a wyvern. Catapults are our addition, not checked in the books.
 - **Not tested:** 4K time and memory of this version.
