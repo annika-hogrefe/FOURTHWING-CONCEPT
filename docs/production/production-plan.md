@@ -339,7 +339,7 @@ nearest soldiers look like figurines (smooth cloth, stiff identical stance). Fli
 
 **`rough_cut_v006`** (26 December 2026) contains all changes listed above; awaits the owner's review.
 
-## 14. The battle for Basgiath *(owner, 26 December 2026; preview being made, awaiting review)*
+## 14. The battle for Basgiath *(owner, 26 December 2026; superseded by section 15)*
 
 **The calm gathering is replaced by war from the start.** Same three shots, order and length (23.5 seconds). Section 13
 stays as a record; its scenes and `rough_cut_v006` are kept. The owner's reason: the place looked empty and random.
@@ -365,7 +365,7 @@ stays as a record; its scenes and `rough_cut_v006` are kept. The owner's reason:
 - Scenes: `war_sh01_field_v001`, `war_sh02_take_v001`, `war_sh03_fire_v001`. Together about 200 MB; the scripts rebuild them in about a minute.
 - **Not tested:** 4K time and memory. The 38 hours of section 13 do not apply to this version.
 
-## 15. Two shots, open war *(owner, 26 December 2026; preview being made, awaiting review)*
+## 15. Two shots, open war *(owner, 26 December 2026; preview made, awaiting review)*
 
 The owner's words: "Quit shot 1 entirely and start with the takeoff. Look at the wings again, they still look off. Remove
 the flags and formation (squares) from the gathering. I want full on war atmosphere. The wyverns are attacking Basgiath."
@@ -395,3 +395,6 @@ the flags and formation (squares) from the gathering. I want full on war atmosph
 - *"Catapults and more dragons and wyverns clawing into each other"*: catapults throw burning stones; dragons and wyverns
   fight in pairs in both shots; a dragon chases a wyvern. Catapults are our addition, not checked in the books.
 - **Not tested:** 4K time and memory of this version.
+- **Preview `rough_cut_v007`** (26 December 2026, outside GitHub): 386 frames, 16.1 s, 25 % size, 8 samples. Checked: every
+  frame exists and no jumps between pictures. Seen: the leap is very dark for about a second (take-off frames 112-124).
+  The sound is a placeholder made by a script (`war_events.py`, `battle_sound.py`): rain, thunder, explosions, fire, wingbeats.
