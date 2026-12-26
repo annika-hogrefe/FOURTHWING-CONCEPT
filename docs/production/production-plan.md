@@ -434,5 +434,5 @@ dull and needs more dragon roars. Changed, everything else compared and identica
 
 - *Legs in the leap* (`limber_legs` in `build_war.py`): feet roll off over the toes; elbows, wrists and knees fold; paws hang and swing late;
   left and right are not alike. His mouth opens for the roar.
-- *Sound:* brighter (more above 1.5 kHz), sharper blows, and eleven new roars from Tairn, his followers and dragons in the fight, besides
+- *Sound:* brighter (more above 1.5 kHz), sharper blows, and ten new roars from Tairn, his followers and dragons in the fight, besides
   the rebuilt roars of the leap, the red dragon and the last picture. Not yet approved.
