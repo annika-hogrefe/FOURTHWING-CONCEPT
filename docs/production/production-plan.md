@@ -450,3 +450,7 @@ surge without any beat, billows that open and close, random crackles; warm inste
 **After preview `rough_cut_v013`:** the fire sound is "okay". The roars were "too much like a mix of snarling and purring": rebuilt as one
 open-throated bellow without rattle (`roar` in `sound_design.py`); the low growls on the ridge and before the fire are deep breaths now.
 Preview `rough_cut_v014`, with three voices to choose from (A as in the preview, B deeper, C higher and more piercing). Not yet approved.
+
+**After preview `rough_cut_v014`:** voice B (deeper) is best, "but sounds too much like a car". The even tone and the hum are gone: the roar is
+now three voices whose pitch leaps, breaks and trembles, with breath torn through them. Preview `rough_cut_v015` uses B1 (deep); B2 is the
+same voice with more scream. Not yet approved.

@@ -128,35 +128,60 @@ def voice(sec, pitch, peaks, rough=.5, breath=.5, wobble=24):
     return np.tanh((y + low) * .9)
 
 
-def roar(sec, pitch, near=1.0, wild=.5):
-    """A dragon's roar: one open-throated bellow, from "oh" to a wide "aah" and down again. A steady torn tone, no rattle and no
-    separate pulses, for those sound like purring. pitch: values in Hz over the call (doubled here). near: 1 = in front of us.
-    wild: share of the high voice, like the trumpeting of an elephant."""
-    q = axis(sec)
-    n, k = len(q), q / sec
-    line = np.interp(k, np.linspace(0, 1, len(pitch)) ** 1.25, pitch) * 2.15
-    line = np.convolve(np.pad(line, 2400, "edge"), np.hanning(4801) / np.hanning(4801).sum(), "valid")[:n]
-    line *= 1 + .010 * np.sin(2 * np.pi * 5.3 * q + 1) * np.clip(k * 3, 0, 1)
-    open_ = np.interp(k, [0, .10, .22, .60, 1], [.15, .8, 1, .85, .1])
+def drift(n, hz, rough=.75):
+    """Movement without a beat: slow surges with ever smaller, faster ones on top, like flames."""
+    y = sum(rough ** k * slow(n, hz * 2.1 ** k) for k in range(5))
+    return y / y.std()
 
-    def cord(times, torn):                                        # a vocal cord whose pitch trembles so fast that the tone tears
-        tremble = band(noise(n), 60, 420, 1)
-        ph = np.cumsum(line * times * (1 + torn * open_ * tremble)) / R + g.uniform()
-        return np.tanh(3.2 * np.sin(2 * np.pi * ph) + 1.1 * np.sin(4 * np.pi * ph + .6)) + .55 * (2 * (ph % 1) - 1)
-    chest = cord(.5, .05)
-    main = cord(1, .16) + .8 * cord(1.004, .20) + .55 * cord(1.498, .22)
-    high = cord(2.98, .07) + .6 * cord(4.01, .12)
-    x = main / main.std() + .55 * chest / chest.std() + .22 * band(noise(n), 500, 4200, 1) * open_
-    mouth = ([(300, 110, 1), (640, 150, .5), (1900, 400, .1)], [(720, 190, 1), (1230, 260, .85), (2700, 520, .50), (3900, 800, .22)],
-             [(690, 190, 1), (1120, 240, .75), (2600, 520, .38), (3800, 800, .15)], [(430, 140, 1), (820, 180, .5), (2300, 450, .12)])
-    at, y = np.interp(k, [0, .16, .62, 1], [0, 1, 2, 3]), np.zeros(n)
-    for m, p in enumerate(mouth):
-        y += colour(x, p) * np.clip(1 - np.abs(at - m), 0, 1)
-    trumpet = colour(high, [(1500, 350, 1), (2500, 500, .8), (3700, 800, .35)]) * np.interp(k, [0, .08, .25, .6, .85], [0, .9, 1, .45, 0])
-    weight = np.sin(2 * np.pi * np.cumsum(line * .25) / R)
-    y = np.tanh(1.1 * (y + wild * .75 * trumpet * (.5 + .5 * near)) + .5 * weight)
-    e = np.clip(q / .055, 0, 1) ** 1.3 * np.interp(k, [0, .12, .5, .75, 1], [.8, 1, .92, .55, 0]) ** 1.25
-    return y * e
+
+def smooth(x, sec):
+    w = np.hanning(int(sec * R) | 1)
+    return np.convolve(np.pad(x, len(w) // 2, "edge"), w / w.sum(), "valid")[:len(x)]
+
+
+def call(sec, pitch, throat, tear, cry):
+    """One voice of a roar. A real throat is never even: the pitch leaps up, breaks, sinks and trembles, breath tears through it, and the
+    mouth shapes it from "oh" to "aah" to "ough". An even tone would sound like an engine.
+    throat: size, 1 = Tairn, smaller = higher resonances. tear: share of breath. cry: share of the upper voice."""
+    n = int(sec * R)
+    k = np.arange(n) / n
+    line = np.interp(k, np.linspace(0, 1, len(pitch)) ** 1.2, pitch)
+    leap = 1 + .38 * np.exp(-((k - g.uniform(.09, .13)) / .06) ** 2) + g.uniform(.12, .22) * np.exp(-((k - g.uniform(.36, .50)) / .07) ** 2)
+    breaks = np.ones(n)                                           # the voice cracks: sudden small jumps, up and down
+    for at in np.sort(g.uniform(.12, .85, 5)):
+        breaks[int(at * n):] = g.choice((.80, .88, 1.0, 1.10, 1.20))
+    line = line * leap * smooth(breaks, .022) * np.exp(.045 * drift(n, 5) + .030 * drift(n, 24))
+    open_ = np.interp(k, [0, .09, .20, .5, .72, 1], [.1, .75, 1, .85, .45, .05]) * np.exp(.10 * drift(n, 4))
+    ph = np.cumsum(line * (1 + (.22 + .30 * open_) * band(noise(n), 45, 700, 1))) / R                             # so torn that the overtones melt together
+    folds = np.tanh(2.2 * np.sin(2 * np.pi * ph) + .9 * np.sin(4 * np.pi * ph + 1))
+    gate = .35 + .65 * np.clip(folds, 0, 1)                       # breath comes in the rhythm of the torn voice, never by itself
+    air = band(noise(n), 180, 5200, 1) * gate
+    x = folds / folds.std() * (1 - tear) + 1.15 * tear * air / air.std()
+    shapes = ([(300, 120, 1), (560, 150, .7), (1700, 400, .10)], [(610, 170, 1), (980, 220, .95), (2200, 420, .50), (3300, 700, .22)],
+              [(560, 160, 1), (880, 200, .85), (2050, 420, .36), (3100, 700, .14)], [(360, 130, 1), (640, 170, .65), (1900, 420, .12)], [(250, 120, 1), (520, 170, .4), (1500, 400, .08)])
+    at, y = np.interp(k + .025 * drift(n, 2.5), [0, .14, .46, .74, 1], [0, 1, 2, 3, 4]), np.zeros(n)
+    for m, shape in enumerate(shapes):
+        y += colour(x, [(c / throat, w / throat, v) for c, w, v in shape]) * np.clip(1 - np.abs(at - m), 0, 1)
+    over = np.cumsum(line * 3.3 * np.exp(.05 * drift(n, 7)) * (1 + .16 * band(noise(n), 60, 500, 1))) / R
+    y += cry * colour(np.sin(2 * np.pi * over) + .5 * noise(n) * .6, [(1250 / throat, 300, 1), (2300 / throat, 500, .7)]) * np.interp(k, [0, .07, .2, .42, .66], [0, 1, .9, .5, 0])
+    chest = band(noise(n), 55, 210, 1) * (.6 + .4 * gate)         # weight without a hum
+    e = np.clip(k * sec / .045, 0, 1) ** 1.4 * np.interp(k, [0, .10, .30, .52, .76, 1], [.75, 1, .82, .88, .42, 0]) ** 1.2 * np.exp(.13 * drift(n, 6))
+    return np.tanh((.85 * y + .42 * chest) * 1.15) * e
+
+
+def roar(sec, pitch, near=1.0, wild=.5):
+    """A dragon's roar: three voices that start and end at slightly different moments. pitch: values in Hz over the call (scaled here).
+    near: 1 = in front of us, 0 = far away. wild: how much it cries out above the throat."""
+    big = max(.62, min(1.0, (100 / max(pitch)) ** .55))           # the deepest dragon has the largest throat
+    n = int(sec * R)
+    y = np.zeros(n)
+    for start, length, up, tear, cry, v in ((0, 1, 1.75, .46, .30 * wild, 1), (.035, .86, 2.45, .60, .55 * wild, .55), (.0, .95, 1.18, .55, 0, .50)):
+        x = call(sec * length, [p * up for p in pitch], big, tear, cry)
+        i = int(start * R)
+        x = x[:n - i]
+        y[i:i + len(x)] += v * x
+    y = y / y.std() * .5
+    return np.tanh(y * 1.25) if near > .8 else band(y, 60, 1800 + 4000 * near, 1) * .5
 
 
 def shaped(x, up, down):
@@ -272,12 +297,6 @@ for at, e, x, far in blasts:
 
 # ---------------------------------------------------------------- fires that burn on the field, and Tairn's own
 a, b = when("fire", 84), when("fire", 176)
-def drift(n, hz, rough=.75):
-    """Movement without a beat: slow surges with ever smaller, faster ones on top, like flames."""
-    y = sum(rough ** k * slow(n, hz * 2.1 ** k) for k in range(5))
-    return y / y.std()
-
-
 def blaze(sec, surge, pops=60):
     """Burning gas: warm and dark at the core, softer the higher it gets. Every part of the sound moves by itself, nothing repeats.
     surge: loudness over time. Highs open only when a billow is strong, as in a real flame. pops: crackles per second."""
@@ -333,7 +352,7 @@ for at, v in ((.25, .8), (2.35, 1)):
     add("dragons", (colour(noise(len(q)), [(170, 80, 1), (520, 170, .5), (1300, 500, .2)]) * swell(q, .75, .32)), at, .085 * v, .46, .15)
 deep_breath = lambda sec, top: colour(noise(int(sec * R)), [(210, 90, 1), (520, 170, .7), (top, 500, .35)]) * swell(axis(sec), sec * .62, sec * .14)
 add("dragons", deep_breath(1.1, 1500), FLASH - 1.15, .10, .45, .25, .004)                        # he fills his lungs before the leap
-add("dragons", roar(2.9, [62, 104, 96, 80, 46], 1, .60), LEAP + .02, .60, .46, .55, .007)       # the leap: he roars
+add("dragons", roar(2.9, [62, 104, 96, 80, 46], 1, .35), LEAP + .02, .60, .46, .55, .007)       # the leap: he roars
 # More voices: (time, seconds, pitch, near, wild, loudness, place). Tairn is the deepest, the others answer higher
 for at, sec, pitch, near, wild, vol, pan, wet in (
         (.55, 1.5, (92, 140, 125, 84), .25, .55, .085, .15, 1.0),                                   # a dragon in the fight behind the ridge
@@ -367,7 +386,7 @@ for k in range(16):                                               # the four tha
     at = CUT + .2 + k * .47 + g.uniform(-.1, .1)
     add("dragons", wing(.7, .4), at, .05 + .05 * (at - CUT) / 8, g.choice((.1, .2, .8, .9)), .3)
 add("dragons", deep_breath(.9, 1900), a - .85, .16, .5, .3, .005)             # breath before the fire
-add("dragons", roar(2.35, [54, 98, 92, 74, 42], 1, .55), T - 2.45, .62, .5, .3, .004)            # his face, right in front of us
+add("dragons", roar(2.35, [54, 98, 92, 74, 42], 1, .35), T - 2.45, .62, .5, .3, .004)            # his face, right in front of us
 q = axis(1.6)
 add("dragons", band(noise(len(q)), 26, 300) * swell(q, 1.0, .22), T - 1.35, .30, .5, .1, .01)     # and he is over us
 
