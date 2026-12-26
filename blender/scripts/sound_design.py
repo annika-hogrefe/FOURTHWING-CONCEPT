@@ -1,0 +1,361 @@
+"""The sound of the film: every sound is built here from noise and tones. No recordings, no outside material.
+
+Run from the repository root:  python3 blender/scripts/sound_design.py FOLDER
+FOLDER holds ev_take.json and ev_fire.json (made by war_events.py). Writes FOLDER/sound.wav (48 kHz stereo) and
+FOLDER/stems/*.wav (storm, battle, dragons, fire, blasts, score), so that each layer can be balanced later.
+Times follow the locked edit through the rhythm in render_war.py.
+"""
+import ast, json, os, re, sys, wave
+import numpy as np
+
+R, FPS, FRAMES = 48000, 24, 386
+T = FRAMES / FPS
+N = int(R * T)
+g = np.random.default_rng(12)
+folder = sys.argv[1]
+RHYTHM = ast.literal_eval(re.search(r"RHYTHM = (\{.*?\]\})", open("blender/scripts/render_war.py").read(), re.S).group(1))
+CLOCK = {}
+for shot, keys in RHYTHM.items():
+    f, CLOCK[shot] = float(keys[0][0]), []
+    while f <= keys[-1][0]:
+        CLOCK[shot].append(f)
+        a, b = next((p, q) for p, q in zip(keys, keys[1:]) if p[0] <= f <= q[0])
+        f += a[1] + (b[1] - a[1]) * (f - a[0]) / (b[0] - a[0])
+CUT = len(CLOCK["take"]) / FPS
+STEMS = {k: np.zeros((2, N)) for k in ("storm", "battle", "dragons", "fire", "blasts", "score")}
+SEND = {k: np.zeros((2, N)) for k in STEMS}                       # goes to the echo of the valley
+
+
+def when(shot, f):
+    o = CLOCK[shot]
+    return np.interp(f, o, range(len(o))) / FPS + (CUT if shot == "fire" else 0)
+
+
+def noise(n):
+    return g.normal(size=n)
+
+
+def band(x, lo, hi, steep=2):
+    """Keeps lo..hi Hz; result has the loudness 1."""
+    f = np.fft.rfftfreq(len(x), 1 / R)
+    y = np.fft.irfft(np.fft.rfft(x) / (1 + (f / hi) ** (2 * steep)) * (1 - 1 / (1 + (f / lo) ** (2 * steep))), len(x))
+    return y / (y.std() + 1e-9)
+
+
+def colour(x, peaks):
+    """Resonances like those of a throat: (Hz, width, strength)."""
+    f = np.fft.rfftfreq(len(x), 1 / R)
+    y = np.fft.irfft(np.fft.rfft(x) * sum(k / (1 + ((f - c) / w) ** 2) for c, w, k in peaks), len(x))
+    return y / (y.std() + 1e-9)
+
+
+def axis(sec):
+    return np.arange(int(sec * R)) / R
+
+
+def slow(n, hz):
+    """Random movement at about hz, between -1 and 1 or so."""
+    k = max(4, int(n / R * hz * 2) + 4)
+    return np.interp(np.arange(n), np.linspace(0, n, k), g.normal(size=k) * .6)
+
+
+def swell(q, up, down):
+    """Rises for up seconds, then falls away."""
+    return np.where(q < up, (q / up) ** 2, np.exp(-(q - up) / down))
+
+
+def add(stem, x, at, vol, pan=.5, wet=.2, wide=0.0):
+    """pan 0 = left, 1 = right. wet: how much the valley echoes it."""
+    i, j = int(at * R), 0
+    if i < 0:
+        i, j = 0, -i
+    m = min(len(x) - j, N - i)
+    if m <= 0:
+        return
+    pan = min(.92, max(.08, pan))
+    for c, k in enumerate((np.cos(pan * np.pi / 2), np.sin(pan * np.pi / 2))):
+        late = int(wide * R * c)                                  # a small delay on one side makes it broad
+        y = vol * k * 1.41 * x[j:j + m]
+        if late:
+            y = np.concatenate([np.zeros(late), y])[:m]
+        STEMS[stem][c, i:i + m] += y
+        SEND[stem][c, i:i + m] += y * wet
+
+
+def env(*points):
+    return np.interp(np.arange(N) / R, [p[0] for p in points], [p[1] for p in points])
+
+
+# ---------------------------------------------------------------- building blocks
+def boom(size, far):
+    """Explosion. size about 1; far 0 = here, 1 = far away (dull, no crack)."""
+    q = axis(3.6)
+    n = len(q)
+    near = 1 - far
+    drop = np.sin(2 * np.pi * np.cumsum(30 + 75 * np.exp(-q / .07)) / R) * np.exp(-q / (.38 * size))
+    crack = band(noise(n), 700, 9000) * np.exp(-q / .018) * near ** 1.5
+    thump = band(noise(n), 45, 260) * np.exp(-q / (.16 * size))
+    body = band(noise(n), 60, 200 + 1500 * near) * (np.exp(-q / (.45 * size)) * (1 + .35 * slow(n, 14)))
+    tail = band(noise(n), 28, 120) * np.exp(-q / (1.0 * size)) * (1 - np.exp(-q / .08))
+    y = 1.5 * drop + 1.3 * crack + 1.2 * thump + .7 * body + .65 * tail
+    if near > .3:                                                 # stones and earth that rain down
+        bits = np.zeros(n)
+        at = (g.gamma(2.2, .28, 90) * R).astype(int)
+        at = at[at < n]
+        bits[at] = g.normal(size=len(at))
+        y += near * .9 * band(bits, 500, 5000) * np.exp(-q / 1.1) * .35
+    return np.tanh(y * 1.3) * np.clip(q / .0015, 0, 1)
+
+
+def voice(sec, pitch, peaks, rough=.5, breath=.5, wobble=24):
+    """A big throat: uneven pulses, a second voice an octave below, resonances, breath, a little overdrive.
+    pitch and the resonances are lists over the length of the call; peaks: list of resonance sets that change over time."""
+    q = axis(sec)
+    n = len(q)
+    f = np.interp(q / sec, np.linspace(0, 1, len(pitch)), pitch) * (1 + .035 * slow(n, 9) + rough * .06 * slow(n, 38))
+    ph = np.cumsum(f) / R
+    saw = lambda p: 2 * (p % 1) - 1
+    pulse = saw(ph) ** 3 + .8 * saw(ph / 2 + .2) ** 3 + .5 * saw(ph * 1.013) + rough * .7 * np.sin(2 * np.pi * ph * 1.5)
+    pulse *= 1 + rough * .8 * np.sin(2 * np.pi * np.cumsum(wobble * (1 + .4 * slow(n, 6))) / R)       # rattle in the throat
+    air = band(noise(n), 250, 5200) * (1 + .5 * np.sin(2 * np.pi * ph))
+    x = pulse / pulse.std() + breath * air
+    parts, step = [], len(peaks)
+    k = np.linspace(0, step - 1, n)
+    y = np.zeros(n)
+    for i, p in enumerate(peaks):
+        y += colour(x, p) * np.clip(1 - np.abs(k - i), 0, 1)
+    low = np.sin(2 * np.pi * ph / 2) * .5
+    return np.tanh((y + low) * .9)
+
+
+def shaped(x, up, down):
+    q = np.arange(len(x)) / R
+    return x * np.clip(q / up, 0, 1) ** 1.5 * np.clip((len(x) / R - q) / down, 0, 1) ** 1.4
+
+
+THROAT = [[(140, 60, 1), (330, 90, .8), (760, 160, .35), (1900, 500, .12)], [(210, 80, 1), (560, 140, .9), (1150, 260, .5), (2700, 700, .22)], [(120, 60, 1), (280, 90, .7), (640, 160, .25), (1500, 500, .08)]]
+SCREAM = [[(700, 200, 1), (1500, 300, .8), (3100, 600, .4)], [(1000, 260, 1), (2200, 420, .9), (3900, 800, .5)], [(560, 200, 1), (1300, 300, .6), (2600, 600, .3)]]
+
+
+def wing(sec, power):
+    """One stroke of a huge leather wing: air pushed down, skin that snaps tight, flutter behind it."""
+    q = axis(sec)
+    n = len(q)
+    up = sec * .30
+    push = band(noise(n), 28, 170) * swell(q, up, sec * .17)
+    rush = band(noise(n), 160, 1100) * swell(q, up * .9, sec * .12) * .45
+    snap = band(noise(n), 300, 2600) * np.where(q > up * .92, np.exp(-(q - up * .92) / .035), 0) * .5
+    skin = band(noise(n), 110, 700) * (1 + np.sin(2 * np.pi * np.cumsum(17 + 9 * q) / R)) * swell(q, up * 1.25, sec * .16) * .28
+    return (push + rush + power * snap + skin) * np.clip((sec - q) / .1, 0, 1)
+
+
+def metal(sec=.7):
+    q, base = axis(sec), g.uniform(900, 2300)
+    y = sum(np.sin(2 * np.pi * base * k * q + g.uniform(0, 6)) * np.exp(-q / (g.uniform(.05, .22) / k ** .4)) / k ** .5 for k in (1, 1.51, 2.27, 2.83, 3.9))
+    return y / y.std() * .5 + band(noise(len(q)), 2500, 11000) * np.exp(-q / .006)
+
+
+def shout(sec, deep):
+    """One fighter somewhere in the crowd."""
+    f0 = g.uniform(110, 210) * deep
+    q = axis(sec)
+    f = f0 * np.interp(q / sec, [0, .25, 1], [1, g.uniform(1.15, 1.5), g.uniform(.75, .95)]) * (1 + .02 * slow(len(q), 8))
+    p = np.cumsum(f) / R
+    a = g.uniform(.85, 1.2)
+    x = (2 * (p % 1) - 1) + .35 * noise(len(q))
+    return shaped(colour(x, [(620 * a, 110, 1), (1120 * a, 150, .8), (2500 * a, 300, .35)]), .05, sec * .5)
+
+
+# ---------------------------------------------------------------- storm
+t = np.arange(N) / R
+FLASH = 104 / FPS                                                 # lightning is first seen in picture 105
+LEAP = when("take", 188)
+calm = env((0, 1), (FLASH - .55, 1), (FLASH - .12, .35), (FLASH, .35), (FLASH + .05, 1), (T, 1))           # the world holds its breath before the flash
+for c in range(2):
+    drops = np.zeros(N)
+    at = g.integers(0, N, 5200)
+    drops[at] = g.exponential(1, len(at)) * g.choice((-1, 1), len(at))
+    rain = .55 * band(noise(N), 1800, 11000, 1) * (1 + .12 * slow(N, 1.5)) + .5 * band(drops, 900, 7000)
+    STEMS["storm"][c] += .030 * rain * calm * env((0, 1), (CUT, 1), (CUT + .05, .8), (T, .9))
+    gust = band(noise(N), 90, 420) * (1 + .5 * slow(N, .8)) + .35 * band(noise(N), 420, 900) * np.clip(slow(N, .7) + .3, 0, 2)
+    STEMS["storm"][c] += .050 * gust * calm * env((0, .8), (FLASH, .9), (LEAP + .5, 1.4), (LEAP + 1.3, 2.3), (CUT - .1, 2.1), (CUT + .1, .7), (T - 2, .8), (T, 1.3))
+    rush = band(noise(N), 300, 2400, 1) * (1 + .4 * slow(N, 3))                                # air tearing past us as we fly with him
+    STEMS["storm"][c] += .040 * rush * env((0, 0), (LEAP + .4, 0), (LEAP + 1.4, 1), (CUT - .02, 1.1), (CUT, 0), (T, 0))
+q = axis(6.5)
+n = len(q)
+crack = sum(band(noise(n), 500, 9000) * np.where(q > d, np.exp(-(q - d) / k), 0) * v for d, k, v in ((0, .03, 1.2), (.045, .02, .8), (.11, .05, 1.0), (.19, .03, .5), (.31, .07, .45)))
+roll = band(noise(n), 24, 130) * (1 - np.exp(-q / .05)) * np.exp(-q / 1.7) * (1 + .7 * slow(n, 3.5)) + .5 * band(noise(n), 90, 500) * np.exp(-q / .7) * (1 + .6 * slow(n, 6))
+hit = np.sin(2 * np.pi * np.cumsum(28 + 50 * np.exp(-q / .1)) / R) * np.exp(-q / .6)
+add("storm", np.tanh(crack + 1.1 * roll + 1.2 * hit), FLASH + .03, .60, .30, .5, .011)
+add("storm", .8 * band(noise(int(4 * R)), 24, 110) * swell(axis(4), .8, 1.0), .15, .07, .8, .5, .02)      # an older thunder, far off
+add("storm", .8 * band(noise(int(5 * R)), 24, 140) * swell(axis(5), .5, 1.2) * (1 + .5 * slow(int(5 * R), 3)), when("fire", 176), .13, .25, .5, .02)
+
+# ---------------------------------------------------------------- battle: people, steel, crossbows, catapults
+here = env((0, .16), (FLASH, .18), (LEAP + .6, .25), (LEAP + 1.6, .6), (CUT - .01, .75), (CUT, 1), (when("fire", 200), .95), (T, .35))
+for c in range(2):
+    roar = colour(noise(N), [(480, 220, 1), (980, 300, .6), (2100, 600, .22)]) * (1 + .3 * slow(N, 2.5) + .15 * slow(N, 9))
+    STEMS["battle"][c] += .045 * roar * here * calm
+    STEMS["battle"][c] += .022 * band(noise(N), 40, 160) * (1 + .5 * slow(N, 11)) * here * calm                        # thousands of feet
+for _ in range(210):
+    at = g.uniform(0, T - .4)
+    v = np.interp(at, [0, FLASH, LEAP + 1.5, CUT, T - 1.5, T], [.05, .05, .35, 1, .8, .2]) * g.uniform(.3, 1) ** 2
+    if abs(at - FLASH) > .5 or at > FLASH:
+        add("battle", shout(g.uniform(.35, .95), g.choice((.9, 1, 1.35))), at, .050 * v, g.uniform(.05, .95), .5)
+for _ in range(150):
+    at = g.uniform(LEAP + .8, T - .4)
+    v = np.interp(at, [LEAP + .8, CUT - .1, CUT, T - 1.5, T], [.08, .25, 1, .8, .2]) * g.uniform(.2, 1) ** 2
+    add("battle", metal(), at, .030 * v, g.uniform(.05, .95), .35)
+events = {k: json.load(open(f"{folder}/ev_{k}.json")) for k in ("take", "fire")}
+blasts = []
+for shot, found in events.items():
+    for kind, f, e, x, far in found:
+        if not CLOCK[shot][0] - 2 <= f <= CLOCK[shot][-1]:
+            continue
+        at = when(shot, f)
+        if kind == "blast":
+            blasts.append((at, e, min(1.1, max(-.1, x)), far))
+        else:
+            q = axis(.8)
+            string = np.sin(2 * np.pi * np.cumsum(82 + 60 * np.exp(-q / .02)) / R) * np.exp(-q / .06) + .8 * band(noise(len(q)), 700, 4000) * np.exp(-q / .012)
+            fly = band(noise(len(q)), 1400, 5200) * swell(q, .06, .11) * .55
+            add("battle", string + fly, at, min(.26, 11 / far), x, .3)
+for f, pan in ((30, .12), (122, .12), (8, .88), (98, .88), (62, .42), (160, .42)):         # catapults of the attack: creak, arm, stone on fire
+    at = when("fire", f)
+    q = axis(.55)
+    ticks = np.zeros(len(q))
+    ticks[(np.cumsum(g.uniform(.012, .035, 22)) * R).astype(int).clip(0, len(q) - 1)] = 1
+    add("battle", colour(ticks, [(420, 60, 1), (980, 90, .7)]) * np.clip(q / .3, 0, 1), at - .55, .05, pan, .2)
+    q = axis(.6)
+    add("battle", band(noise(len(q)), 60, 420) * np.exp(-q / .07) + np.sin(2 * np.pi * 66 * q) * np.exp(-q / .1) * 1.4, at + .12, .22, pan, .35)
+    q = axis(1.9)
+    add("battle", band(noise(len(q)), 120, 1300) * swell(q, .35, .5) * (1 + .5 * slow(len(q), 16)), at + .12, .085, .5 * pan + .25, .3)
+
+# ---------------------------------------------------------------- explosions
+for at, e, x, far in blasts:
+    dull = float(np.clip((far - 60) / 330, .05, 1))
+    vol = min(.55, .105 * (e / 1e5) ** .3 * (170 / max(far, 45)) ** .75)
+    if at < FLASH + .2:
+        vol, dull = vol * .55, max(dull, .85)
+    add("blasts", boom(np.clip((e / 1e5) ** .2, .7, 1.4), dull), at + min(.12, far / 3400), vol, x, .25 + .5 * dull, .006)
+
+# ---------------------------------------------------------------- fires that burn on the field, and Tairn's own
+for c in range(2):
+    pops = np.zeros(N)
+    at = g.integers(0, N, 1500)
+    pops[at] = g.exponential(1, len(at)) ** 1.6
+    burn = .6 * band(noise(N), 70, 520) * (1 + .45 * slow(N, 9)) + .5 * band(pops, 900, 6500)
+    STEMS["fire"][c] += .034 * burn * env((0, .12), (LEAP + 1, .25), (CUT, .5), (CUT + .02, 1), (T - 1, .8), (T, .3))
+a, b = when("fire", 84), when("fire", 176)
+q = axis(b - a + 1.6)
+n = len(q)
+hold = np.clip(q / .10, 0, 1) * np.where(q < b - a, 1, np.exp(-(q - (b - a)) / .38))
+flutter = 1 + .30 * slow(n, 13) + .18 * np.sin(2 * np.pi * np.cumsum(21 + 4 * slow(n, 3)) / R)
+for c, pan in ((0, .32), (1, .68)):
+    jet = 1.0 * band(noise(n), 38, 210) + .75 * band(noise(n), 210, 1100) * (1 + .3 * slow(n, 25)) + .33 * band(noise(n), 1100, 6000, 1)
+    add("fire", np.tanh(jet * hold * flutter * .8), a, .235, pan, .35)
+q = axis(1.3)
+add("fire", np.tanh(1.6 * np.sin(2 * np.pi * np.cumsum(34 + 60 * np.exp(-q / .09)) / R) * np.exp(-q / .3) + band(noise(len(q)), 80, 1500) * swell(q, .07, .16)), a - .05, .42, .5, .4)       # it catches
+for f in (100, 121, 141, 160):                                    # the stream strikes the ground and rolls on
+    add("fire", band(noise(int(1.4 * R)), 45, 480) * swell(axis(1.4), .16, .3), when("fire", f), .13, g.uniform(.3, .7), .4)
+
+# ---------------------------------------------------------------- dragons
+low = lambda sec, p0, p1, p2, br=.5: voice(sec, [p0, p1, p2], [THROAT[0], THROAT[0], THROAT[2]], .7, br, 19)
+q = axis(1.9)                                                     # on the ridge he breathes, slow and huge
+for at, v in ((.25, .8), (2.35, 1)):
+    add("dragons", (colour(noise(len(q)), [(170, 80, 1), (520, 170, .5), (1300, 500, .2)]) * swell(q, .75, .32)), at, .085 * v, .46, .15)
+add("dragons", shaped(low(1.9, 34, 41, 31, .35), .5, 1.1), 1.35, .16, .45, .35, .004)            # a growl as his head comes up
+add("dragons", shaped(low(.9, 38, 50, 44, .6), .25, .3), FLASH - 1.0, .17, .45, .3, .004)        # gathers himself
+roar = shaped(voice(2.3, [58, 92, 84, 70, 44], [THROAT[0], THROAT[1], THROAT[1], THROAT[2]], .85, .75, 27), .16, 1.3)
+under = shaped(voice(2.3, [31, 47, 42, 35, 25], [THROAT[2], THROAT[0], THROAT[2]], .6, .2, 15), .12, 1.4)
+add("dragons", np.tanh(1.2 * roar + .9 * under), LEAP + .12, .50, .46, .55, .007)                # the leap: he roars
+for f, v in ((172, .9), (187 + 7, 1.0), (207 + 9, .85), (243 + 9, .8), (279 + 9, .75)):          # his strokes in the take-off
+    add("dragons", wing(.95, 1), when("take", f) - .28, .34 * v, .55, .22, .006)
+q = axis(1.0)
+add("dragons", band(noise(len(q)), 30, 200) * np.exp(-q / .16) + .6 * band(noise(len(q)), 300, 3000) * np.exp(-q / .12), LEAP - .04, .36, .55, .3)        # claws break off the rock
+cry = lambda sec, p, r_=.4: shaped(voice(sec, p, SCREAM, r_, .7, 33), .05, sec * .55)
+for at, v, pan, k in ((.7, .035, .14, 1), (2.9, .045, .15, .9), (when("take", 232), .08, .15, 1.1), (when("take", 262), .07, .8, .95), (when("fire", 14), .07, .3, 1), (when("fire", 48), .06, .75, 1.15), (when("fire", 190), .05, .8, .9)):
+    add("dragons", cry(1.1, [260 * k, 430 * k, 390 * k, 240 * k]), at, v, pan, .9, .01)         # wyverns, far away
+m0, m1 = when("fire", 72), when("fire", 116)
+add("dragons", shaped(voice(1.2, [110, 175, 160, 120], [THROAT[1], SCREAM[2], THROAT[1]], .8, .7, 30), .06, .6), m0 - .15, .22, .17, .45, .006)           # the red dragon strikes
+add("dragons", cry(m1 - m0 + .1, [330, 560, 500, 610, 380], .7), m0 + .12, .15, .20, .5)          # its prey
+q = axis(2.6)
+slam = 1.6 * np.sin(2 * np.pi * np.cumsum(26 + 60 * np.exp(-q / .08)) / R) * np.exp(-q / .45) + 1.2 * band(noise(len(q)), 40, 330) * np.exp(-q / .22) + .6 * band(noise(len(q)), 300, 2800) * np.exp(-q / .14) + .5 * band(noise(len(q)), 80, 900) * swell(q, .25, .5)
+add("blasts", np.tanh(slam), m1, .66, .22, .45, .005)                                             # into the ground
+for i in range(9):                                                # his strokes in the attack grow until he is above us
+    at = when("fire", -40 + 36 * i + 5) - .22
+    if at > CUT - .4 and -40 + 36 * i < 240:
+        add("dragons", wing(1.0, 1), at, .42 * min(1, .14 + (max(0, at - CUT) / 7.2) ** 1.6), .5, .25, .008)
+for k in range(16):                                               # the four that follow him
+    at = CUT + .2 + k * .47 + g.uniform(-.1, .1)
+    add("dragons", wing(.7, .4), at, .05 + .05 * (at - CUT) / 8, g.choice((.1, .2, .8, .9)), .3)
+add("dragons", shaped(low(1.5, 44, 58, 40, .8), .25, .7), a - .55, .20, .5, .4, .005)             # breath before the fire
+add("dragons", shaped(voice(1.75, [40, 52, 47, 30], [THROAT[0], THROAT[1], THROAT[0]], .95, .7, 21), .22, .7), T - 2.1, .40, .5, .25, .004)               # his face, right in front of us
+q = axis(1.6)
+add("dragons", band(noise(len(q)), 26, 300) * swell(q, 1.0, .22), T - 1.35, .30, .5, .1, .01)     # and he is over us
+
+# ---------------------------------------------------------------- a dark ground tone that carries the scenes (no melody)
+for c in range(2):
+    tone = sum(v * np.sin(2 * np.pi * (f * (1 + .002 * c)) * t + c + 1.5 * slow(N, .3)) for f, v in ((36.7, 1), (55, .7), (73.4, .45), (77.8, .22), (110, .16)))
+    STEMS["score"][c] += .040 * tone * (1 + .25 * slow(N, .6)) * env((0, 0), (.8, .7), (FLASH - .4, 1.3), (FLASH - .1, .1), (FLASH + .5, .5), (CUT, 1), (CUT + .3, 1.1), (T - 1, 1.3), (T, .5))
+q = axis(2.4)                                                     # tension that rises into the flash, and into the attack
+for at, v in ((FLASH - .12, .075), (CUT, .060)):
+    k = q / 2.4
+    y = band(noise(len(q)), 300, 5000, 1) * k ** 3 + .8 * np.sin(2 * np.pi * np.cumsum(70 + 160 * k ** 2) / R) * k ** 2.5
+    add("score", y * np.clip((2.4 - q) / .02, 0, 1), at - 2.4, v, .5, .2, .012)
+for at, v in ((CUT, .34), (FLASH + .03, .30), (T - .55, .30)):
+    q = axis(3)
+    add("score", np.sin(2 * np.pi * np.cumsum(27 + 34 * np.exp(-q / .16)) / R) * np.exp(-q / .7) * np.clip(q / .004, 0, 1), at, v, .5, .1)
+
+# ---------------------------------------------------------------- the valley answers: late echoes from the cliffs and a long dull tail
+q = axis(3.4)
+tail = []
+for c in range(2):
+    ir = band(noise(len(q)), 90, 2600, 1) * np.exp(-q / .75) * np.clip(q / .03, 0, 1) * .8
+    for d, v in ((.21 + .03 * c, 5), (.43 - .04 * c, 3.4), (.78 + .06 * c, 2.2)):
+        i = int(d * R)
+        k = int(.03 * R)
+        ir[i:i + k] += v * band(noise(k), 120, 1800, 1) * np.hanning(k)
+    tail.append(ir / np.sqrt((ir ** 2).sum()))
+size = 1 << int(np.ceil(np.log2(N + len(q))))
+spectrum = [np.fft.rfft(x, size) for x in tail]
+for k in STEMS:
+    for c in range(2):
+        STEMS[k][c] += .55 * np.fft.irfft(np.fft.rfft(SEND[k][c], size) * spectrum[c], size)[:N]
+
+BALANCE = {"storm": 1.5, "battle": 2.1, "dragons": .80, "fire": 1.7, "blasts": .80, "score": .85}
+f = np.fft.rfftfreq(N, 1 / R)
+tilt = (.72 + .28 / (1 + (55 / np.maximum(f, 1)) ** 4)) * (1 + .9 / (1 + (1500 / np.maximum(f, 1)) ** 2)) * (1 - .25 * np.exp(-((np.log2(np.maximum(f, 1) / 230)) / .8) ** 2))       # less mud, more air: must also work on small speakers
+for k in STEMS:
+    STEMS[k] = np.stack([np.fft.irfft(np.fft.rfft(x) * tilt, N) for x in STEMS[k]]) * BALANCE[k]
+
+# ---------------------------------------------------------------- mix: great blows push the rest down for a moment, then a soft limiter
+loud = np.abs(STEMS["blasts"]).max(0) + .7 * np.abs(STEMS["dragons"]).max(0)
+step = 480
+steps = np.array([loud[i:i + step].max() for i in range(0, N, step)])
+follow = np.zeros(len(steps))
+for i, x in enumerate(steps):
+    follow[i] = max(x, follow[i - 1] * .93 if i else 0)
+duck = 1 / (1 + 1.1 * np.interp(np.arange(N), np.arange(len(steps)) * step, follow))
+for k in ("storm", "battle", "fire", "score"):
+    STEMS[k] *= duck if k != "score" else .5 + .5 * duck
+ends = np.clip(t / .25, 0, 1) * np.clip((T - t) / .45, 0, 1) ** .7
+for k in STEMS:
+    STEMS[k] = np.stack([band(x, 24, 17000) * x.std() for x in STEMS[k]]) * ends
+mix = sum(STEMS.values())
+gain = float(sys.argv[2]) if len(sys.argv) > 2 else .50
+mix *= gain
+peak = np.array([np.abs(mix[:, i:i + 240]).max() for i in range(0, N, 240)])                      # limiter that looks ahead
+need = np.minimum(1, .89 / np.maximum(peak, 1e-6))
+need = np.array([need[max(0, i - 1):i + 3].min() for i in range(len(need))])
+for i in range(1, len(need)):
+    need[i] = min(need[i], need[i - 1] + .012)
+mix = np.clip(mix * np.interp(np.arange(N), np.arange(len(need)) * 240, need), -.94, .94)
+os.makedirs(f"{folder}/stems", exist_ok=True)
+for name, y in [("sound", mix)] + [(f"stems/{k}", v * gain * .7) for k, v in STEMS.items()]:
+    w = wave.open(f"{folder}/{name}.wav", "wb")
+    w.setnchannels(2), w.setsampwidth(2), w.setframerate(R)
+    w.writeframes((np.clip(y.T, -1, 1) * 32767).astype("<i2").tobytes())
+    w.close()
+print("SOUND", round(T, 2), "s, least gain of the limiter", round(float(need.min()), 2), "| blasts", len(blasts))
+print("loudness per second", [round(float(mix[:, i * R:(i + 1) * R].std()), 2) for i in range(int(T))])
+print("layers", {k: round(float(v.std() * gain), 3) for k, v in STEMS.items()})

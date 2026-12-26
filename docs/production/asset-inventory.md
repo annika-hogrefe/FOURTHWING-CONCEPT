@@ -97,13 +97,24 @@ All of this depends on final rendered clips (B1-B5).
 
 | Asset | Priority | Status | Notes |
 |---|---|---|---|
-| Tairn: fully open wings | Critical | [!] | Present wings are modelled half open (B3) |
-| Tairn: flight rig | Critical | [!] | Never tested open or flapping (B3) |
-| Tairn: flight animation | Critical | [!] | Depends on the two rows above (B4) |
+| Tairn: fully open wings | Critical | [~] | `tairn_flight_v001.blend`: shape A at 90 m, chosen by the owner; not yet seen with final materials |
+| Tairn: flight rig | Critical | [~] | 50 bones; one wingbeat and glide tested in `sh020_flight_v001.blend` (B3) |
+| Tairn: flight animation | Critical | [~] | Draft: one heavy beat, then a glide; owner reviews (B4) |
 | Tairn: underside detail | Medium | [ ] | Probably little needed: dark against the light |
-| Soldiers, light and near versions | High | [ ] | Navy-blue uniforms in the books |
-| Riders, light and near versions | High | [ ] | Black in the books |
-| Gathered dragons, 3-4 body types | Critical | [ ] | Different tails and colours; no black ones; not recoloured Tairns |
+| Soldiers and officers, light and near versions | High | [~] | `crowd_v002.blend`, made by `build_crowd.py`; uniforms after the owner's pictures, navy as in the books; look approved by the owner on 26 December 2026 |
+| Riders, light and near versions | High | [~] | `crowd_v002.blend`; black as in the books, two swords; look approved by the owner on 26 December 2026 |
+| Other dragons, 3-4 body types | Critical | [~] | **All flying, in formation behind Tairn** (owner, 25 December 2026), so open wings and a wingbeat each. Different tails and colours; no black ones. `others_v001.blend`: four types built from Tairn, as the owner suggested on 26 December 2026; look approved by the owner on 26 December 2026 |
+| Wyverns | Critical | [~] | `wyvern_v002.blend`, by `build_wyverns.py`; awaits approval |
+| Fighting soldiers, riders and venin | Critical | [~] | `fighters_v001.blend`, by `build_fighters.py`; awaits approval |
+| Battlefield, cliffs and pine trees | High | [~] | Built by `parade_ground.py` and `mountain_valley.py`; awaits approval |
+| Fire, smoke and explosions | High | [~] | Built by `build_war.py`; rough test |
+| Tairn: reworked wings (`war90`) | Critical | [~] | `tairn_takeoff_v002.blend`, `tairn_flight_v002.blend`; wings and old scars approved by the owner, 26 December 2026; motion not yet reviewed |
+| Tairn: take-off model | Critical | [~] | `tairn_takeoff_v001.blend`: standing, wings fold and open; rough test |
+| Basgiath War College, background picture | High | [~] | `basgiath_matte_v001.png`, made by our own script; look approved by the owner, 25 December 2026 |
+| Dust and grit | High | [~] | Soft flat cards and small stones; rough test |
+| Rain | High | [~] | Simple falling geometry; rough test |
+| Lightning strike | High | [~] | Bolt, flash and lit clouds at the leap; rough test |
+| Rain, wind and thunder sound | Medium | [~] | Placeholder made by a script, not in GitHub |
 | Crowd placement set-up | High | [ ] | Shared copies in distance layers; no simulation |
 | Crowd movement loops | Medium | [ ] | Near the camera only |
 | Valley or plain | High | [ ] | Simple; mostly hidden by crowd and mist |

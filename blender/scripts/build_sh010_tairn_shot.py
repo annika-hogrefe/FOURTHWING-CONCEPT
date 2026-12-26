@@ -220,4 +220,5 @@ def main():
     print("SHOT", own.name if own else None, "rig at", [round(v, 2) for v in rig.location])
 
 
-main()
+if __name__ == "__main__":
+    main()
