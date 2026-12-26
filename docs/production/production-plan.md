@@ -362,5 +362,5 @@ stays as a record; its scenes and `rough_cut_v006` are kept. The owner's reason:
   gatehouse at the other end. Own design, not from the books.
 - Wyverns appear in shot 1. The earlier decision "no dragons in the first shot" is kept for our own dragons.
 - Rain is thinner and softer (a fault from the 4K test). The dark spots on Tairn's chest are sharp folds, not holes; not fixed yet.
-- The three war scenes are not in GitHub yet: they are large and the scripts rebuild them in about a minute.
+- Scenes: `war_sh01_field_v001`, `war_sh02_take_v001`, `war_sh03_fire_v001`. Together about 200 MB; the scripts rebuild them in about a minute.
 - **Not tested:** 4K time and memory. The 38 hours of section 13 do not apply to this version.
