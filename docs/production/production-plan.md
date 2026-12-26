@@ -110,7 +110,7 @@ uses about 2,000 separate copies near the camera and whole copied blocks behind 
 
 ## 5. Rendering cost and technical challenges
 
-**SHOT 02 render time and memory are unknown.** The 4K test below is SHOT 01 only and must not be
+*Newer measurements for all three shots are in section 13.* **SHOT 02 render time and memory were unknown when this was written.** The 4K test below is SHOT 01 only and must not be
 used as an estimate for SHOT 02.
 
 | Measured for SHOT 01, one frame, cloud computer with 4 cores | 4K, 24 samples |
@@ -321,5 +321,20 @@ Tairn in formation, and he is clearly their leader**.
 
 **Draft quality only:** the rough cut has a placeholder rain and thunder sound made by a script.
 
-**Not tested:** 4K time or memory. The 14-hour estimate for the old ridge shot no longer applies: the take is longer
-and adds rain, a crowd and more dragons. All must be measured again.
+**4K test** (26 December 2026): nine single frames at 3840 x 2160, 24 samples, on the cloud computer with 4 processor
+cores and no graphics card. The full 16:9 picture was rendered; the bars above and below the 2.39:1 image take part of this time.
+
+| Shot | Minutes per frame, measured | Memory | Calculated for the whole shot |
+| --- | --- | --- | --- |
+| 1. Gathering (frames 1, 60) | 2.2, 2.5 | 4.0 GB | 72 frames, about 3 hours |
+| 2. Take-off (60, 178, 206, 270) | 5.2, 4.6, 7.4, 4.0 | 7.0 GB | 252 frames, about 22 hours |
+| 3. Overhead (30, 200, 235) | 3.4, 3.5, 2.8 | 4.4 GB | 240 frames, about 13 hours |
+
+Together about 38 hours: a calculation from nine frames, not a measurement of the film. It replaces the 14-hour estimate
+for the old ridge shot. Not tested: the owner's laptop. With 8 GB in total, shot 2 probably does not fit in its memory.
+
+**Faults seen only at 4K, to fix before any final render:** rain drops look like solid sticks; small gaps in Tairn's
+skin at the chest in shot 3; a straight line across the path between the soldiers; the path is bare and smooth; the
+nearest soldiers look like figurines (smooth cloth, stiff identical stance). Flicker between frames is not tested at 4K.
+
+**`rough_cut_v006`** (26 December 2026) contains all changes listed above; awaits the owner's review.

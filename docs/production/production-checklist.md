@@ -32,7 +32,7 @@ Unless a line names SHOT 02, its status describes SHOT 01.
 
 | ID | Blocker | Holds up | Needed to clear it |
 | --- | --- | --- | --- |
-| B1 | **New three-shot version not approved.** Wings are chosen (A, 90 m); a rough cut of the new order exists | All shots | Owner reviews the next rough cut, made after the notes on `rough_cut_v005` |
+| B1 | **New three-shot version not approved.** Wings are chosen (A, 90 m); a rough cut of the new order exists | All shots | Owner reviews `rough_cut_v006` |
 | B2 | **Tairn model not fully approved.** The head shape is approved (`v002`, 25 December 2026); the rest of his look is not. Too simple for close-ups | B3, B4, final dragon shot | Owner approves the rest of the look, or lists changes. The shotlist must show how close the camera gets |
 | B3 | **Tairn rig unproven.** The draft has 42 bones and has only been used for one standing pose | B4 | Shotlist states what he must do. **SHOT 02 needs flight.** Open wings hold in three positions and in a draft wingbeat (25 December 2026) |
 | B4 | **Tairn animation not approved.** A draft exists: breathing, slow head raise, one wing settling | Both shots | Owner reviews the SHOT 01 preview. The SHOT 02 flight exists as a grey draft |
@@ -40,7 +40,7 @@ Unless a line names SHOT 02, its status describes SHOT 01.
 | B6 | **Blender versions differ.** Approved: 5.2 LTS. Laptop: 5.3.1. The shot has never been opened on the laptop | Work on the laptop | Owner decides on installing 5.2.6; then a test |
 | B7 | **No backup location chosen.** Previews and stills are not in GitHub | Safe archiving | Owner chooses the devices or service |
 | B8 | **No permission or published fan-film policy found** | Public release only | Ask the author or publisher before release |
-| B9 | **Crowd and other dragons: look approved 26 December 2026, not tested at 4K** (`crowd_v002`, `others_v001`) | All shots | 4K time and memory test |
+| B9 | **Crowd and other dragons: look approved 26 December 2026; 4K test shows faults** (`crowd_v002`, `others_v001`) | All shots | Fix the faults listed in plan section 13 |
 
 ### DEPENDENCIES
 
