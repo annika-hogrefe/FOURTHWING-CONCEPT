@@ -95,7 +95,7 @@ class Nodes:
         return q.outputs[2]
 
 
-def paving(gap, light, wet=1.0):
+def paving(gap, light, wet=1.0, wild=False):
     """Road, lanes and drill squares in one material. UV holds metres in local directions. gap: middle of one cross lane."""
     n = Nodes("MAT_parade_ground")
     uv, xyz = n.new("UVMap"), n.new("SeparateXYZ")
@@ -110,6 +110,8 @@ def paving(gap, light, wet=1.0):
     cross = n.maths("PINGPONG", n.maths("ADD", n.maths("SUBTRACT", xyz.outputs[1], gap), 21000), 10.5)
     lane = n.maths("MAXIMUM", n.ramp(n.maths("ADD", side, rough_edge), 2.3, 2.5, 1, 0), n.ramp(n.maths("ADD", cross, rough_edge), 1.9, 2.1, 1, 0))
     stone = n.maths("MAXIMUM", lane, road)
+    if wild:                                                      # open battlefield: only churned earth, no road, lanes or squares
+        stone, kerb = n.maths("MULTIPLY", stone, 0), n.maths("MULTIPLY", kerb, 0)
     slab = n.new("TexBrick", offset=.5)
     n.put(where, slab.inputs["Vector"])
     for k, v in (("Color1", (0, 0, 0, 1)), ("Color2", (1, 1, 1, 1)), ("Mortar", (.5, .5, .5, 1)), ("Scale", 1.0), ("Mortar Size", .022), ("Mortar Smooth", .5), ("Brick Width", 1.55), ("Row Height", .95)):
@@ -122,6 +124,9 @@ def paving(gap, light, wet=1.0):
     flag = n.mix(n.ramp(wear, .35, .70, 0, .55), flag, (.036 * light, .035 * light, .033 * light, 1))              # dirt trodden over it
     flag = n.mix(kerb, flag, (.12 * light, .122 * light, .126 * light, 1))
     mud = n.mix(n.ramp(n.noise(where, 1.3, 6), .35, .65), (.017 * light, .015 * light, .013 * light, 1), (.044 * light, .040 * light, .035 * light, 1))
+    if wild:                                                      # grass that is left, then burnt patches
+        mud = n.mix(n.ramp(n.noise(where, .06, 6), .46, .60, 0, .8), mud, (.020 * light, .026 * light, .014 * light, 1))
+        mud = n.mix(n.ramp(n.noise(where, .045, 7, (1, 1.2, 1)), .52, .62, 0, .85), mud, (.005 * light, .005 * light, .005 * light, 1))
     colour = n.mix(joint, n.mix(stone, mud, flag), (.012 * light, .012 * light, .012 * light, 1))
     pool = n.maths("MAXIMUM", n.ramp(n.noise(where, .17, 5, (1, .55, 1)), .575, .60), n.maths("MULTIPLY", n.ramp(n.noise(where, .55, 4), .61, .635), .9))        # puddles
     pool = n.maths("MULTIPLY", pool, n.maths("SUBTRACT", 1, n.maths("MULTIPLY", tone.outputs[0], n.maths("MULTIPLY", stone, .35))))
@@ -287,7 +292,7 @@ def wall(b, a, c, h, gap=0):
         b.box(p.x, p.y, h, 1.6 if along_x else .7, .7 if along_x else 1.6, 1.1)
 
 
-def build(s, frame, rise, gap, first, end, mist, half=470, near=0.0, light=1.0, platform=None, gate=None, walls=False, side_poles=None, lamps=8, since=None, people=None, wet=1.0):
+def build(s, frame, rise, gap, first, end, mist, half=470, near=0.0, light=1.0, platform=None, gate=None, walls=False, side_poles=None, lamps=8, since=None, people=None, wet=1.0, wild=False):
     """frame: matrix from local to world. rise(y): height of the ground. mist(material): lets it sink into the mist.
 
     Returns a test that says which places the platform and the gate need for themselves."""
@@ -302,7 +307,7 @@ def build(s, frame, rise, gap, first, end, mist, half=470, near=0.0, light=1.0, 
         coll.objects.link(o)
         made.append(o)
         return o
-    floor, rock = paving(gap, light, wet), stone(light)
+    floor, rock = paving(gap, light, wet, wild), stone(light)
     iron, wood = plain("MAT_parade_iron", (.02, .02, .021), .42, .8), plain("MAT_parade_wood", (.028, .021, .016), .5)
     window = Nodes("MAT_parade_window")
     window.b.inputs["Emission Color"].default_value, window.b.inputs["Emission Strength"].default_value = (1, .50, .16, 1), 3.0
@@ -349,6 +354,8 @@ def build(s, frame, rise, gap, first, end, mist, half=470, near=0.0, light=1.0, 
     row, y = 0, gap
     while y < first:
         y += 21
+    if wild:                                                      # no poles, banners, bowls or platform
+        end, platform, gate, walls = -1e9, None, None, False
     stop = min(end - 8, platform - 24 if platform else 1e9, gate - 12 if gate else 1e9)
     while y < stop:
         for sg in (-1, 1):

@@ -153,6 +153,10 @@ WINGS = {
     "broad90": dict(el=(-1.0, 7.7, 9.6), wr=(2.6, 12.7, 10.5), hip=(-6.6, .9, 6.1), scallop=.16, thick=1.45, arm=1.28, fingers=(
         ((-3.2, 30.0, 9.2), (2.2, 21.7, 11.2)), ((-8.8, 25.7, 8.5), (-2.2, 20.2, 10.8)),
         ((-12.4, 18.7, 7.8), (-4.7, 16.5, 10.2)), ((-12.7, 11.2, 7.1), (-5.3, 12.7, 9.5)))),
+    # The same 90 m, reworked: elbow further back, lean arm, deep skin in front of it, stronger fingers, hardly torn.
+    "war90": dict(el=(-2.5, 7.0, 9.7), wr=(3.0, 12.3, 10.5), hip=(-6.6, .9, 6.1), scallop=.20, thick=1.62, arm=1.12, lean=True, scars=.30, fingers=(
+        ((-3.4, 30.0, 9.0), (2.9, 21.6, 11.3)), ((-9.0, 25.7, 8.4), (-1.6, 20.2, 10.9)),
+        ((-12.6, 18.7, 7.8), (-4.3, 16.4, 10.3)), ((-12.7, 11.2, 7.1), (-5.0, 12.5, 9.6)))),
     "long": dict(el=(-.7, 5.9, 9.2), wr=(2.0, 9.9, 9.9), hip=(-4.6, 1.1, 6.7), scallop=.14, thick=1.0, fingers=(
         ((-4.0, 23.2, 9.1), (1.5, 17.0, 10.5)), ((-6.3, 19.4, 8.6), (-1.0, 15.4, 10.1)),
         ((-7.6, 14.2, 8.1), (-2.5, 12.6, 9.7)), ((-7.4, 8.9, 7.6), (-2.8, 9.9, 9.2)))),
@@ -309,13 +313,19 @@ def body_mesh(coll, mats):
             sh, el, wr, _ = wing_points(s)
             z = WINGS[WING].get("arm", 1.0)
             on = lambda a, b, k, f=0, u=0: [q + (w - q) * k + e for q, w, e in zip(a, b, (f, 0, u))]
-            m.tube([(.9, s * .5, 7.5, 1.7, 1.75), (*sh, 1.50, 1.62), (*on(sh, el, .35, 0, .12), 1.02 * z, 1.16 * z),
+            lean = WINGS[WING].get("lean")
+            if lean:                                             # muscle at the shoulder, then sinew and bone
+                m.tube([(.9, s * .5, 7.5, 1.7, 1.75), (*sh, 1.42, 1.50), (*on(sh, el, .28, 0, .10), 1.02 * z, 1.10 * z), (*on(sh, el, .60, 0, .06), .66 * z, .74 * z), (*on(sh, el, .86), .47 * z, .52 * z), (*el, .47 * z, .50 * z),
+                        (*on(el, wr, .10), .50 * z, .54 * z), (*on(el, wr, .28, 0, .05), .54 * z, .58 * z), (*on(el, wr, .60), .37 * z, .41 * z), (*on(el, wr, .85), .31 * z, .34 * z), (*wr, .38 * z, .42 * z)], 18, 7)
+            else:
+              m.tube([(.9, s * .5, 7.5, 1.7, 1.75), (*sh, 1.50, 1.62), (*on(sh, el, .35, 0, .12), 1.02 * z, 1.16 * z),
                     (*on(sh, el, .72, 0, .08), .70 * z, .80 * z), (*el, .50 * z, .56 * z)], 18, 7)
-            m.tube([(*el, .50 * z, .56 * z), (*on(el, wr, .30, 0, .06), .60 * z, .68 * z), (*on(el, wr, .70), .40 * z, .45 * z), (*wr, .36 * z, .40 * z)], 16, 7)
+            if not lean:
+              m.tube([(*el, .50 * z, .56 * z), (*on(el, wr, .30, 0, .06), .60 * z, .68 * z), (*on(el, wr, .70), .40 * z, .45 * z), (*wr, .36 * z, .40 * z)], 16, 7)
             m.ball(P(*on(sh, el, .10, .35, .35)), (1.45, 1.35 * z, 1.15 * z))         # top of the shoulder
             m.tube([(3.0, s * .5, 6.3, 1.3, 1.0), (2.5, s * 1.45, 6.75, 1.25, .95), (*on(sh, el, .22, .45, -.45), 1.0 * z, .85 * z),
                     (*on(sh, el, .55, .1, -.12), .55 * z, .50 * z)], 16, 7)           # chest muscle that pulls the wing down
-            m.ball(P(*on(sh, el, .42, -.45, .05)), (.75 * z, 1.35 * z, .80 * z))          # back of the upper arm
+            m.ball(P(*on(sh, el, .30 if lean else .42, -.35 if lean else -.45, .05)), (.75 * z, (1.1 if lean else 1.35) * z, .80 * z))          # back of the upper arm
             m.tube([(-3.8, s * .75, 7.35, .35, .30), (-1.9, s * .95, 7.75, .85, .62), (0, s * 1.2, 7.95, 1.1, .85),
                     (*sh, 1.0, 1.0)], 14, 7)                                  # shoulder blade
             m.ball(P(*wr), (.46 * z, .42 * z, .46 * z))
@@ -612,7 +622,7 @@ def open_wing(coll, mats, s):
         def reach(u, t, n=n):
             q = 1 - o["scallop"] * math.sin(math.pi * t) ** .8
             if s > 0:                                             # old tears on the scarred wing
-                q -= sum(d * .75 * math.exp(-((t - c) / w) ** 2) for c, w, d in SCARS.get(n, ()))
+                q -= o.get("scars", 1) * sum(d * .75 * math.exp(-((t - c) / w) ** 2) for c, w, d in SCARS.get(n, ()))
             return u * (q + noise.noise(Vector((t * 9, n * 3.1, s))) * .012 * math.sin(math.pi * t))
 
         def point(u, t, n=n):
@@ -658,7 +668,7 @@ def open_wing(coll, mats, s):
     neck = P(3.4, s * 1.2, 8.0)
 
     def fore(u, t):
-        edge = neck.lerp(arm[0], t) + Vector((0, .75, -.10)) * math.sin(math.pi * t)
+        edge = neck.lerp(arm[0], t) + (Vector((0, 1.0 if o.get("lean") else .75, -.10)) * math.sin(math.pi * t))
         back = root.lerp(arm[1], t / (1 - bend)) if t < 1 - bend else arm[1].lerp(arm[0], (t - 1 + bend) / bend)
         return edge.lerp(back, u) + Vector((0, 0, .22 * math.sin(math.pi * u) * math.sin(math.pi * t)))
 
@@ -835,6 +845,22 @@ def bind(ob, rig, size, names, anchors=None, power=5.0):
     ob.modifiers.new("Armature", "ARMATURE").object = rig
 
 
+def soft_elbow(ob, rig):
+    """The arm bends in a smooth curve instead of a kink: weights change gradually from upper arm to forearm."""
+    for x in "LR":
+        up, low = (ob.vertex_groups[f"wing_{n}.{x}"].index for n in ("arm", "fore"))
+        a, b = rig.data.bones[f"wing_arm.{x}"], rig.data.bones[f"wing_fore.{x}"]
+        u, w = (a.tail_local - a.head_local).normalized(), (b.tail_local - b.head_local).normalized()
+        across = (u + w).normalized()                            # plane through the elbow that halves the angle
+        for v in ob.data.vertices:
+            g = {q.group: q.weight for q in v.groups}
+            both = g.get(up, 0) + g.get(low, 0)
+            if both > .05 and (v.co - a.tail_local).length < 3.2:
+                k = smooth(-1.15, 1.15, (v.co - a.tail_local).dot(across))
+                ob.vertex_groups[up].add([v.index], both * (1 - k), "REPLACE")
+                ob.vertex_groups[low].add([v.index], both * k, "REPLACE")
+
+
 # ---------------------------------------------------------------- materials
 def material(name, base, rough, spec=.45, scales=0.0):
     m = bpy.data.materials.new(name)
@@ -926,6 +952,8 @@ def build():
     body = body_mesh(coll, mats)
     remember_rest(body)
     bind(body, rig, size, trunk + [n for n in names if FLIGHT and n[:8] in ("wing_arm", "wing_for")])
+    if FLIGHT and WINGS[WING].get("lean"):
+        soft_elbow(body, rig)
     det, anchors = details(coll, mats, body)
     remember_rest(det)
     bind(det, rig, size, names, anchors, 9.0)
@@ -942,6 +970,9 @@ def build():
             else:
                 bind(ob, rig, size, w + ["chest"], power=4.0)
             parts.append(ob)
+        if FLIGHT and WINGS[WING].get("lean"):                    # the skin relaxes between the bones instead of bulging
+            c = sk.modifiers.new("Relax", "CORRECTIVE_SMOOTH")
+            c.factor, c.iterations, c.smooth_type, c.use_pin_boundary = .5, 14, "LENGTH_WEIGHTED", True
         t = sk.modifiers.new("Thickness", "SOLIDIFY")
         t.thickness, t.offset = .035, 0
     big = Matrix.Scale(SCALE, 4)

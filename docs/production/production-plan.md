@@ -1,5 +1,5 @@
 # FOURTH WING — THE GATHERING
-## Production Plan · v0.9
+## Production Plan · v0.10
 
 25 December 2026. Sets the two-shot scope given by the project owner. Status and blockers:
 [`production-checklist.md`](production-checklist.md). Assets: [`asset-inventory.md`](asset-inventory.md).
@@ -364,3 +364,20 @@ stays as a record; its scenes and `rough_cut_v006` are kept. The owner's reason:
 - Rain is thinner and softer (a fault from the 4K test). The dark spots on Tairn's chest are sharp folds, not holes; not fixed yet.
 - Scenes: `war_sh01_field_v001`, `war_sh02_take_v001`, `war_sh03_fire_v001`. Together about 200 MB; the scripts rebuild them in about a minute.
 - **Not tested:** 4K time and memory. The 38 hours of section 13 do not apply to this version.
+
+## 15. Two shots, open war *(owner, 26 December 2026; preview being made, awaiting review)*
+
+The owner's words: "Quit shot 1 entirely and start with the takeoff. Look at the wings again, they still look off. Remove
+the flags and formation (squares) from the gathering. I want full on war atmosphere. The wyverns are attacking Basgiath."
+
+- **The film is now two shots:** take-off (10.5 s, frames 37-288) and Tairn's attack (10 s, frames 1-240). Together
+  **20.5 seconds, 492 frames** instead of 23.5. `war_sh01_field_v001` is kept but no longer used.
+- **Wings, new version `war90`** (`tairn_takeoff_v002`, `tairn_flight_v002`; v001 is unchanged): the elbow lies further
+  back, the arm is lean and bends smoothly, there is deep skin in front of it, the fingers are stronger and the edge is
+  hardly torn. On the ridge he holds them half open instead of folded; folding made the skin bulge beside his neck. Span
+  stays 90 m. The other dragons and the wyverns have the same wings (`others_v002`, `wyvern_v002`). *Awaits approval.*
+- **No flags, road, squares, fire bowls, platform or gatehouse.** Churned, burnt earth; fighters stand in loose knots.
+- **The wyverns attack Basgiath:** they stream past behind Tairn towards the college, circle it, dive and breathe blue
+  fire on the towers. The burning college now also stands behind him in the last shot.
+- Scenes: `war_sh02_take_v002`, `war_sh03_fire_v002`, built by `build_war.py`.
+- **Not tested:** 4K time and memory of this version.

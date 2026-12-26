@@ -223,7 +223,7 @@ def people(s, places, near, far):
 
 def wyverns(s, flights, near, far):
     """flights: (path(frame), size, bank). They beat like the dragons and keep looking where they fly."""
-    with bpy.data.libraries.load(film.asset("dragons/wyverns/wyvern_v001.blend")) as (_, to):
+    with bpy.data.libraries.load(film.asset("dragons/wyverns/wyvern_v002.blend")) as (_, to):
         to.objects = ["other_wyvern"]
     first = to.objects[0]
     for m in first.data.materials:
@@ -239,16 +239,21 @@ def wyverns(s, flights, near, far):
     rng = random.Random(31)
     coll = bpy.data.collections.new("CH_wyverns")
     s.collection.children.link(coll)
+    kinds = []
     for k, (path, size, bank) in enumerate(flights):
         o = first.copy()
-        o.data = o.data.copy()
+        if k < 5:
+            o.data = o.data.copy()
+            kinds.append(o.data)
+        else:                                                     # further ones share a wingbeat with an earlier one
+            o.data = kinds[k % 5]
         o.name = f"WYVERN_{k:02}"
         o.scale, o.rotation_mode = (size,) * 3, "XYZ"
         coll.objects.link(o)
         beat, phase, keys = rng.uniform(.95, 1.2) * (.42 / size) ** .5, rng.random(), o.data.shape_keys.key_blocks
         for f in range(-2, s.frame_end + 8, 3):
             where = (beat * f / 24 + phase) % 1 * 8
-            for b in range(8):
+            for b in range(8 if k < 5 else 0):
                 d = abs(where - b)
                 keys[f"beat_{b}"].value = max(0, 1 - min(d, 8 - d))
                 keys[f"beat_{b}"].keyframe_insert("value", frame=f)
@@ -362,6 +367,54 @@ def field(s, _):
     ruins(s, mist, [(-24, 88, 7), (33, 74, 6), (-31, 74, 5), (27, 96, 6), (14, 63, 4), (-15, 40, 4), (17, 37, 4)])
 
 
+def scatter(rng, count, inside, seed=0):
+    """Places in loose, uneven knots, as fighting breaks up a line: never rows or squares."""
+    from mathutils import noise
+    out, tries = [], 0
+    while len(out) < count and tries < count * 30:
+        tries += 1
+        p = inside()
+        if p and noise.noise(Vector((p[0] / 26, p[1] / 26, seed))) + .5 * noise.noise(Vector((p[0] / 9, p[1] / 9, seed + 3))) > rng.uniform(-.55, .12):
+            out.append(p)
+    return out
+
+
+def siege(s, fx, world, first, last, towers, blasts, breaths, count, centre, near, far, size=.62, lamp=False):
+    """The wyverns attack the college: they circle and dive at it, blue fire strikes the towers, which burn.
+
+    world(x, y, z): place in the scene. centre: middle of the swarm. breaths: (wyvern, first frame, last frame)."""
+    rng, ways = random.Random(41), []
+    cx, cy, cz = centre
+    for k in range(count):
+        a, wide, up, turn, dive = rng.uniform(0, math.tau), rng.uniform(70, 230), rng.uniform(-28, 62), rng.choice((-1, 1)) * rng.uniform(52, 80), rng.uniform(8, 26)
+        ways.append((lambda f, a=a, w=wide, u=up, t=turn, d=dive: world(cx + w * math.cos(a + f / t), cy + .22 * w * math.sin(a + f / t), cz + u + d * math.sin(a * 3 + f / 27)), size * rng.uniform(.85, 1.15), 18 * (1 if turn > 0 else -1)))
+    wyverns(s, ways, near, far)
+    for k, a, b in breaths:
+        jaws, ahead = mouth_of(ways[k][0], ways[k][1])
+        target = world(*towers[k % len(towers)][:3])
+        fx.breath(jaws, lambda f, j=jaws, t=target: (t - j(f)).normalized(), a, b, 85, strong=.4)
+    for x, y, z, wide, blue in towers:
+        fx.burning(world(x, y, z), wide, last, blue, first=first, lamp=False, smoke=.9)
+    for x, y, z, f, wide, blue in blasts:
+        fx.explosion(world(x, y, z), f, wide, blue)
+
+
+def embers(fx, world, box, count, last):
+    """Glowing ash that drifts through the air."""
+    r = fx.rng
+    for k in range(count):
+        o = bpy.data.objects.new("FX_ember", fx.spark[0])
+        fx.coll.objects.link(o)
+        o.scale = (r.uniform(.012, .035),) * 3
+        p = Vector([r.uniform(a, b) for a, b in box])
+        v = Vector((r.uniform(1.0, 3.5), r.uniform(-1.5, .5), r.uniform(.2, 1.8)))
+        turn = r.uniform(0, 6)
+        for f in range(0, last + 8, 8):
+            t = f / 24
+            o.location = world(*(p + v * t + Vector((.5 * math.sin(t * 2 + turn), 0, .4 * math.sin(t * 2.7 + turn)))))
+            o.keyframe_insert("location", frame=f)
+
+
 def clash(rng, spots, floor=None, ours=.5):
     """Mixed fighting for a list of (x, y, turn towards the enemy, share of the way to the enemy)."""
     out = []
@@ -379,9 +432,9 @@ def clash(rng, spots, floor=None, ours=.5):
 
 def grapple(s, fire, meet, ground, first, hit, kind="red_scorpiontail", size=.50):
     """One of our dragons seizes a wyvern from above and drives it into the ground."""
-    with bpy.data.libraries.load(film.asset("dragons/others/others_v001.blend")) as (_, to):
+    with bpy.data.libraries.load(film.asset("dragons/others/others_v002.blend")) as (_, to):
         to.objects = ["other_" + kind]
-    with bpy.data.libraries.load(film.asset("dragons/wyverns/wyvern_v001.blend")) as (_, wy):
+    with bpy.data.libraries.load(film.asset("dragons/wyverns/wyvern_v002.blend")) as (_, wy):
         wy.objects = ["other_wyvern"]
     ours, theirs = to.objects[0], wy.objects[0]
     ours.name, theirs.name = "OTHER_hunter", "WYVERN_prey"
@@ -460,13 +513,21 @@ def fire(s, source):
     film.crowd_now = lambda _: None
     film.overhead(s, source)
     mist = lambda m: film.fade_into_mist(m, 25, 520, SMOKE_AIR)
-    s.world.node_tree.nodes["Background"].inputs[1].default_value = .80
-    bpy.data.objects["LGT_sun"].data.energy = 1.3
-    parade_ground.build(s, Matrix(), rise, 28.7, 45, 640, mist, near=-40, gate=372, side_poles=None, lamps=3)
-    mountain_valley.build(s, Matrix(), rise, lambda y: 100 + .42 * y, 60, 760, 80, lambda m: film.fade_into_mist(m, 80, 1150, SMOKE_AIR, .82), trees=1500, wide=300)
+    s.world.node_tree.nodes["Background"].inputs[1].default_value = 1.0
+    bpy.data.objects["LGT_sun"].data.energy = 1.8
+    parade_ground.build(s, Matrix(), rise, 28.7, 45, 740, lambda m: film.fade_into_mist(m, 25, 1100, SMOKE_AIR, .8), near=-40, wild=True, wet=.8)
+    mountain_valley.build(s, Matrix(), rise, lambda y: 84 + .24 * y, 60, 760, 80, lambda m: film.fade_into_mist(m, 80, 1150, SMOKE_AIR, .82), forest=470, trees=1900, wide=300)
+    film.basgiath((-6, 800, 4), .74, (.60, .65, .70), top=(.50, .74))
+    for o in s.objects:
+        if o.name.startswith("ENV_mountain_"):                    # these layers would stand in front of the college
+            o.hide_render = True
     rng = random.Random(15)
-    spots = [(i * 19 + rng.uniform(-6, 6), y + rng.uniform(-4, 4), 0, max(0, min(1, (y - 40) / 95))) for y in range(32, 330, 14) for i in range(-10, 11)]
-    places = clash(rng, [p for p in spots if abs(p[0]) < min(.72 * p[1] + 10, 88 + .36 * p[1])])
+
+    def inside():
+        y = 24 + 330 * rng.random() ** 1.25
+        x = rng.uniform(-1, 1) * min(.72 * y + 10, 88 + .36 * y)
+        return x, y, rng.gauss(0, 25), max(0, min(1, (y - 26) / 75))
+    places = clash(rng, scatter(rng, 330, inside, 2))
     for x, y in ((-10, 5), (9, 6), (-22, 11), (20, 9), (-4, 16), (12, 19)):
         places.append((f"war_run_{rng.choice(('riders', 'infantry'))}_near_{rng.randrange(2)}", x, y, rng.uniform(-8, 8), .9))
     for _ in range(18):
@@ -521,6 +582,10 @@ def fire(s, source):
     ways = [(lambda f: Vector((112 - .75 * f, 150 + .25 * f, 40 + 6 * math.sin(f / 30))), .48, 12), (lambda f: Vector((-150 + .7 * f, 250 - .1 * f, 66 + 4 * math.sin(f / 24))), .46, -14),
             (lambda f: Vector((170 - .5 * f, 330 - .3 * f, 78)), .50, 10), (lambda f: Vector((-40 - .5 * f, 380 - .2 * f, 88)), .5, 8)]
     wyverns(s, ways, 60, 760)
+    siege(s, fx, lambda x, y, z: Vector((x, y, z)), 0, 244, [(-118, 775, 78, 17, 0), (84, 775, 92, 15, 1), (-44, 775, 60, 13, 1), (150, 775, 66, 18, 0), (-170, 775, 48, 14, 0)],
+          [(-90, 770, 96, 14, 17, 1), (104, 770, 118, 44, 18, 0), (-150, 770, 70, 70, 16, 1), (60, 770, 74, 98, 17, 1), (-60, 770, 104, 130, 19, 0), (140, 770, 84, 158, 17, 1)],
+          [(0, 4, 40), (1, 50, 88), (2, 96, 130), (3, 20, 60)], 9, (0, 660, 118), 60, 900)
+    embers(fx, lambda x, y, z: Vector((x, y, z)), ((-24, 14), (7, 46), (0, 15)), 150, 244)
     jaws, ahead = mouth_of(ways[0][0], .48)
     fx.breath(jaws, lambda f: ahead(f) + Vector((0, 0, -.5)), 6, 48, 38)
     ruins(s, mist, [(-30, 96, 6), (44, 86, 6), (-41, 112, 9), (15, 44, 4), (-17, 38, 4)])
@@ -537,16 +602,15 @@ def take(s, source):
     film.COLLEGE = (860, 1.12)
     rng, places = random.Random(6), []
 
-    def soldiers(objects, *_):
-        spots = []
+    def soldiers(objects, *_):                                    # the ranks of the old gathering give way to a loose fight
         for o, _, _ in objects:
-            p = turned.inverted() @ (o.location - place)
             bpy.data.objects.remove(o)
-            if abs(p.x) < 215 and p.y > -640:
-                for _ in range(3 if p.y > -260 else 2):
-                    q = turned @ Vector((p.x + rng.uniform(-14, 14), p.y + rng.uniform(-10, 10), 0)) + place
-                    spots.append((q.x, q.y, math.degrees(yaw) + 180, max(0, min(1, (-p.y - 60) / 260))))
-        places.extend(clash(rng, spots, floor))
+
+        def inside():
+            y = 45 + 590 * rng.random() ** 1.15
+            q = turned @ Vector((rng.uniform(-212, 212), -y, 0)) + place
+            return q.x, q.y, math.degrees(yaw) + 180 + rng.gauss(0, 25), max(0, min(1, (y - 40) / 200))
+        places.extend(clash(rng, scatter(rng, 900, inside, 5), floor))
     film.soldiers = soldiers
     film.take(s, source)
     grey = (.190, .215, .245)
@@ -558,7 +622,7 @@ def take(s, source):
     people(s, places, 90, 760)
     mist = lambda m: film.fade_into_mist(m, 70, 800, grey)
     frame = Matrix.Translation((place.x, place.y, floor)) @ Matrix.Rotation(yaw + math.pi, 4, "Z")
-    parade_ground.build(s, frame, lambda y: 0, 78.5, 60, 700, mist, near=-320, half=420, light=1.3, wet=.25, platform=430, side_poles=60, lamps=6, since=177)
+    parade_ground.build(s, frame, lambda y: 0, 78.5, 60, 700, mist, near=-320, half=420, light=1.3, wet=.25, wild=True, since=177)
     mountain_valley.build(s, frame, lambda y: 0, lambda y: 215 + .02 * y, -330, 850, 105, mist, forest=560, trees=2300, step=8, wide=420, since=177)
     fx = Fire(s)
     world = lambda x, y, z=0: frame @ Vector((x, y, z))
@@ -566,11 +630,19 @@ def take(s, source):
         fx.burning(world(x, y), size, 292, first=190, lamp=y < 230)
     for x, y, f, size, blue in ((-52, 105, 199, 9, 0), (-30, 170, 208, 11, 0), (46, 240, 212, 13, 1), (-90, 200, 224, 13, 0), (70, 330, 236, 15, 0), (-26, 300, 247, 14, 0), (-120, 380, 256, 16, 1), (34, 420, 264, 16, 0), (110, 300, 272, 14, 0), (-60, 360, 280, 15, 0)):
         fx.explosion(world(x, y, 1), f, size, blue)
-    for x, z, size in ((-160, 84, 26), (-280, 50, 22), (225, 106, 22)):
-        fx.burning(world(x, 838, z), size, 292, first=190, lamp=False, smoke=.8)
-    # Far wyverns in the first view, behind the ridge; more over the valley once he flies
-    far = [((lambda f, a=a, r=r, c=c: Vector((c[0] + r * math.cos(a + f / 110), c[1] + .4 * r * math.sin(a + f / 110), c[2] + 6 * math.sin(a + f / 35)))), .55, 14) for a, r, c in
-           ((.3, 70, (-190, 430, 95)), (2.2, 60, (-120, 520, 140)), (4.0, 80, (150, 480, 120)))]
+    siege(s, fx, world, 190, 292, [(-160, 838, 84, 27, 0), (120, 838, 150, 22, 1), (-280, 838, 50, 24, 0), (225, 838, 106, 24, 0), (-70, 838, 96, 20, 1)],
+          [(-210, 832, 120, 232, 25, 1), (170, 832, 170, 244, 27, 0), (-110, 832, 170, 254, 25, 1), (250, 832, 130, 264, 26, 1), (-250, 832, 90, 273, 28, 0), (90, 832, 110, 281, 25, 1)],
+          [(0, 226, 262), (1, 240, 280), (2, 252, 290), (3, 262, 292)], 12, (0, 700, 150), 110, 1050, .85)
+    # First view: wyverns stream past behind the ridge, all towards the college; smoke and flashes rise from below
+    ahead = Vector((math.sin(yaw), -math.cos(yaw), 0))
+    far = [((lambda f, c=Vector(c), v=v, k=k: c + ahead * v * (f - 100) + Vector((0, 0, 5 * math.sin(f / 26 + k)))), size, 8) for k, (c, v, size) in enumerate((
+        ((-60, 250, 62), 1.15, .52), ((40, 330, 88), 1.05, .52), ((110, 300, 52), 1.2, .50), ((190, 420, 100), 1.0, .55), ((-150, 460, 92), .9, .55), ((250, 380, 66), 1.2, .5), ((20, 520, 118), .9, .55), ((-210, 330, 48), 1.0, .5), ((330, 460, 84), 1.2, .55)))]
+    for x, y, size in ((-150, 300, 12), (-60, 380, 14), (70, 400, 15), (210, 340, 12), (-250, 420, 15)):
+        fx.burning(Vector((x, y, -14)), size, 200, lamp=False, smoke=1.0)
+    for x, y, f, size, blue in ((-95, 260, 44, 19, 0), (130, 300, 66, 22, 1), (-170, 300, 88, 22, 0), (170, 280, 108, 21, 0), (-110, 270, 128, 21, 1), (70, 280, 146, 20, 0), (-190, 320, 160, 22, 0)):
+        fx.explosion(Vector((x, y, -6)), f, size, blue)
+    s.frame_set(100)
+    embers(fx, lambda x, y, z: s.camera.matrix_world @ Vector((x, y, z)), ((-26, 14), (-10, 10), (-60, -14)), 90, 176)
     cross = [((lambda f, x=x, y=y, z=z, v=v: world(x + v * (f - 236), y, z)), .5, 12) for x, y, z, v in ((-120, 210, 66, .75), (150, 330, 84, -.8), (-190, 430, 96, .5), (60, 520, 110, -.35))]
     wyverns(s, far + cross, 90, 900)
     jaws, ahead = mouth_of(cross[1][0], .5)
@@ -578,6 +650,7 @@ def take(s, source):
 
 
 if __name__ == "__main__":
+    film.OTHERS_FILE = "dragons/others/others_v002.blend"
     shot, tairn, output = sys.argv[sys.argv.index("--") + 1:][:3]
     globals()[shot](bpy.context.scene, os.path.abspath(tairn))
     film.rain(bpy.context.scene, .30 if shot == "take" else .55)

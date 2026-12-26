@@ -24,6 +24,8 @@ import tairn_wings
 from build_sh020_flight_test import at
 
 STEP = 3
+OTHERS_FILE = "dragons/others/others_v001.blend"
+REST = {"wing_arm": .56, "wing_fore": .50, "wing_finger": .36, "wing_tip": .36}      # how far his wings are open on the ridge
 COLLEGE = (1230, 1.2)                                             # distance and size in the take
 
 
@@ -54,7 +56,7 @@ def flock(s, dragons, first=1, near=45, far=720):
     """The dragons that follow Tairn: four types, a third to a half of his size, each beating in its own time.
 
     dragons: (path, size), where path(frame) gives the place."""
-    with bpy.data.libraries.load(asset("dragons/others/others_v001.blend")) as (_, to):
+    with bpy.data.libraries.load(asset(OTHERS_FILE)) as (_, to):
         to.objects = ["other_" + k + t for t in ("", "_far") for k in OTHERS]
     for m in {q.material for o in to.objects for q in o.material_slots}:
         fade_into_mist(m, near, far)
@@ -114,7 +116,7 @@ def wedge():
     return out
 
 
-def basgiath(where, scale, tint, turn=0):
+def basgiath(where, scale, tint, turn=0, top=None):
     """The war college as one flat picture far behind the crowd. where: ground point under the middle of the picture."""
     here = os.path.dirname(os.path.abspath(__file__))
     m = bpy.data.materials.new("MAT_basgiath_matte")
@@ -135,6 +137,15 @@ def basgiath(where, scale, tint, turn=0):
     fade.operation = both.operation = "MULTIPLY"
     l.new(cut.outputs[0], fade.inputs[0])
     l.new(pic.outputs["Alpha"], fade.inputs[1])
+    if top:                                                       # the mountain behind it melts into the clouds
+        low, soft = n.new("ShaderNodeMapRange"), n.new("ShaderNodeMath")
+        low.interpolation_type = "SMOOTHSTEP"
+        low.inputs[1].default_value, low.inputs[2].default_value, low.inputs[3].default_value, low.inputs[4].default_value = top[0], top[1], 1, 0
+        soft.operation = "MULTIPLY"
+        l.new(uv.outputs[1], low.inputs[0])
+        l.new(fade.outputs[0], soft.inputs[0])
+        l.new(low.outputs[0], soft.inputs[1])
+        fade = soft
     l.new(pic.outputs[0], col.inputs[6])
     l.new(col.outputs[2], glow.inputs[0])
     l.new(fade.outputs[0], mix.inputs[0])
@@ -712,8 +723,9 @@ def take(s, source):
     for f in [1] + list(range(37, s.frame_end + 7, STEP)):
         def openness(n):
             a, b = opened[n.rstrip("_1234")]
-            half = sum(k * math.exp(-((f - u) / 6) ** 2) for u, k in ((197, .20), (232, .16), (268, .12)))
-            ajar = .16 + .16 * at([(50, 0), (112, 1)], f)           # held half open, wider as his head comes up
+            half = sum(k * math.exp(-((f - u) / 6) ** 2) for u, k in ((197, .15), (232, .13), (268, .10)))
+            part = n.rstrip("_1234")                              # held proudly half open, wider as his head comes up
+            ajar = REST[part] + .10 * at([(50, 0), (112, 1)], f)
             return ajar + (1 - ajar) * at([(a, 0), (b, 1)], f) - half * ("finger" in n or "tip" in n)
 
         def raised(n):
