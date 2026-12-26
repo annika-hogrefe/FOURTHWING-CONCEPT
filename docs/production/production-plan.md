@@ -403,4 +403,5 @@ the flags and formation (squares) from the gathering. I want full on war atmosph
 brightening the leap. Take-off: six followers instead of twenty, three passing wyverns instead of nine, two fighting pairs in the
 valley instead of five. Attack: six followers, two fighting pairs, no chase; the red dragon that slams a wyvern stays. In both,
 three wyverns attack the college and one circles; all its towers still burn. The leap has extra cool light (`LGT_leap*`), most
-of it on Tairn only. Shapes, colours and camera are unchanged. New preview being made.
+of it on Tairn only. Shapes, colours and camera are unchanged. **Preview `rough_cut_v008`** made and sent, awaiting review: 386 frames,
+16.1 s, no jumps. Seen: in the ridge view one distant wyvern hovers right behind Tairn's neck and can look as if it sat on him.
