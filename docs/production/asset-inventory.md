@@ -101,9 +101,9 @@ All of this depends on final rendered clips (B1-B5).
 | Tairn: flight rig | Critical | [~] | 50 bones; one wingbeat and glide tested in `sh020_flight_v001.blend` (B3) |
 | Tairn: flight animation | Critical | [~] | Draft: one heavy beat, then a glide; owner reviews (B4) |
 | Tairn: underside detail | Medium | [ ] | Probably little needed: dark against the light |
-| Soldiers and officers, light and near versions | High | [~] | `crowd_v002.blend`, made by `build_crowd.py`; uniforms after the owner's pictures, navy as in the books; awaits approval |
-| Riders, light and near versions | High | [~] | `crowd_v002.blend`; black as in the books, two swords; awaits approval |
-| Other dragons, 3-4 body types | Critical | [~] | **All flying, in formation behind Tairn** (owner, 25 December 2026), so open wings and a wingbeat each. Different tails and colours; no black ones. `others_v001.blend`: four types built from Tairn, as the owner suggested on 26 December 2026; awaits approval |
+| Soldiers and officers, light and near versions | High | [~] | `crowd_v002.blend`, made by `build_crowd.py`; uniforms after the owner's pictures, navy as in the books; look approved by the owner on 26 December 2026 |
+| Riders, light and near versions | High | [~] | `crowd_v002.blend`; black as in the books, two swords; look approved by the owner on 26 December 2026 |
+| Other dragons, 3-4 body types | Critical | [~] | **All flying, in formation behind Tairn** (owner, 25 December 2026), so open wings and a wingbeat each. Different tails and colours; no black ones. `others_v001.blend`: four types built from Tairn, as the owner suggested on 26 December 2026; look approved by the owner on 26 December 2026 |
 | Tairn: take-off model | Critical | [~] | `tairn_takeoff_v001.blend`: standing, wings fold and open; rough test |
 | Basgiath War College, background picture | High | [~] | `basgiath_matte_v001.png`, made by our own script; look approved by the owner, 25 December 2026 |
 | Dust and grit | High | [~] | Soft flat cards and small stones; rough test |

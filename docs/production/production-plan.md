@@ -311,13 +311,13 @@ Tairn in formation, and he is clearly their leader**.
 - **Other dragons** (owner, 26 December 2026: "you can recycle a lot of Tairn, they don't need to look much different"):
   blue Daggertail, green Clubtail, red Scorpiontail, orange Swordtail, built from Tairn by `build_other_dragons.py` with
   their own colours, tails, horns and slightly different proportions. None is black. The owner's pictures were used as
-  inspiration for the tails; no design is copied. *The finished look awaits approval.*
+  inspiration for the tails; no design is copied. **Look approved by the owner on 26 December 2026.**
 - **Uniforms** (owner's two pictures, 26 December 2026): infantry in a long belted coat with high collar and wide cuffs,
   in the books' navy with dark red edges; one officer per infantry block in a pale tunic with silver epaulettes and a
   black cape over one shoulder; riders in the same coat in black with two swords. Own designs by `build_crowd.py`, three
-  levels of detail, linked into the scenes. Faces are very simple: the film shows backs or great distance. *Awaits approval.*
+  levels of detail, linked into the scenes. Faces are very simple: the film shows backs or great distance. **Look approved by the owner on 26 December 2026.**
 - **Sky:** dark moving storm clouds in shots 1 and 3 too. In shot 2 they replace the flat cloud sheets from the flash on,
-  because the sheets had visible edges. The mountains of the ridge shot stand in shot 3. *Awaits approval.*
+  because the sheets had visible edges. The mountains of the ridge shot stand in shot 3. **Look approved by the owner on 26 December 2026.**
 
 **Draft quality only:** the rough cut has a placeholder rain and thunder sound made by a script.
 

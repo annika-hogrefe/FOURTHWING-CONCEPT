@@ -40,7 +40,7 @@ Unless a line names SHOT 02, its status describes SHOT 01.
 | B6 | **Blender versions differ.** Approved: 5.2 LTS. Laptop: 5.3.1. The shot has never been opened on the laptop | Work on the laptop | Owner decides on installing 5.2.6; then a test |
 | B7 | **No backup location chosen.** Previews and stills are not in GitHub | Safe archiving | Owner chooses the devices or service |
 | B8 | **No permission or published fan-film policy found** | Public release only | Ask the author or publisher before release |
-| B9 | **Crowd and other dragons exist but are not approved** (`crowd_v002`, `others_v001`) | All shots | Owner approves uniforms and dragons; 4K test |
+| B9 | **Crowd and other dragons: look approved 26 December 2026, not tested at 4K** (`crowd_v002`, `others_v001`) | All shots | 4K time and memory test |
 
 ### DEPENDENCIES
 
