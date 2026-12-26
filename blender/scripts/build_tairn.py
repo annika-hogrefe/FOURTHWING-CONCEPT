@@ -13,7 +13,9 @@ import sys
 
 import bmesh
 import bpy
+import numpy as np
 from mathutils import Matrix, Vector, noise
+from mathutils.kdtree import KDTree
 
 VOXEL = 0.068
 SCALE = 1.5                       # shapes below are 12 m tall; the finished dragon is 18 m
@@ -94,6 +96,22 @@ class Mesh:
                 self.mat.append(mat)
         self.f.append(tuple(start + (steps - 1) * sides + k for k in range(sides)))
         self.mat.append(mat)
+        if ROOTS:                                                 # a rounded root that grows out of the skin instead of a hollow end
+            q = d.cross(Vector((1, 0, 0)))
+            q = q.normalized() if q.length > 0.1 else sideways
+            w, ring = d.cross(q), start
+            for deep, wide in ((.7, 1.12), (1.5, .95), (2.2, .45)):
+                low = len(self.v)
+                for k in range(sides):
+                    a = 2 * math.pi * k / sides
+                    self.v.append(base - d * radius * (.6 + deep) + (q * math.cos(a) + w * math.sin(a) * flat) * radius * wide)
+                    self.anchor.append(base)
+                for k in range(sides):
+                    self.f.append((low + k, low + (k + 1) % sides, ring + (k + 1) % sides, ring + k))
+                    self.mat.append(mat)
+                ring = low
+            self.f.append(tuple(ring + k for k in reversed(range(sides))))
+            self.mat.append(mat)
 
     def ball(self, centre, radii, mat=0, seg=18, rings=12):
         start = len(self.v)
@@ -181,6 +199,7 @@ def set_flight():
     MACE, MACE_NECK, TAIL_END = P(-17.6, 0, 5.85), P(-16.5, 0, 5.5), (-18.5, 0, 6.05)
 
 
+ROOTS = False                     # "refined": closed roots under spikes, claws and horns; soft folds at chest and legs
 BULK = 0.88                       # size of the muscle groups
 MUZZLE = 0.62                     # length of the snout in front of the eyes
 
@@ -1023,6 +1042,70 @@ def scars(rig, body, m):
     t.links.new(groove.outputs[0], skin.inputs["Normal"])
 
 
+def soft_folds(ob, rig):
+    """Chest, belly and legs share their movement over a wider band, so that the skin folds softly where the legs are drawn up."""
+    me = ob.data
+    count, names = len(me.vertices), [g.name for g in ob.vertex_groups]
+    at = np.empty(count * 3)
+    me.vertices.foreach_get("co", at)
+    at = at.reshape(-1, 3)
+    w = np.zeros((count, len(names)))
+    for v in me.vertices:
+        for q in v.groups:
+            w[v.index, q.group] = q.weight
+    old = w.copy()
+    w /= np.maximum(w.sum(1, keepdims=True), 1e-6)
+    for x in "LR":                                                # wrists, ankles, elbows and knees bend in the joint, not halfway along the foot
+        for limb in ("front", "back"):
+            for up, low, wide in (("upper", "lower", 1.0), ("lower", "foot", .62)):
+                i, j = names.index(f"{limb}_{up}.{x}"), names.index(f"{limb}_{low}.{x}")
+                one, two = rig.data.bones[names[i]], rig.data.bones[names[j]]
+                across = ((one.tail_local - one.head_local).normalized() + (two.tail_local - two.head_local).normalized()).normalized()
+                k = np.clip(((at - np.array(two.head_local)) @ np.array(across) + wide) / (2 * wide), 0, 1)
+                k, both = k * k * (3 - 2 * k), w[:, i] + w[:, j]
+                w[:, i], w[:, j] = both * (1 - k), both * k
+    much = np.zeros(count)
+    for b in rig.data.bones:                                      # full strength at the joints, fading out along the limbs
+        for start, inner, outer in (("front_upper", 1.5, 3.0), ("front_lower", .5, 1.6), ("front_foot", .2, 1.0), ("back_upper", 1.3, 2.8), ("back_lower", .5, 1.6), ("back_foot", .3, 1.2)):
+            if b.name.startswith(start):
+                far = np.linalg.norm(at - np.array(b.head_local), axis=1)
+                much = np.maximum(much, 1 - np.clip((far - inner) / (outer - inner), 0, 1))
+    edges = np.empty(len(me.edges) * 2, int)
+    me.edges.foreach_get("vertices", edges)
+    a, b = edges.reshape(-1, 2).T
+    use = (much[a] > 0) | (much[b] > 0)
+    a, b = a[use], b[use]
+    near = np.maximum(np.bincount(a, minlength=count) + np.bincount(b, minlength=count), 1)
+    k = (much * .9)[:, None]
+    for _ in range(120):
+        total = np.stack([np.bincount(a, w[b, j], count) + np.bincount(b, w[a, j], count) for j in range(w.shape[1])], 1) / near[:, None]
+        w = w * (1 - k) + total * k
+    for j, g in enumerate(ob.vertex_groups):
+        for i in np.nonzero(np.abs(w[:, j] - old[:, j]) > .002)[0]:
+            if w[i, j] > .004:
+                g.add([int(i)], float(w[i, j]), "REPLACE")
+            else:
+                g.remove([int(i)])
+    return w
+
+
+def follow_skin(ob, body, anchors):
+    """Every spike and claw moves exactly like the piece of skin it grows from."""
+    tree = KDTree(len(body.data.vertices))
+    for v in body.data.vertices:
+        tree.insert(v.co, v.index)
+    tree.balance()
+    known = {}
+    for i, p in enumerate(anchors):
+        key = tuple(p)
+        if key not in known:
+            known[key] = [(body.vertex_groups[g.group].name, g.weight) for g in body.data.vertices[tree.find(p)[1]].groups]
+        for g in ob.data.vertices[i].groups[:]:
+            ob.vertex_groups[g.group].remove([i])
+        for name, weight in known[key]:
+            (ob.vertex_groups.get(name) or ob.vertex_groups.new(name=name)).add([i], weight, "REPLACE")
+
+
 def remember_rest(ob):
     at = ob.data.attributes.new("rest", "FLOAT_VECTOR", "POINT")
     at.data.foreach_set("vector", [c for v in ob.data.vertices for c in v.co])
@@ -1050,9 +1133,13 @@ def build():
     bind(body, rig, size, trunk + [n for n in names if FLIGHT and n[:8] in ("wing_arm", "wing_for")])
     if FLIGHT and WINGS[WING].get("lean"):
         soft_elbow(body, rig)
+    if ROOTS:
+        soft_folds(body, rig)
     det, anchors = details(coll, mats, body)
     remember_rest(det)
     bind(det, rig, size, names, anchors, 9.0)
+    if ROOTS:
+        follow_skin(det, body, anchors)
     parts = [body, det, *head(coll, mats, rig)]
     for sgn, x in ((1, "L"), (-1, "R")):
         w = [n for n in names if n.startswith("wing") and n.endswith(x)]
@@ -1108,6 +1195,7 @@ if __name__ == "__main__":
         if "standing" not in args:                    # "standing": on his feet, for the take-off
             set_flight()
         WING = args[args.index("flight") + 1]
+    ROOTS = "refined" in args
     build()
     bpy.context.preferences.filepaths.save_version = 0
     bpy.ops.wm.save_as_mainfile(filepath=args[0], compress=True)

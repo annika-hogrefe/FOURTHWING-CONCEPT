@@ -32,6 +32,11 @@ def rise(y):
     return max(0, y - 150) * .025
 
 
+FLAME = ((.0, (.09, .003, .0002)), (.22, (.50, .030, .002)), (.45, (1, .115, .007)), (.70, (1, .27, .025)), (1.0, (1, .56, .13)))
+BLUE_FLAME = ((.0, (.003, .010, .10)), (.22, (.010, .06, .55)), (.45, (.03, .22, 1)), (.70, (.12, .52, 1)), (1.0, (.50, .84, 1)))
+FOOT, ROOM = .42, 1.55              # height of a flame's foot in its cell; size of a cell compared to its fireball
+
+
 class Fire:
     """All flames, smoke and explosions of a shot. Colour of each card: red = heat, green = blue fire?, alpha = density."""
     def __init__(self, s):
@@ -83,6 +88,8 @@ class Fire:
         for q, c in zip(self.card.uv_layers.new().data, ((0, 0), (1, 0), (1, 1), (0, 1))):
             q.uv = c
         self.card.materials.append(n.mat)
+        self.rng2 = random.Random(23)                             # own dice for the simulated flames: nothing else in the shot moves
+        self.burst, self.flame = self.simulated("burst"), self.simulated("flame")
         self.stone = bpy.data.meshes.new("FX_stone")
         self.stone.from_pydata([(1, 0, 0), (-.8, .3, 0), (0, 1, .2), (.1, -.9, 0), (0, 0, .7), (.2, 0, -.8)], [], [(0, 2, 4), (2, 1, 4), (1, 3, 4), (3, 0, 4), (2, 0, 5), (1, 2, 5), (3, 1, 5), (0, 3, 5)])
         self.stone.materials.append(parade_ground.plain("MAT_FX_stone", (.02, .018, .016), .8))
@@ -96,9 +103,102 @@ class Fire:
             me.materials[0] = m
             self.spark[blue] = me
 
+    def simulated(self, kind):
+        """A card that plays our own fire simulation (fire_simulation.py). The picture holds 16 x 16 cells: 4 fires of 64 moments.
+        red = heat, green = light on the smoke, blue = share of flame, alpha = density. Colour of each card as above, but
+        blue = how far the fire has burnt (burst) or its moment (flame: whole numbers are full rounds)."""
+        n = parade_ground.Nodes(f"MAT_FX_{kind}")
+        t, M = n.t, n.maths
+        uv, info, look, at = n.new("TexCoord"), n.new("ObjectInfo"), n.new("SeparateColor"), n.new("SeparateXYZ")
+        n.put(info.outputs["Color"], look.inputs[0])
+        heat, blue, age, dice = look.outputs[0], look.outputs[1], look.outputs[2], info.outputs["Random"]
+        n.put(uv.outputs["UV"], at.inputs[0])
+        other = lambda k: M("FRACT", M("MULTIPLY", dice, k))     # more dice from the one
+        x, y = M("SUBTRACT", at.outputs[0], .5), M("SUBTRACT", at.outputs[1], .5)
+        if kind == "burst":                                       # turned, so that no two look alike
+            a = M("MULTIPLY", M("SUBTRACT", other(37.7), .5), 2.2)
+            x, y = M("SUBTRACT", M("MULTIPLY", x, M("COSINE", a)), M("MULTIPLY", y, M("SINE", a))), M("ADD", M("MULTIPLY", x, M("SINE", a)), M("MULTIPLY", y, M("COSINE", a)))
+        x = M("MULTIPLY", x, M("SUBTRACT", M("MULTIPLY", M("GREATER_THAN", other(91.3), .5), 2), 1))
+        swirl = n.new("TexNoise", noise_dimensions="4D")          # fine licks, smaller than the simulation can hold
+        swirl.inputs["Scale"].default_value, swirl.inputs["Detail"].default_value = 9, 4
+        n.put(uv.outputs["UV"], swirl.inputs["Vector"])
+        n.put(M("ADD", M("MULTIPLY", dice, 70), M("MULTIPLY", age, 7)), swirl.inputs["W"])
+        push = n.new("SeparateColor")
+        n.put(swirl.outputs["Color"], push.inputs[0])
+        x, y = (M("ADD", q, M("MULTIPLY", M("SUBTRACT", push.outputs[k], .5), .035)) for k, q in enumerate((x, y)))
+        moment = M("MULTIPLY", M("MINIMUM", age, .999), 63) if kind == "burst" else M("MULTIPLY", M("FRACT", M("ADD", age, dice)), 64)
+        first, part = M("FLOOR", moment), M("FRACT", moment)
+        fire = M("FLOOR", M("MULTIPLY", other(13.1), 4))
+        picture = bpy.data.images.get(f"FX_{kind}.png") or bpy.data.images.load(film.asset(f"effects/fire/{kind}_v001.png"), check_existing=True)
+        picture.name, picture.colorspace_settings.name, picture.alpha_mode = f"FX_{kind}.png", "Non-Color", "CHANNEL_PACKED"
+        inside = lambda q: M("MINIMUM", M("MAXIMUM", M("ADD", q, .5), .006), .994)
+
+        def cell(k):
+            place = n.new("CombineXYZ")
+            row = M("ADD", M("MULTIPLY", fire, 4), M("FLOOR", M("DIVIDE", k, 16)))
+            n.put(M("DIVIDE", M("ADD", M("MODULO", k, 16), inside(x)), 16), place.inputs[0])
+            n.put(M("SUBTRACT", 1, M("DIVIDE", M("SUBTRACT", M("ADD", row, 1), inside(y)), 16)), place.inputs[1])
+            q = n.new("TexImage", image=picture, interpolation="Cubic", extension="EXTEND")
+            n.put(place.outputs[0], q.inputs[0])
+            return q
+        one, two = cell(first), cell(M("MODULO", M("ADD", first, 1), 64) if kind == "flame" else M("MINIMUM", M("ADD", first, 1), 63))
+        both = n.new("SeparateColor")
+        n.put(n.mix(part, one.outputs[0], two.outputs[0]), both.inputs[0])
+        dense = M("ADD", M("MULTIPLY", one.outputs[1], M("SUBTRACT", 1, part)), M("MULTIPLY", two.outputs[1], part))
+        far = M("SQRT", M("ADD", M("MULTIPLY", x, x), M("MULTIPLY", y, y)))
+        dense = M("MULTIPLY", dense, n.ramp(far, .40, .50, 1, 0) if kind == "burst" else n.ramp(M("ABSOLUTE", x), .42, .5, 1, 0))
+        dense = M("MINIMUM", M("MULTIPLY", dense, info.outputs["Alpha"]), 1)
+        hot = M("MINIMUM", M("MULTIPLY", both.outputs[0], M("ADD", .25, M("MULTIPLY", heat, .85))), 1)
+        ramps = []
+        for colours in (FLAME, BLUE_FLAME):
+            q = n.new("ValToRGB")
+            e = q.color_ramp.elements
+            e[0].position, e[0].color, e[1].position, e[1].color = colours[0][0], (*colours[0][1], 1), colours[-1][0], (*colours[-1][1], 1)
+            for where, c in colours[1:-1]:
+                e.new(where).color = (*c, 1)
+            n.put(hot, q.inputs[0])
+            ramps.append(q.outputs[0])
+        shade = n.mix(both.outputs[1], (.012, .0125, .014, 1), (.085, .090, .098, 1))
+        glow, clear, mix = n.new("Emission"), n.new("BsdfTransparent"), n.new("MixShader")
+        shine = n.new("VectorMath", operation="SCALE")            # colour with its strength, before smoke is mixed in
+        n.put(n.mix(blue, *ramps), shine.inputs[0])
+        n.put(M("ADD", .7, M("MULTIPLY", M("POWER", hot, 2.2), 9)), shine.inputs["Scale"])
+        n.put(n.mix(n.ramp(both.outputs[2], .05, .75), shade, shine.outputs[0]), glow.inputs[0])
+        n.put(dense, mix.inputs[0])
+        n.put(clear.outputs[0], mix.inputs[1])
+        n.put(glow.outputs[0], mix.inputs[2])
+        n.put(mix.outputs[0], t.nodes["Material Output"].inputs[0])
+        t.nodes.remove(n.b)
+        me = self.card.copy()
+        me.name = f"FX_{kind}_card"
+        me.materials[0] = n.mat
+        return me
+
+    def flames(self, place, size, last, blue, first):
+        """A burning fire: two cards of the simulated flame, one a little behind the other."""
+        r = self.rng2
+        for k, (side, back, big) in enumerate(((-.22, .25, r.uniform(3.9, 4.5)), (.28, -.2, r.uniform(3.1, 3.7)))):
+            o = bpy.data.objects.new(f"FX_flame_{self.n:04}", self.flame)
+            self.n += 1
+            self.coll.objects.link(o)
+            o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
+            c = o.constraints.new("TRACK_TO")
+            c.target, c.track_axis, c.up_axis = self.s.camera, "TRACK_Z", "UP_Y"
+            o.location = place + Vector((side, back, big * FOOT)) * size
+            o.scale = (big * size * (1 if r.random() < .5 else .9), big * size, 1)
+            pace = r.uniform(.95, 1.15) * min(1.0, (4 / size) ** .3) / 64                      # great fires move more slowly
+            a, b = first - 24, last + 8
+            for f in range(a, b + 1, 4):
+                o.color = (r.uniform(.8, 1), blue, (f - a) * pace, min(1, (f - a) / 20))
+                o.keyframe_insert("color", frame=f)
+            for f, v in ((a - 1, True), (a, False), (b, True)):
+                o.hide_render = v
+                o.keyframe_insert("hide_render", frame=f)
+
     def puff(self, start, speed, small, big, birth, life, heat, density, blue=0, drag=.8, lift=0.0, cool=1.6, loop=False):
         """One card. heat falls to zero during its life, then it is smoke."""
-        o = bpy.data.objects.new(f"FX_fire_{self.n:04}", self.card)
+        real = heat > .5                                          # flame: from the simulation; plain smoke and dust stay as they were
+        o = bpy.data.objects.new(f"FX_fire_{self.n:04}", self.burst if real else self.card)
         self.n += 1
         self.coll.objects.link(o)
         o.visible_shadow = o.visible_diffuse = o.visible_glossy = False
@@ -110,7 +210,10 @@ class Fire:
             f, sec = birth + life * t, life * t / 24
             o.location = start + speed * drag * (1 - math.exp(-sec / drag)) + Vector((.35 * lift * sec, 0, lift * sec))
             o.scale = (small + (big - small) * (1 - (1 - t) ** 2.2),) * 3
-            o.color = (heat * max(0, 1 - t * cool) ** 1.2, blue, t * life / 60, density * min(1, t * 8) * (1 - t) ** .9)
+            if real:                                              # the simulated fireball fills a part of its cell only
+                o.scale = [q * ROOM for q in o.scale]
+                o.color = (heat, blue, min(1, .02 + t * cool * .46), density * min(1, t * 10) * min(1, (1 - t) * 4))
+            else: o.color = (heat * max(0, 1 - t * cool) ** 1.2, blue, t * life / 60, density * min(1, t * 8) * (1 - t) ** .9)
             for path in ("location", "scale", "color"):
                 o.keyframe_insert(path, frame=f)
         for f, v in ((birth - 1, True), (birth, False), (birth + life, True)):
@@ -165,10 +268,11 @@ class Fire:
     def burning(self, place, size, last, blue=0, smoke=1.0, lamp=True, first=0):
         """A fire that keeps burning, with a column of smoke leaning in the wind."""
         r = self.rng
-        for f in range(first - 28, last, 4):                             # many small tongues, wide at the foot, that rise and tear off
+        for f in range(first - 28, last, 4):
             for _ in range(3):
                 x = r.gauss(0, .55)
-                self.puff(place + Vector((x, r.uniform(-.3, .3), .1)) * size, Vector((.35, 0, r.uniform(1.4, 2.8) * max(.35, 1 - abs(x)))) * size, size * r.uniform(.6, .85), size * r.uniform(.25, .5), f + r.uniform(0, 4), r.uniform(16, 26), r.uniform(.65, .95), 1.15, blue, 1.1, 0, .75)
+                [r.uniform(0, 1) for _ in range(7)]               # the old tongues threw these dice: keeps every other thing in its place
+        self.flames(place, size, last, blue, first)
         if smoke:
             for f in range(first - 170, last, 13):
                 self.puff(place + Vector((0, 0, size * 1.1)), Vector((.9, 0, 2.6)) * size ** .5, size * .9, size * r.uniform(2.6, 3.8), f + r.uniform(0, 5), 190, .10, .62 * smoke, blue, 2.5, 1.5 * size ** .5, 6)
