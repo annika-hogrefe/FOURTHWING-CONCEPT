@@ -129,19 +129,34 @@ def voice(sec, pitch, peaks, rough=.5, breath=.5, wobble=24):
 
 
 def roar(sec, pitch, near=1.0, wild=.5):
-    """A dragon's roar in four layers: weight below, the throat, a torn upper voice like metal, and breath that rasps.
-    pitch: three to five values in Hz for the throat. near: 1 = in front of us (bright), 0 = far away. wild: share of the torn voice."""
+    """A dragon's roar: one open-throated bellow, from "oh" to a wide "aah" and down again. A steady torn tone, no rattle and no
+    separate pulses, for those sound like purring. pitch: values in Hz over the call (doubled here). near: 1 = in front of us.
+    wild: share of the high voice, like the trumpeting of an elephant."""
     q = axis(sec)
     n, k = len(q), q / sec
-    open_ = np.interp(k, [0, .12, .55, 1], [.25, 1, .9, .3])      # the mouth opens and closes: the tone brightens and darkens
-    deep = voice(sec, [p * .5 for p in pitch], [THROAT[2], THROAT[0], THROAT[2]], .6, .2, 14)
-    throat = voice(sec, pitch, [THROAT[0], BRIGHT, BRIGHT, THROAT[1], THROAT[2]], .95, .28, 29)
-    torn = voice(sec, [p * 3.7 for p in pitch], [SCREAM[2], SCREAM[0], SCREAM[0], SCREAM[2]], 1.0, .22, 41)
-    beat = np.clip(1 + .9 * np.sin(2 * np.pi * np.cumsum(31 + 8 * slow(n, 5)) / R) + .5 * slow(n, 60), 0, 3)
-    rasp = band(noise(n), 1100, 5200) * beat
-    y = .75 * deep + 1.0 * throat + open_ * (wild * .85 * torn + (.06 + .20 * near) * rasp)
-    y = np.tanh(1.5 * y / y.std()) * (1 + .12 * slow(n, 11))
-    return shaped(y, .09, sec * .55) * np.interp(k, [0, .1, .3, .62, 1], [.7, 1, .85, .95, .6])
+    line = np.interp(k, np.linspace(0, 1, len(pitch)) ** 1.25, pitch) * 2.15
+    line = np.convolve(np.pad(line, 2400, "edge"), np.hanning(4801) / np.hanning(4801).sum(), "valid")[:n]
+    line *= 1 + .010 * np.sin(2 * np.pi * 5.3 * q + 1) * np.clip(k * 3, 0, 1)
+    open_ = np.interp(k, [0, .10, .22, .60, 1], [.15, .8, 1, .85, .1])
+
+    def cord(times, torn):                                        # a vocal cord whose pitch trembles so fast that the tone tears
+        tremble = band(noise(n), 60, 420, 1)
+        ph = np.cumsum(line * times * (1 + torn * open_ * tremble)) / R + g.uniform()
+        return np.tanh(3.2 * np.sin(2 * np.pi * ph) + 1.1 * np.sin(4 * np.pi * ph + .6)) + .55 * (2 * (ph % 1) - 1)
+    chest = cord(.5, .05)
+    main = cord(1, .16) + .8 * cord(1.004, .20) + .55 * cord(1.498, .22)
+    high = cord(2.98, .07) + .6 * cord(4.01, .12)
+    x = main / main.std() + .55 * chest / chest.std() + .22 * band(noise(n), 500, 4200, 1) * open_
+    mouth = ([(300, 110, 1), (640, 150, .5), (1900, 400, .1)], [(720, 190, 1), (1230, 260, .85), (2700, 520, .50), (3900, 800, .22)],
+             [(690, 190, 1), (1120, 240, .75), (2600, 520, .38), (3800, 800, .15)], [(430, 140, 1), (820, 180, .5), (2300, 450, .12)])
+    at, y = np.interp(k, [0, .16, .62, 1], [0, 1, 2, 3]), np.zeros(n)
+    for m, p in enumerate(mouth):
+        y += colour(x, p) * np.clip(1 - np.abs(at - m), 0, 1)
+    trumpet = colour(high, [(1500, 350, 1), (2500, 500, .8), (3700, 800, .35)]) * np.interp(k, [0, .08, .25, .6, .85], [0, .9, 1, .45, 0])
+    weight = np.sin(2 * np.pi * np.cumsum(line * .25) / R)
+    y = np.tanh(1.1 * (y + wild * .75 * trumpet * (.5 + .5 * near)) + .5 * weight)
+    e = np.clip(q / .055, 0, 1) ** 1.3 * np.interp(k, [0, .12, .5, .75, 1], [.8, 1, .92, .55, 0]) ** 1.25
+    return y * e
 
 
 def shaped(x, up, down):
@@ -162,7 +177,7 @@ def wing(sec, power):
     push = band(noise(n), 28, 170) * swell(q, up, sec * .17)
     rush = band(noise(n), 160, 1100) * swell(q, up * .9, sec * .12) * .45
     snap = band(noise(n), 300, 2600) * np.where(q > up * .92, np.exp(-(q - up * .92) / .035), 0) * .5
-    skin = band(noise(n), 110, 700) * (1 + np.sin(2 * np.pi * np.cumsum(17 + 9 * q) / R)) * swell(q, up * 1.25, sec * .16) * .28
+    skin = band(noise(n), 110, 700) * np.exp(.4 * drift(n, 9)) * swell(q, up * 1.25, sec * .16) * .28
     return (push + rush + power * snap + skin) * np.clip((sec - q) / .1, 0, 1)
 
 
@@ -313,12 +328,11 @@ for k in range(5):                                                # the last fla
     add("jet", billow(g.uniform(.35, .6), .08, 1300), b + .10 + .17 * k + g.uniform(-.04, .05), .22 * .68 ** k, g.uniform(.35, .65), .3)
 
 # ---------------------------------------------------------------- dragons
-low = lambda sec, p0, p1, p2, br=.5: voice(sec, [p0, p1, p2], [THROAT[0], THROAT[0], THROAT[2]], .7, br, 19)
 q = axis(1.9)                                                     # on the ridge he breathes, slow and huge
 for at, v in ((.25, .8), (2.35, 1)):
     add("dragons", (colour(noise(len(q)), [(170, 80, 1), (520, 170, .5), (1300, 500, .2)]) * swell(q, .75, .32)), at, .085 * v, .46, .15)
-add("dragons", shaped(low(1.9, 34, 41, 31, .35), .5, 1.1), 1.35, .16, .45, .35, .004)            # a growl as his head comes up
-add("dragons", shaped(low(.9, 38, 50, 44, .6), .25, .3), FLASH - 1.0, .17, .45, .3, .004)        # gathers himself
+deep_breath = lambda sec, top: colour(noise(int(sec * R)), [(210, 90, 1), (520, 170, .7), (top, 500, .35)]) * swell(axis(sec), sec * .62, sec * .14)
+add("dragons", deep_breath(1.1, 1500), FLASH - 1.15, .10, .45, .25, .004)                        # he fills his lungs before the leap
 add("dragons", roar(2.9, [62, 104, 96, 80, 46], 1, .60), LEAP + .02, .60, .46, .55, .007)       # the leap: he roars
 # More voices: (time, seconds, pitch, near, wild, loudness, place). Tairn is the deepest, the others answer higher
 for at, sec, pitch, near, wild, vol, pan, wet in (
@@ -336,7 +350,7 @@ for f, v in ((172, .9), (187 + 7, 1.0), (207 + 9, .85), (243 + 9, .8), (279 + 9,
     add("dragons", wing(.95, 1), when("take", f) - .28, .34 * v, .55, .22, .006)
 q = axis(1.0)
 add("dragons", band(noise(len(q)), 30, 200) * np.exp(-q / .16) + .6 * band(noise(len(q)), 300, 3000) * np.exp(-q / .12), LEAP - .04, .36, .55, .3)        # claws break off the rock
-cry = lambda sec, p, r_=.4: shaped(voice(sec, p, SCREAM, r_, .7, 33), .05, sec * .55)
+cry = lambda sec, p, r_=.4: shaped(voice(sec, p, SCREAM, r_ * .25, .5, 33), .05, sec * .55)
 for at, v, pan, k in ((.7, .035, .14, 1), (2.9, .045, .15, .9), (when("take", 232), .08, .15, 1.1), (when("take", 262), .07, .8, .95), (when("fire", 14), .07, .3, 1), (when("fire", 48), .06, .75, 1.15), (when("fire", 190), .05, .8, .9)):
     add("dragons", cry(1.1, [260 * k, 430 * k, 390 * k, 240 * k]), at, v, pan, .9, .01)         # wyverns, far away
 m0, m1 = when("fire", 72), when("fire", 116)
@@ -352,7 +366,7 @@ for i in range(9):                                                # his strokes 
 for k in range(16):                                               # the four that follow him
     at = CUT + .2 + k * .47 + g.uniform(-.1, .1)
     add("dragons", wing(.7, .4), at, .05 + .05 * (at - CUT) / 8, g.choice((.1, .2, .8, .9)), .3)
-add("dragons", shaped(low(1.5, 44, 58, 40, .8), .25, .7), a - .55, .20, .5, .4, .005)             # breath before the fire
+add("dragons", deep_breath(.9, 1900), a - .85, .16, .5, .3, .005)             # breath before the fire
 add("dragons", roar(2.35, [54, 98, 92, 74, 42], 1, .55), T - 2.45, .62, .5, .3, .004)            # his face, right in front of us
 q = axis(1.6)
 add("dragons", band(noise(len(q)), 26, 300) * swell(q, 1.0, .22), T - 1.35, .30, .5, .1, .01)     # and he is over us

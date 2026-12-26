@@ -446,3 +446,7 @@ and scene; the new sound of Tairn's fire stays.
 
 **After preview `rough_cut_v012`:** "This doesn't sound like fire." Tairn's fire and the fires on the field are rebuilt: many bands of noise that
 surge without any beat, billows that open and close, random crackles; warm instead of hissing. Preview `rough_cut_v013`. Not yet approved.
+
+**After preview `rough_cut_v013`:** the fire sound is "okay". The roars were "too much like a mix of snarling and purring": rebuilt as one
+open-throated bellow without rattle (`roar` in `sound_design.py`); the low growls on the ridge and before the fire are deep breaths now.
+Preview `rough_cut_v014`, with three voices to choose from (A as in the preview, B deeper, C higher and more piercing). Not yet approved.
