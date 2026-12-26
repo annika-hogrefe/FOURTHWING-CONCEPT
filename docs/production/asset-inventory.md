@@ -108,7 +108,7 @@ All of this depends on final rendered clips (B1-B5).
 | Fighting soldiers, riders and venin | Critical | [~] | `fighters_v001.blend`, by `build_fighters.py`; awaits approval |
 | Battlefield, cliffs and pine trees | High | [~] | Built by `parade_ground.py` and `mountain_valley.py`; awaits approval |
 | Fire, smoke and explosions | High | [~] | Built by `build_war.py`; rough test |
-| Tairn: reworked wings (`war90`) | Critical | [~] | `tairn_takeoff_v002.blend`, `tairn_flight_v002.blend`; awaits approval |
+| Tairn: reworked wings (`war90`) | Critical | [~] | `tairn_takeoff_v002.blend`, `tairn_flight_v002.blend`; wings and old scars approved by the owner, 26 December 2026; motion not yet reviewed |
 | Tairn: take-off model | Critical | [~] | `tairn_takeoff_v001.blend`: standing, wings fold and open; rough test |
 | Basgiath War College, background picture | High | [~] | `basgiath_matte_v001.png`, made by our own script; look approved by the owner, 25 December 2026 |
 | Dust and grit | High | [~] | Soft flat cards and small stones; rough test |

@@ -375,7 +375,7 @@ the flags and formation (squares) from the gathering. I want full on war atmosph
 - **Wings, new version `war90`** (`tairn_takeoff_v002`, `tairn_flight_v002`; v001 is unchanged): the elbow lies further
   back, the arm is lean and bends smoothly, there is deep skin in front of it, the fingers are stronger and the edge is
   hardly torn. On the ridge he holds them half open instead of folded; folding made the skin bulge beside his neck. Span
-  stays 90 m. The other dragons and the wyverns have the same wings (`others_v002`, `wyvern_v002`). *Awaits approval.*
+  stays 90 m. The other dragons and the wyverns have the same wings (`others_v002`, `wyvern_v002`). *Tairn's wings approved by the owner, 26 December 2026.*
 - **No flags, road, squares, fire bowls, platform or gatehouse.** Churned, burnt earth; fighters stand in loose knots.
 - **The wyverns attack Basgiath:** they stream past behind Tairn towards the college, circle it, dive and breathe blue
   fire on the towers. The burning college now also stands behind him in the last shot.
@@ -387,7 +387,7 @@ the flags and formation (squares) from the gathering. I want full on war atmosph
   attack 1.3, the last look into his face at normal speed. The film is now **16.1 seconds (191 + 195 = 386 frames)**. The
   picture shakes as if held by hand, and explosions jolt it; the approved camera paths are unchanged.
 - *"Some old scars to Tairn's body"*: thin healed claw marks and cuts on neck, chest, shoulders, flanks, thighs and tail.
-  They lie in the skin material; shape and head are unchanged. *Awaits approval.*
+  They lie in the skin material; shape and head are unchanged. *Approved by the owner, 26 December 2026.*
 - *"Attack Basgiath with their fire and move it closer"*: the college stands at 560 m (take-off) and 540 m (attack)
   instead of 860 m and 800 m. Six wyverns each swoop at a tower of their own with blue fire; five more circle.
 - *Filling the empty space* (our ideas, invited by the owner): a broken outer wall, cross-bolts that shoot (the weapon is in
