@@ -1,5 +1,5 @@
 # FOURTH WING — THE GATHERING
-## Production Plan · v0.7
+## Production Plan · v0.8
 
 25 December 2026. Sets the two-shot scope given by the project owner. Status and blockers:
 [`production-checklist.md`](production-checklist.md). Assets: [`asset-inventory.md`](asset-inventory.md).
@@ -261,9 +261,9 @@ models are not stored; the script rebuilds each in under a minute.
 
 | Shot | Content | Length | Scene file |
 | --- | --- | --- | --- |
-| 1. The gathering | **Only the soldiers, no dragons**, with Basgiath War College behind them. Camera rises from between the heads until the size of the crowd shows | 3 s | `sh005_gathering_test_v003` |
-| 2. The take-off | Approved ridge view and head raise (old SHOT 01); he crouches, opens his wings and leaps as lightning strikes. The camera turns over his shoulder and flies with him (old SHOT 03) above the gathering | 10.5 s | `sh010_take_test_v004` |
-| 3. Overhead | The soldiers again; he comes from far away leading the others (old SHOT 02); he comes in low, bends his head down to us, and the film ends as he passes close above our heads | 10 s | `sh020_overhead_test_v003` |
+| 1. The gathering | **Only the soldiers, no dragons**, with Basgiath War College behind them. Camera rises from between the heads until the size of the crowd shows | 3 s | `sh005_gathering_test_v004` |
+| 2. The take-off | Approved ridge view and head raise (old SHOT 01); he crouches, opens his wings and leaps as lightning strikes. The camera turns over his shoulder and flies with him (old SHOT 03) above the gathering | 10.5 s | `sh010_take_test_v005` |
+| 3. Overhead | The soldiers again; he comes from far away leading the others (old SHOT 02); he comes in low, bends his head down to us, and the film ends as he passes close above our heads | 10 s | `sh020_overhead_test_v004` |
 
 Total 23.5 seconds, 564 frames. The owner approved this length on 25 December 2026. It replaces the earlier
 10-20 second scope.
@@ -302,8 +302,24 @@ Tairn in formation, and he is clearly their leader**.
 - Measured at sampled frames, the camera stays at least 10 m from Tairn, and the other dragons' centres at least
   41 m from the camera and 63 m from his.
 
-**Draft quality only:** block people, simple dragon shapes, plain sky in shots 1 and 3. Their light and sky do not
-match the darker ridge yet. The rough cut has a placeholder rain and thunder sound made by a script.
+- **Notes on `rough_cut_v005`** (owner, 26 December 2026): he should push off more with his legs; his wings look small
+  before he takes off; his head movement could be more visible. Changed after it:
+  - A deeper crouch; the front feet leave first and he rears up; the hind legs push him off and stretch out behind him.
+  - Before the leap the wings are held half open, nearly as long as the open wing, and wider as his head comes up. This
+    changes the approved folded look for this take only; SHOT 01 keeps it.
+  - The head starts low, comes up high, ducks with the crouch and is thrown up in the leap.
+- **Other dragons** (owner, 26 December 2026: "you can recycle a lot of Tairn, they don't need to look much different"):
+  blue Daggertail, green Clubtail, red Scorpiontail, orange Swordtail, built from Tairn by `build_other_dragons.py` with
+  their own colours, tails, horns and slightly different proportions. None is black. The owner's pictures were used as
+  inspiration for the tails; no design is copied. *The finished look awaits approval.*
+- **Uniforms** (owner's two pictures, 26 December 2026): infantry in a long belted coat with high collar and wide cuffs,
+  in the books' navy with dark red edges; one officer per infantry block in a pale tunic with silver epaulettes and a
+  black cape over one shoulder; riders in the same coat in black with two swords. Own designs by `build_crowd.py`, three
+  levels of detail, linked into the scenes. Faces are very simple: the film shows backs or great distance. *Awaits approval.*
+- **Sky:** dark moving storm clouds in shots 1 and 3 too. In shot 2 they replace the flat cloud sheets from the flash on,
+  because the sheets had visible edges. The mountains of the ridge shot stand in shot 3. *Awaits approval.*
+
+**Draft quality only:** the rough cut has a placeholder rain and thunder sound made by a script.
 
 **Not tested:** 4K time or memory. The 14-hour estimate for the old ridge shot no longer applies: the take is longer
 and adds rain, a crowd and more dragons. All must be measured again.

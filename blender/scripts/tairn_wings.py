@@ -26,8 +26,10 @@ def bones():
             yield n, x, s, parent, Vector((s * d[0], d[1], d[2])).normalized() + Vector((0, 0, arch)), k
 
 
-def set_wings(rig, openness, raised):
-    """Pose both wings. openness(bone) 0 = folded as on the ridge, 1 = open. raised(bone) = degrees above level."""
+def set_wings(rig, openness, raised, full=0):
+    """Pose both wings. openness(bone) 0 = folded as on the ridge, 1 = open. raised(bone) = degrees above level.
+
+    full: 0 = folded wings as short as in SHOT 01, 1 = as long as the open wing."""
     whole = {}
     for n, x, s, parent, folded, k in bones():
         pb = rig.pose.bones[f"{n}.{x}"]
@@ -39,6 +41,7 @@ def set_wings(rig, openness, raised):
         whole[pb.name] = move
         before = whole.get(parent, Matrix.Identity(3))
         pb.rotation_mode = "QUATERNION"
+        k += (1 - k) * full
         pb.rotation_quaternion = (rest.inverted() @ before.inverted() @ move @ rest).to_quaternion()
         k += (1 - k) * o
         pb.scale = (.5 + .5 * k, k, .5 + .5 * k)
