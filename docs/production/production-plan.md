@@ -405,3 +405,7 @@ valley instead of five. Attack: six followers, two fighting pairs, no chase; the
 three wyverns attack the college and one circles; all its towers still burn. The leap has extra cool light (`LGT_leap*`), most
 of it on Tairn only. Shapes, colours and camera are unchanged. **Preview `rough_cut_v008`** made and sent, awaiting review: 386 frames,
 16.1 s, no jumps. Seen: in the ridge view one distant wyvern hovers right behind Tairn's neck and can look as if it sat on him.
+
+**After `rough_cut_v008` (26 December 2026):** *"Still too many"*. Flying besides Tairn, now: attack 8 (his four followers, the
+red dragon with its prey, two wyverns at the college), take-off 11 (four followers, two fighting pairs, one passing wyvern, two at the
+college). The wyvern behind Tairn's neck is gone. No chase and no fighting pairs in the attack. New preview being made.

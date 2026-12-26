@@ -383,7 +383,7 @@ def scatter(rng, count, inside, seed=0):
 TOWERS = ((-261, 105), (-127, 170), (-60, 100), (129, 160), (213, 120), (290, 185))              # on the picture of the college at scale 1
 
 
-def siege(s, fx, world, y, scale, base, first, last, near, far, size=.66, circling=1, attackers=(0, 2, 4)):
+def siege(s, fx, world, y, scale, base, first, last, near, far, size=.66, circling=0, attackers=(1, 4)):
     """The wyverns attack the college. Each has a tower of its own: it swoops at it, pours blue fire on it and comes round again.
 
     world(x, y, z): place in the scene; y, scale, base: where the picture of the college stands."""
@@ -759,7 +759,7 @@ def fire(s, source):
     film.crowd_now, film.TAIRN_MIST = (lambda _: None), 2600
     arrow, flock = film.wedge(), film.flock
     film.flock = lambda s, d: flock(s, d, near=90, far=1900)      # darker than the college behind them
-    film.wedge = lambda: [(a, b * .62, c, d) for a, b, c, d in arrow[:6]]     # six followers, closer behind him: the college stands nearer
+    film.wedge = lambda: [(a, b * .62, c, d) for a, b, c, d in arrow[:4]]     # four followers, closer behind him: the college stands nearer
     film.overhead(s, source)
     mist = lambda m: film.fade_into_mist(m, 25, 520, SMOKE_AIR)
     s.world.node_tree.nodes["Background"].inputs[1].default_value = 1.0
@@ -827,20 +827,12 @@ def fire(s, source):
     for (x, y), f, size, blue in (((-30, 96), 8, 7, 1), ((44, 86), 34, 6.5, 0), ((-70, 170), 52, 11, 0), ((62, 150), 74, 9, 1), ((-26, 70), 128, 5.5, 0), ((40, 78), 150, 6, 0), ((-19, 44), 24, 4, 0), ((24, 48), 58, 4.5, 1), ((-30, 58), 92, 5, 1), ((13, 40), 112, 3.6, 0), ((52, 110), 134, 8, 1), ((-64, 130), 160, 9, 1)):
         fx.explosion(Vector((x, y, rise(y) + 1)), f, size, blue)
     grapple(s, fx, Vector((-72, 150, 45)), Vector((-36, 92, 7.0)), 72, 116)
-    # Wyverns that come at the dragons
-    ways = [(lambda f: Vector((112 - .75 * f, 150 + .25 * f, 40 + 6 * math.sin(f / 30))), .48, 12), (lambda f: Vector((-150 + .7 * f, 250 - .1 * f, 66 + 4 * math.sin(f / 24))), .46, -14)]
-    wyverns(s, ways, 60, 760)
     siege(s, fx, lambda x, y, z: Vector((x, y, z)), 540, .78, 4, 0, 244, 60, 900)
     spots = scatter(rng, 26, lambda: (lambda y: (rng.uniform(-1, 1) * (.6 * y + 6), y))(rng.uniform(22, 210)), 9)
     defences(s, fx, mist, Matrix(), rise, 300, 190, 30, [(-13, 31, 8, (12, 70, 128)), (27, 47, -12, (34, 100, 156)), (-37, 66, 14, (22, 88, 150)), (40, 74, -12, (48, 118)), (6, 96, 0, (6, 62))],
              [(33, 58, 60, .42), (-66, 118, 200, .5), (70, 160, 20, .5), (-20, 210, 110, .5)], spots, 244)
     catapults(s, fx, mist, Matrix(), rise, [(-27, 46, 6, 95, (30, 122)), (46, 60, -8, 100, (8, 98)), (-8, 78, 3, 110, (62, 160))])
-    sway = lambda f, k: 7 * math.sin(f / 17 + k)
-    for k, (x, y, z, vx, vz, size) in enumerate(((94, 172, 56, -.10, -.04, .46), (-122, 245, 84, .10, .03, .50))):
-        duel(s, fx, lambda f, x=x, y=y, z=z, a=vx, b=vz, k=k: Vector((x + a * f, y, z + b * f + sway(f, k))), k, k, size, 0, k * 1.3 + .8, 50 + k)
     embers(fx, lambda x, y, z: Vector((x, y, z)), ((-24, 14), (7, 46), (0, 15)), 150, 244)
-    jaws, ahead = mouth_of(ways[0][0], .48)
-    fx.breath(jaws, lambda f: ahead(f) + Vector((0, 0, -.5)), 6, 48, 38)
     ruins(s, mist, [(-30, 96, 6), (44, 86, 6), (-41, 112, 9), (15, 44, 4), (-17, 38, 4)])
     shaken(s, fx, 0, 246, extra=[(117, .012)])
 
@@ -867,7 +859,7 @@ def take(s, source):
         places.extend(clash(rng, scatter(rng, 900, inside, 5), floor))
     film.soldiers = soldiers
     flock = film.flock
-    film.flock = lambda s, d, first: flock(s, d[:6], first, near=80, far=1700)
+    film.flock = lambda s, d, first: flock(s, d[:4], first, near=80, far=1700)
     film.take(s, source)
     grey = (.190, .215, .245)
     for q in bpy.data.materials["MAT_grey_valley"].node_tree.nodes:      # the plain beyond has the colours of the battlefield
@@ -893,22 +885,18 @@ def take(s, source):
     # First view: wyverns stream past behind the ridge, all towards the college; smoke and flashes rise from below
     ahead = Vector((math.sin(yaw), -math.cos(yaw), 0))
     far = [((lambda f, c=Vector(c), v=v, k=k: c + ahead * v * (f - 100) + Vector((0, 0, 5 * math.sin(f / 26 + k)))), size, 8) for k, (c, v, size) in enumerate((
-        ((40, 330, 88), 1.05, .52), ((190, 420, 100), 1.0, .55), ((-150, 460, 92), .9, .55)))]
+        ((190, 420, 100), 1.0, .55),))]
     for x, y, size in ((-150, 300, 12), (-60, 380, 14), (70, 400, 15), (210, 340, 12), (-250, 420, 15)):
         fx.burning(Vector((x, y, -14)), size, 200, lamp=False, smoke=1.0)
     for x, y, f, size, blue in ((-95, 260, 44, 19, 0), (130, 300, 66, 22, 1), (-170, 300, 88, 22, 0), (170, 280, 108, 21, 0), (-110, 270, 128, 21, 1), (70, 280, 146, 20, 0), (-190, 320, 160, 22, 0)):
         fx.explosion(Vector((x, y, -6)), f, size, blue)
     catapults(s, fx, mist, frame, lambda y: 0, [(-34, 118, 5, 120, (205, 250)), (38, 142, -6, 120, (216, 262)), (-88, 200, 8, 110, (228, 270)), (96, 210, -8, 110, (238, 280))], since=177)
-    for k, (x, y, z, size) in enumerate(((-72, 235, 74, .50), (132, 330, 104, .54))):
+    for k, (x, y, z, size) in enumerate(((-72, 235, 74, .50),)):
         duel(s, fx, lambda f, x=x, y=y, z=z, k=k: world(x + .06 * (f - 230), y, z - .05 * (f - 230) + 7 * math.sin(f / 17 + k)), k, k, size, 190, k * 1.3 + .8, 60 + k)
-    chase(s, fx, lambda f: world(-150 + 2.4 * (f - 214), 205 + 15 * math.sin(f / 30), 62 + 8 * math.sin(f / 16)), 3, 2, .5, 206, 296, ((226, 242), (264, 282)))
     duel(s, fx, lambda f: Vector((-112 + .06 * f, 300, 64 + 7 * math.sin(f / 19))), 2, 1, .50, 1, 1.0, 71)       # already behind the ridge in the first view
     s.frame_set(100)
     embers(fx, lambda x, y, z: s.camera.matrix_world @ Vector((x, y, z)), ((-26, 14), (-10, 10), (-60, -14)), 90, 176)
-    cross = [((lambda f, x=x, y=y, z=z, v=v: world(x + v * (f - 236), y, z)), .5, 12) for x, y, z, v in ((-120, 210, 66, .75), (150, 330, 84, -.8))]
-    wyverns(s, far + cross, 90, 900)
-    jaws, ahead = mouth_of(cross[1][0], .5)
-    fx.breath(jaws, lambda f: ahead(f) + Vector((0, 0, -.7)), 226, 276, 60)
+    wyverns(s, far, 90, 900)
     s.frame_set(200)                                              # the storm glows on after the flash, so that he stands out in the leap
     for name, way, power, only in (("LGT_leap", (.75, -.55, -.35), 2.2, 0), ("LGT_leap_rim", (.35, -.75, .55), 3.0, 0), ("LGT_leap_tairn", (.75, -.55, -.35), 12, 1), ("LGT_leap_tairn_rim", (.35, -.75, .55), 17, 1)):
         o = bpy.data.objects.new(name, bpy.data.lights.new(name, "SUN"))
