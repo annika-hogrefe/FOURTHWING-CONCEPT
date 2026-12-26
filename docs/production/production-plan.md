@@ -408,4 +408,5 @@ of it on Tairn only. Shapes, colours and camera are unchanged. **Preview `rough_
 
 **After `rough_cut_v008` (26 December 2026):** *"Still too many"*. Flying besides Tairn, now: attack 8 (his four followers, the
 red dragon with its prey, two wyverns at the college), take-off 11 (four followers, two fighting pairs, one passing wyvern, two at the
-college). The wyvern behind Tairn's neck is gone. No chase and no fighting pairs in the attack. New preview being made.
+college). The wyvern behind Tairn's neck is gone. No chase and no fighting pairs in the attack. *Number approved by the owner from
+stills, 26 December 2026.* New preview being made.
