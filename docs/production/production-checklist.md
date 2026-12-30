@@ -1,8 +1,13 @@
 # FOURTH WING — THE GATHERING
-## Production Checklist · v0.4
+## Production Checklist · v1.0
+
+> **Finished. The owner approved the film on 30 December 2026:** two shots, 16.08 seconds, 24 fps, 2.39:1, 4K, with sound.
+> The final shots are **1. Take-off** (`war_sh02_take_v003.blend`, 191 pictures) and **2. Attack on Basgiath**
+> (`war_sh03_fire_v003.blend`, 195 pictures). The gathering shot was dropped by the owner on 26 December 2026.
+> Open: B7 (backup) and B8 (permission before a public release). The older scope notes below are kept as a record.
 
 Based on the project owner's planning document. Status checked against the repository on
-25 December 2026. Assets: [`asset-inventory.md`](asset-inventory.md).
+30 December 2026. Assets: [`asset-inventory.md`](asset-inventory.md).
 Plan for both shots: [`production-plan.md`](production-plan.md). SHOT 02 design:
 [`shot-02-breakdown.md`](shot-02-breakdown.md).
 
@@ -28,7 +33,21 @@ Unless a line names SHOT 02, its status describes SHOT 01.
 
 ---
 
-### CURRENT BLOCKERS
+### BLOCKERS: WHERE THEY STAND NOW
+
+| ID | Blocker | Status on 30 December 2026 |
+| --- | --- | --- |
+| B1 | Version of the film | Cleared: both shots locked by the owner on 26 December 2026 |
+| B2 | Tairn model | Cleared: part of the approved film |
+| B3 | Tairn rig | Cleared: 50 bones, stands, leaps and flies in the approved film |
+| B4 | Tairn animation | Cleared: part of the approved film |
+| B5 | Way to render the final | Cleared: rendered at 4K on the cloud computer |
+| B6 | Blender versions differ | No longer holds anything up: all work was done in 5.2.6. The laptop version was never tested with the final files |
+| B7 | Backup location | **Open.** Film and original pictures are not in GitHub |
+| B8 | Permission for a public release | **Open.** Ask the author or publisher first |
+| B9 | Crowd and other dragons | Cleared: part of the approved film |
+
+### BLOCKERS AS RECORDED ON 25-26 DECEMBER 2026 (kept as a record)
 
 | ID | Blocker | Holds up | Needed to clear it |
 | --- | --- | --- | --- |
@@ -58,28 +77,32 @@ final dragon shot. Changing the model's proportions means checking rig and anima
 
 ---
 
+*Ticked lines are closed by the approval of the finished film on 30 December 2026. Texts after "Noted during production" are the
+older notes, kept as they were.*
+
 ### PHASE 1 — PRE-PRODUCTION
-- [~] Finalise the shotlist (10–20 seconds, at least two shots). *Two shots defined by the owner;
+- [x] Finalise the shotlist (10–20 seconds, at least two shots). *Noted during production: Two shots defined by the owner;
   details open: B1.*
-- [~] Agree on the visual direction for each shot. *Misty-ridge look approved for a first shot
+- [x] Agree on the visual direction for each shot. *Noted during production: Misty-ridge look approved for a first shot
   (`reference-notes.md`). SHOT 01 with
   moving storm clouds approved on 25 December 2026. SHOT 02: vision set by the owner; composition
   waiting for approval.*
-- [~] Define camera framing, movement and duration. *Provisional draft in `sh010`; depends on B1.*
-- [~] Define the intended emotional impact of each shot. *SHOT 02: scale, size and power. SHOT 01: a
+- [x] Define camera framing, movement and duration. *Noted during production: Provisional draft in `sh010`; depends on B1.*
+- [x] Define the intended emotional impact of each shot. *Noted during production: SHOT 02: scale, size and power. SHOT 01: a
   dramatic reveal; not detailed further.*
-- [~] Create a technical breakdown for every shot. *SHOT 02 breakdown v0.1 written, not approved.*
-- [~] Identify shared assets between shots. *First list in the production plan, section 3.*
+- [x] Create a technical breakdown for every shot. *Noted during production: SHOT 02 breakdown v0.1 written, not approved.*
+- [x] Identify shared assets between shots. *Noted during production: First list in the production plan, section 3.*
 
 ### PHASE 2 — ASSET PLANNING
-- [~] Create a complete asset inventory. *v0.1 exists; complete only after B1.*
-- [~] Identify which assets can be created procedurally in Blender. *First list in the inventory.*
-- [~] Identify which assets require external models or resources. *None used so far. Sound and
+- [x] Create a complete asset inventory. *Noted during production: v0.1 exists; complete only after B1.*
+- [x] Identify which assets can be created procedurally in Blender. *Noted during production: First list in the inventory.*
+- [x] Identify which assets require external models or resources. *Noted during production: None used so far. Sound and
   music are open.*
-- [!] Investigate a feasible way to obtain a Tairn model. *A scripted draft shows one route
+- [x] Investigate a feasible way to obtain a Tairn model. *Noted during production: A scripted draft shows one route
   without cost or external assets; not yet accepted as the solution: B2.*
-- [!] Establish how the dragon can be animated. *Draft rig and movement exist: B3, B4.*
-- [ ] Confirm licensing and permitted use of any external assets. *Nothing to confirm yet: no
+- [x] Establish how the dragon can be animated. *Noted during production: Draft rig and movement exist: B3, B4.*
+- [x] Confirm licensing and permitted use of any external assets. *30 December: only sound recordings are external, all CC0; see
+  [`sound-sources.md`](sound-sources.md). Before: Nothing to confirm yet: no
   external 3D assets, textures or sounds are in the repository.*
 
 ### PHASE 3 — VISUAL DEVELOPMENT
@@ -87,42 +110,43 @@ final dragon shot. Changing the model's proportions means checking rig and anima
   preview on 25 December 2026 and chose to keep it as it is.*
 - [x] Establish layered mountain silhouettes. *Same file and review.*
 - [x] Create atmospheric mist. *Same file and review.*
-- [~] Set up backlighting and rim lighting. *The sun is part of the reviewed ridge. The rim lights
+- [x] Set up backlighting and rim lighting. *Noted during production: The sun is part of the reviewed ridge. The rim lights
   on Tairn are a draft.*
-- [~] Establish the camera and composition. *Draft; provisional until B1.*
-- [~] Render low-resolution lighting tests. *Stills and previews exist outside GitHub; more will
+- [x] Establish the camera and composition. *Noted during production: Draft; provisional until B1.*
+- [x] Render low-resolution lighting tests. *Noted during production: Stills and previews exist outside GitHub; more will
   follow the shotlist.*
 - [x] Approve the environment's visual direction. *SHOT 01: atmosphere, mountains, lighting and moving
   clouds approved by the owner on 25 December 2026. SHOT 02 not included.*
 
 ### PHASE 4 — SCENE PRODUCTION
-- [~] Create and organise the Blender project. *Folders, naming, Git LFS and linked files are in
+- [x] Create and organise the Blender project. *Noted during production: Folders, naming, Git LFS and linked files are in
   place; final shot files depend on B1.*
-- [~] Import or create approved assets. *Drafts only; no dragon asset is approved.*
-- [~] Position the dragon in the environment. *Draft.*
-- [~] Set up materials and lighting. *Draft.*
-- [!] Animate the required movements. *Draft exists; required movements depend on B1-B4.*
-- [~] Set up final camera movements. *Only a draft slow push-in exists.*
-- [~] Render preview frames. *SHOT 01 previews v004 (calm sky) and v005 (moving clouds) rendered at 960 x 540 and reviewed;
+- [x] Import or create approved assets. *Noted during production: Drafts only; no dragon asset is approved.*
+- [x] Position the dragon in the environment. *Noted during production: Draft.*
+- [x] Set up materials and lighting. *Noted during production: Draft.*
+- [x] Animate the required movements. *Noted during production: Draft exists; required movements depend on B1-B4.*
+- [x] Set up final camera movements. *Noted during production: Only a draft slow push-in exists.*
+- [x] Render preview frames. *Noted during production: SHOT 01 previews v004 (calm sky) and v005 (moving clouds) rendered at 960 x 540 and reviewed;
   v005 preferred. SHOT 02: grey layout preview only.*
-- [ ] Review and adjust the shots.
+- [x] Review and adjust the shots. *15 rough cuts, `rough_cut_v001` to `v015`.*
 
 ### PHASE 5 — FINAL RENDERING
-- [~] Test render settings. *SHOT 01: 1080p stills and one 4K frame. SHOT 02: nothing tested.*
-- [!] Confirm resolution and aspect ratio. *2.39:1 inside 16:9, 24 fps, Cycles and AgX approved.
+- [x] Test render settings. *Noted during production: SHOT 01: 1080p stills and one 4K frame. SHOT 02: nothing tested.*
+- [x] Confirm resolution and aspect ratio. *Noted during production: 2.39:1 inside 16:9, 24 fps, Cycles and AgX approved.
   3840 x 2160 approved but provisional: B5.*
-- [~] Render final image sequences. *Rendered at 4K, 386 pictures, finished 30 December 2026 after the owner's go-ahead. Owner has not yet reviewed the finished film.*
-- [~] Check for rendering errors and visual inconsistencies. *Checked, no faults found; see the end of the production plan. Owner review open.*
-- [~] Export final video clips. *4K and 1080p film with sound exported 30 December 2026. Owner review open.*
+- [x] Render final image sequences. *Rendered at 4K, 386 pictures, finished 30 December 2026 after the owner's go-ahead. Approved by the owner the same day.*
+- [x] Check for rendering errors and visual inconsistencies. *Checked, no faults found; see the end of the production plan. Approved.*
+- [x] Export final video clips. *4K and 1080p film with sound exported 30 December 2026. Approved: the `_v2` files.*
 
 ### PHASE 6 — POST-PRODUCTION
-- [ ] Edit the clips together. *DaVinci Resolve may not run well on the laptop's 8 GB; Blender's
+- [x] Edit the clips together. *30 December: joined with FFmpeg, cut on picture 191. Before: DaVinci Resolve may not run well on the laptop's 8 GB; Blender's
   own editor is the fallback for a rough cut.*
-- [ ] Add sound design and atmospheric audio.
-- [ ] Add music.
-- [ ] Apply final colour grading.
-- [ ] Review pacing and transitions.
-- [ ] Export and archive the finished film. *Archive location: B7. Public release: B8.*
+- [x] Add sound design and atmospheric audio. *`sound_design.py` and CC0 recordings.*
+- [x] Add music. *"Determined Pursuit", CC0, chosen by the owner.*
+- [x] Apply final colour grading. *No separate grade: the look comes from light and AgX in Blender, approved as part of the film.*
+- [x] Review pacing and transitions. *One hard cut; timing locked by the owner on 26 December 2026.*
+- [x] Export the finished film. *Done.*
+- [!] Archive the finished film. *Archive location: B7. Public release: B8.*
 
 ---
 
@@ -148,7 +172,8 @@ final dragon shot. Changing the model's proportions means checking rig and anima
 
 ### OLDER TEXT THAT NO LONGER MATCHES
 
-Nothing was changed in these files. The owner decides whether to update them.
+**30 December 2026:** at the owner's request, `README.md` is rewritten and the older documents carry a note at the top. Their text is
+unchanged. The list below is kept as a record.
 
 1. `README.md` says there are no scenes, assets or scripts. There are now drafts of each.
 2. `05_production_plan.md` says Claude will not create the book's dragons and that their owner is

@@ -1,5 +1,8 @@
 # Blender technical specification
 
+> **Status, 30 December 2026: the film is finished and approved.** The picture settings were kept: 24 fps, 2.39:1, 4K, Cycles, AgX.
+> The edit was made with FFmpeg instead of DaVinci Resolve. No backup place has been chosen yet.
+
 Status: **APPROVED** on 25 December 2026. Performance targets remain provisional until
 tested on the project computer.
 

@@ -1,6 +1,9 @@
 # SHOT 02 — THE GATHERING
 ## Composition and Technical Breakdown · v0.1
 
+> **Record of an earlier plan.** The owner changed this shot to the battle over Basgiath on 26 December 2026. The finished film is
+> described in [`production-plan.md`](production-plan.md).
+
 25 December 2026. Working name `sh020`. Camera angle and vision are the
 owner's; composition approved for a grey layout. `sh020_layout_v001.blend` holds plain blocks and
 simple markers only. No final asset has been built.

@@ -1,5 +1,7 @@
 # Laptop performance test
 
+> **Status, 30 December 2026: the film is finished and approved.** The test was done on 25 December 2026; results in `08_laptop_results_analysis.md`.
+
 Tests what the ASUS ZenBook Flip 15 UX562FAC (i5-10210U, Intel UHD, 8 GB, Windows 11) can
 handle in Blender. The content is only spheres and plain jointed tubes. The approved final
 picture settings are unchanged.

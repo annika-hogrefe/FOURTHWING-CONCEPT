@@ -1,5 +1,8 @@
 # FOURTH WING — THE GATHERING
-## Production Plan · v0.10
+## Production Plan · v1.0
+
+> **The film is finished. The owner approved it on 30 December 2026.** This file is the full log of how it got there. Early
+> sections describe plans that were later changed; the last entries are the current state.
 
 25 December 2026. Sets the two-shot scope given by the project owner. Status and blockers:
 [`production-checklist.md`](production-checklist.md). Assets: [`asset-inventory.md`](asset-inventory.md).
@@ -505,3 +508,13 @@ recorded, not computer-made. From the strike to shortly before the cut the sound
 **Owner:** *"Great. Now make all sounds that are not music, lightning or roasting 40% quieter"* (read as "roaring"). Rain, crowd, weapons, horns, wings,
 breath, fires, Tairn's fire, explosions and the deep ground tone are at 60 % of their earlier level; music, thunder, roars and wyvern screams are unchanged.
 Films with this sound: `renders/final/fourth_wing_the_gathering_4k_v2.mp4` and `_1080p_v2.mp4`. **This level is not yet approved.**
+
+**Film approved.** Asked "Do you approve this as the finished film?", the owner answered *"Yes."* on 30 December 2026. This covers the picture,
+the sound with everything except music, lightning and roars 40 % quieter, and the length of 16.08 seconds. The finished film is
+`fourth_wing_the_gathering_4k_v2.mp4` (and `_1080p_v2.mp4`). Notes further up that say "not yet approved" describe the moment they were written.
+
+**Still open after the approval:** a backup place for the film and the 386 original pictures (B7), and permission before any public release (B8).
+
+**Fact sheet and making-of (30 December 2026):** at the owner's request, in [`docs/fact-sheet/`](../fact-sheet/README.md).
+The making-of (68 seconds) is stored there as a small 720p copy, the only video in the repository. It was put together from saved previews, model
+and scene files and the real finishing times of the 386 pictures. No scene or model file was changed for it.

@@ -1,0 +1,78 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Fourth Wing: The Gathering, fact sheet</title>
+<meta name="viewport" content="width=device-width"><style>
+:root{--ink:#12161a;--storm:#4a5863;--mist:#c5ced4;--pale:#e4e9ec;--ember:#a63f0c;--glow:#ff9a4d}
+@page{size:297mm 210mm;margin:0}*{box-sizing:border-box;margin:0}
+body{font:12.4pt/1.5 Inter,"Helvetica Neue",sans-serif;color:var(--ink);background:var(--mist);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+section{width:297mm;height:210mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}
+section:last-child{page-break-after:auto;break-after:auto}
+h1,h2,.big,q{font-family:Caladea,Cambria,Georgia,serif;font-weight:700;letter-spacing:-.01em}
+h1{font-size:50pt;line-height:1}h2{font-size:31pt;line-height:1.08}
+img{display:block;width:100%}figcaption{font-size:9.8pt;line-height:1.4;color:var(--storm);margin-top:2mm}
+b{font-weight:600}
+.cover{background:#12161a url(images/film_takeoff.jpg) 42% 0/auto 100%;color:#fff}
+.cover div{position:absolute;left:16mm;right:16mm;bottom:14mm;display:flex;justify-content:space-between;align-items:flex-end;gap:20mm}
+.cover::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#0c0f12 85%)}.cover div{z-index:1}
+.cover p{max-width:96mm;font-size:12.6pt}
+.full img{height:138mm;object-fit:cover}.full .t{padding:9mm 16mm 0;display:grid;grid-template-columns:82mm 1fr 1fr;gap:10mm}
+.lab{position:absolute;top:129mm;font-size:9.5pt;color:#fff;font-weight:500;background:rgba(12,15,18,.72);padding:.8mm 2.4mm}
+.pad{padding:15mm 16mm}
+.row{display:grid;gap:6mm}
+table{border-collapse:collapse;width:100%}td{padding:2.25mm 0;vertical-align:baseline;border-top:.25mm solid #97a5af}
+td:first-child{font-family:Caladea,Cambria,Georgia,serif;font-weight:700;font-size:19pt;line-height:1.1;white-space:nowrap;padding-right:6mm;width:1%}
+.dark{background:var(--ink);color:var(--pale)}.dark figcaption{color:#a9b6bf}
+q{hyphens:none;quotes:"“" "”";display:block;font-size:23pt;line-height:1.2}.q p{font-size:12pt;line-height:1.5;color:#a9b6bf;margin-top:3mm}
+</style></head><body>
+<section class="cover"><div><h1>Fourth Wing:<br>The Gathering</h1><p>Facts and pictures from the making of a 16-second fan film: one ridge, one burning war college, and a black dragon with a wingspan of 90 metres.</p></div></section>
+
+<section class="full"><img src="images/tairn_three_stages.jpg" alt="Tairn's head as wireframe, grey model and finished surface">
+<span class="lab" style="left:16mm">Wireframe</span><span class="lab" style="left:115mm">Grey model</span><span class="lab" style="left:214mm">Finished surface</span>
+<div class="t"><h2>Tairn was written, not sculpted</h2>
+<p>No dragon model was bought or downloaded. A Python program builds Tairn from numbers: every scale, spike and wing bone, with <b>50 bones</b> to move him and about <b>250,000 surfaces</b> to cover him.</p>
+<p>Black scales, golden eyes, scarred wings and a morningstar tail come from the books. The horns and the shape of his face are this project's own design. His wings are wider than those of an Airbus A380.</p></div></section>
+
+<section class="full"><img src="images/attack_three_stages.jpg" alt="The attack as plain models, with fire cards, and finished">
+<span class="lab" style="left:16mm">Models only</span><span class="lab" style="left:115mm">With fire and smoke layers</span><span class="lab" style="left:214mm">Finished picture</span>
+<div class="t"><h2>The fire is made of flat squares</h2>
+<p>Up close, every flame and smoke cloud is a stack of flat squares showing pictures from our own fire simulation. That kept the scenes light enough for a computer <b>without a graphics card</b>.</p>
+<p>The take-off scene holds <b>15,366 fighters</b> and 2,300 pine trees, the attack 5,715 fighters and 1,900 trees. Rain is about 15,500 streaks in each. Basgiath is one flat painted picture in the distance.</p></div></section>
+
+<section class="pad"><h2 style="margin-bottom:7mm">The project in numbers</h2><div class="row" style="grid-template-columns:1fr 1fr;column-gap:14mm">
+<table>
+<tr><td>5 days</td><td>from the empty folder to the approved film, 25 to 30 December 2026</td></tr>
+<tr><td>About 100</td><td>messages from the project owner to Claude</td></tr>
+<tr><td>15</td><td>rough cuts before the final render</td></tr>
+<tr><td>3 to 2</td><td>shots: the gathering itself was cut when the story became a war</td></tr>
+<tr><td>5</td><td>dragon designs, plus wyverns, soldiers, riders and venin</td></tr>
+<tr><td>7,905</td><td>lines of Python in 24 scripts that build models, scenes, fire and sound</td></tr>
+<tr><td>0</td><td>money spent on models, textures, sounds or music</td></tr></table>
+<table>
+<tr><td>386</td><td>pictures in 4K for 16.08 seconds of film</td></tr>
+<tr><td>73 hours</td><td>of non-stop rendering on 4 processor cores</td></tr>
+<tr><td>11 min</td><td>for an average picture; the slowest took 25</td></tr>
+<tr><td>4½ hours</td><td>of computing for each second of film</td></tr>
+<tr><td>11 GB</td><td>of finished pictures, squeezed into a 151 MB film</td></tr>
+<tr><td>17</td><td>free recordings in the sound: lions, a bear, elephants and a tiger became dragon roars</td></tr>
+<tr><td>650+</td><td>commands run by Claude, and 30 web searches</td></tr></table></div>
+<p style="margin-top:7mm;max-width:225mm"><b>Tools:</b> Blender 5.2.6 with the Cycles renderer, Python and NumPy, FFmpeg, GitHub with Git LFS, and Claude Code on a cloud computer. The laptop first planned for the project could not finish the render tests, so everything moved to the cloud.</p></section>
+
+<section class="pad"><h2 style="margin-bottom:6mm">From empty ridge to war</h2>
+<div class="row" style="grid-template-columns:repeat(3,1fr)">
+<figure><img src="images/step_1.jpg" alt=""><figcaption><b>1½ hours.</b> The first picture: an empty ridge.</figcaption></figure>
+<figure><img src="images/step_2.jpg" alt=""><figcaption><b>3 hours.</b> The first Tairn. “Make the whole body more muscular/big.”</figcaption></figure>
+<figure><img src="images/step_3.jpg" alt=""><figcaption><b>5½ hours.</b> Bigger, a new head, and storm clouds that move.</figcaption></figure>
+<figure><img src="images/step_4.jpg" alt=""><figcaption><b>6½ hours.</b> The gathering, planned with grey blocks.</figcaption></figure>
+<figure><img src="images/step_5.jpg" alt=""><figcaption><b>22 hours.</b> The war arrives, with far too many dragons.</figcaption></figure>
+<figure><img src="images/step_6.jpg" alt=""><figcaption><b>5 days.</b> The finished film.</figcaption></figure></div>
+<figure style="position:absolute;left:0;right:0;bottom:0"><figcaption style="margin:0 16mm 2mm"><b>Over his shoulder.</b> The same moment of the take-off as plain models and in the film.</figcaption><img src="images/takeoff_two_stages.jpg" alt="The take-off as plain models and finished"></figure></section>
+
+<section class="dark pad"><h2 style="margin-bottom:6mm">The cast, and what the owner said</h2>
+<div class="row" style="grid-template-columns:1.96fr 1.21fr 2.78fr;align-items:start">
+<figure><img src="images/cast_dragons.jpg" alt="Four dragons"><figcaption>Blue daggertail, green clubtail, red scorpiontail and orange swordtail, all built from Tairn.</figcaption></figure>
+<figure><img src="images/cast_wyverns.jpg" alt="Wyverns and fighters"><figcaption>Wyverns with torn wings, soldiers in navy, venin in purple and red.</figcaption></figure>
+<figure><img src="images/cast_uniforms.jpg" alt="Uniforms"><figcaption>Uniforms for infantry, officers and riders.</figcaption></figure></div>
+<div class="row q" style="grid-template-columns:1fr 1fr 1fr;margin-top:13mm;column-gap:10mm">
+<div><q>Still too many</q><p>On the dragons and wyverns. The take-off went from twenty followers to four before the answer was “Number is right”.</p></div>
+<div><q>Sounds too much like a car</q><p>On a computer-made roar. The final roars are real animals, slowed down.</p></div>
+<div><q>I liked his legs better before</q><p>After one round of changes to the take-off. The older legs came back.</p></div></div>
+<p style="position:absolute;left:16mm;right:16mm;bottom:11mm;font-size:8.6pt;color:#a9b6bf">Unofficial, non-commercial fan film, not affiliated with or endorsed by Rebecca Yarros or the publisher. The battle is this project's own idea. All 3D models and pictures were made in this project; sound recordings are public domain (CC0).</p></section>
+</body></html>

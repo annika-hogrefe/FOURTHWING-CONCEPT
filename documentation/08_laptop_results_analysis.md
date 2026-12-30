@@ -1,5 +1,7 @@
 # Laptop results: analysis and workflow
 
+> **Status, 30 December 2026: the film is finished and approved.** The 4K target was reached on a cloud computer, not on the laptop.
+
 25 December 2026. The final target (24 fps, 4K, 2.39:1, Cycles, AgX) is unchanged and
 **provisional**: it has not been shown to be achievable yet.
 

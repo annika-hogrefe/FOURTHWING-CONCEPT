@@ -1,5 +1,7 @@
 # Survey of existing 3D dragon models
 
+> **Status, 30 December 2026: the film is finished and approved.** No model from this survey was used; every model was built in this project.
+
 > **Superseded on 25 December 2026.** There is no budget for purchased models. See
 > `05_production_plan.md`. Kept for reference.
 

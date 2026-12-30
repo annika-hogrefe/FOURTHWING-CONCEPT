@@ -1,5 +1,8 @@
 # Canon reference: dragons
 
+> **Status, 30 December 2026: the film is finished and approved.** The books were checked later; see `dragon-canon-audit.md`.
+> The text below is the first research, kept as it was.
+
 **Contains spoilers for all three published books.** Researched 25 December 2026.
 
 ## Read this first

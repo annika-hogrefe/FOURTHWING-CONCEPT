@@ -1,5 +1,7 @@
 # Production plan and pipeline
 
+> **Status, 30 December 2026: the film is finished and approved.** The text below is an early plan, kept as it was.
+
 Updated 25 December 2026.
 
 > The current scope and order of work, two shots in 10-20 seconds, are in

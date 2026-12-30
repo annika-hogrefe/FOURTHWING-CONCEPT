@@ -1,5 +1,7 @@
 # Rigging and animation requirements
 
+> **Status, 30 December 2026: the film is finished and approved.** These were early proposals. The film uses one rig level with 50 bones for Tairn.
+
 General requirements for a large four-legged winged creature. These are
 proposals based on common practice, not researched canon.
 

@@ -1,5 +1,7 @@
 # Low-spec technical pipeline (proposal)
 
+> **Status, 30 December 2026: the film is finished and approved.** This proposal was not needed: all work and the final render ran on a cloud computer.
+
 Proposed 25 December 2026. **Awaiting approval.** This is a general Blender workflow. Who
 creates each creature is still open; see `05_production_plan.md`.
 

@@ -1,5 +1,7 @@
 # Tairn: model brief for shot sh010
 
+> **Status, 30 December 2026: the film is finished and approved.** Tairn was built inside this project; no outside artist was needed.
+
 **Project:** *Fourth Wing: The Gathering*, an unofficial, non-commercial fan film based on Rebecca
 Yarros's books. **Needed:** one dragon, posed for one 8-second backlit shot.
 **Send with this brief:** the two sh010 stills, the preview video and `sh010_layout_v001.blend`.

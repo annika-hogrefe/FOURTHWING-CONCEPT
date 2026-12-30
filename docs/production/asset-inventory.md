@@ -1,8 +1,27 @@
 # FOURTH WING — THE GATHERING
-## Asset Inventory · v0.2
+## Asset Inventory · v1.0
+
+> **The film is finished and was approved by the owner on 30 December 2026.** The table below lists what is in it. Sections A to G
+> record the status during production (25-26 December 2026) and are kept unchanged.
+
+### WHAT IS IN THE FINISHED FILM
+
+| Asset | File | Made by |
+|---|---|---|
+| Tairn, standing and leaping | `tairn_takeoff_v003.blend` | `build_tairn.py`, `tairn_wings.py` |
+| Tairn, flying | `tairn_flight_v003.blend` | `build_tairn.py`, `tairn_wings.py` |
+| Four dragons: blue daggertail, green clubtail, red scorpiontail, orange swordtail | `others_v002.blend` | `build_other_dragons.py` |
+| Wyverns | `wyvern_v002.blend` | `build_wyverns.py` |
+| Soldiers, riders and venin | `fighters_v001.blend` | `build_fighters.py` |
+| Basgiath War College | `basgiath_matte_v001.png` | `build_basgiath_matte.py` |
+| Fire and explosions | `assets/effects/fire/` | `fire_simulation.py`, `fire_projection.py`, `fire_atlas.py` |
+| Valley, cliffs, trees, ruins, siege weapons, rain, dust, lightning, sky | in the two scenes | `build_war.py`, `parade_ground.py`, `mountain_valley.py` |
+| Sound and mix | not in the repository | `sound_design.py`, `war_events.py`, CC0 recordings |
+
+All of this is approved as part of the finished film.
 
 Based on the project owner's planning document. Status checked against the repository on
-25 December 2026. Blocker numbers (B1-B8): [`production-checklist.md`](production-checklist.md).
+30 December 2026. Blocker numbers (B1-B8): [`production-checklist.md`](production-checklist.md).
 
 Status key:
 - [ ] Not started
@@ -134,7 +153,8 @@ All of this depends on final rendered clips (B1-B5).
 
 ### EXTERNAL ASSETS
 
-None in the repository. Add a row before using anything external.
+None in the repository. The film's sound uses CC0 recordings from the internet, listed in [`sound-sources.md`](sound-sources.md).
+Add a row before using anything else external.
 
 | Asset | Source | Author | Licence | Allows change / film use / storing in Git |
 |---|---|---|---|---|
