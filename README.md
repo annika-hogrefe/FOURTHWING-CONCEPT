@@ -1,10 +1,10 @@
-# FOURTH WING — THE GATHERING
+# FOURTH WING — CONCEPT 3D BLENDER & CLAUDECODE
 
 An unofficial, non-commercial fan film made in Blender, set in the universe of Rebecca Yarros's published
 *Fourth Wing* books. It is not affiliated with or endorsed by the author or publisher. The battle shown is this
 project's own idea, not an event from the books.
 
-**Status: finished.** The director approved the film on 30 December 2026.
+**Status: finished.**on 30 December 2026.
 
 ![Tairn above the battle at Basgiath](docs/fact-sheet/images/film_attack.jpg)
 
@@ -65,6 +65,6 @@ The recordings and where to get them: [`sound-sources.md`](docs/production/sound
 
 ## What is not here
 
-- The finished film and its 386 original pictures (about 11 GB). **A permanent backup place has not been chosen yet.**
+- The finished film and its 386 original pictures (about 11 GB). 
 - Sound recordings, the books, and film reference pictures.
-- Permission for a public release: ask the author or publisher first.
+- Permission for a public release.
