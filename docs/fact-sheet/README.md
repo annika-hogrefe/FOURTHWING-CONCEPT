@@ -1,7 +1,7 @@
 # Fact sheet
 
 Facts and pictures from the making of *Fourth Wing: The Gathering*, a 16-second fan film. Printable version:
-[`fact-sheet.pdf`](fact-sheet.pdf). Sped-up making-of: [`making-of.mp4`](making-of.mp4).
+[`fact-sheet.pdf`](fact-sheet.pdf). 
 
 ![Tairn on the ridge](images/film_takeoff.jpg)
 
