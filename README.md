@@ -1,4 +1,4 @@
-# FOURTH WING — CONCEPT 3D BLENDER & CLAUDECODE
+# FOURTH WING — CONCEPT 3D BLENDER & CLAUDE CODE
 
 An unofficial, non-commercial fan film made in Blender, set in the universe of Rebecca Yarros's published
 *Fourth Wing* books. It is not affiliated with or endorsed by the author or publisher. The battle shown is this
