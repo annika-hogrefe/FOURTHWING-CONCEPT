@@ -498,3 +498,6 @@ Open: a safe place for the pictures and the film; the cloud computer does not ke
 license free sounds/music from the internet."* The roars are now layered from real animals (lion, tiger, bear, elephant), slowed down so the
 animals sound far larger. New behind them: charging warriors, blades, two war horns and music whose big entry falls on the cut to the attack.
 Two versions sent: A dark with choir, B fast with strings. Sources: [`sound-sources.md`](sound-sources.md). **Not yet approved.** The picture is unchanged.
+
+**Owner's choice:** *"B. But from 0:4 the lightning strike and pushing off is too loud. The lightning also doesn't sound realistic."* All thunder is now
+recorded, not computer-made. From the strike to shortly before the cut the sound is clearly quieter. **New version not yet approved.**

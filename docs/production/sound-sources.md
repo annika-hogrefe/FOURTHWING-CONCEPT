@@ -18,8 +18,11 @@ The owner allowed licence-free sounds and music from the internet on 30 December
 | `horn2` | [War Horn Blast by jocmusic](https://freesound.org/people/jocmusic/sounds/482686/) | war horn at the attack |
 | `horn3` | [Distant War Horn.wav by DeVern](https://freesound.org/people/DeVern/sounds/512490/) | distant horn at the start |
 | `troll_roars` | [Big scary troll sounds](https://opengameart.org/content/big-scary-troll-sounds) | roars of the smaller dragons |
-| `m_lament` | [Laments of the War](https://opengameart.org/content/laments-of-the-war) | music, version A |
-| `m_pursuit` | [Determined Pursuit](https://opengameart.org/content/determined-pursuit-epic-orchestra-loop) | music, version B |
+| `th_strike` | [Closeup Thunder Strike 01 by loganzsound](https://freesound.org/s/840628/) | lightning strike |
+| `th_up` | [Thunder (close up) by Martineerok](https://freesound.org/s/264826/) | distant thunder, start |
+| `th_clap` | [Thunderclap by Fission9](https://freesound.org/s/534023/) | distant thunder, end |
+| `m_lament` | [Laments of the War](https://opengameart.org/content/laments-of-the-war) | music, version A (not chosen) |
+| `m_pursuit` | [Determined Pursuit](https://opengameart.org/content/determined-pursuit-epic-orchestra-loop) | music, version B (chosen by the owner) |
 
 The Freesound files are the site's public MP3 previews. The recordings are not in the repository. To rebuild the sound, save them as
 48 kHz wav files under the names above (animals and voices mono, music stereo).

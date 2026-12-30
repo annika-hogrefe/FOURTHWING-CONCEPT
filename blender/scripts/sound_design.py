@@ -250,14 +250,16 @@ for c in range(2):
     STEMS["storm"][c] += .050 * gust * calm * env((0, .8), (FLASH, .9), (LEAP + .5, 1.4), (LEAP + 1.3, 2.3), (CUT - .1, 2.1), (CUT + .1, .7), (T - 2, .8), (T, 1.3))
     rush = band(noise(N), 300, 2400, 1) * (1 + .4 * slow(N, 3))                                # air tearing past us as we fly with him
     STEMS["storm"][c] += .040 * rush * env((0, 0), (LEAP + .4, 0), (LEAP + 1.4, 1), (CUT - .02, 1.1), (CUT, 0), (T, 0))
-q = axis(6.5)
-n = len(q)
-crack = sum(band(noise(n), 500, 9000) * np.where(q > d, np.exp(-(q - d) / k), 0) * v for d, k, v in ((0, .03, 1.2), (.045, .02, .8), (.11, .05, 1.0), (.19, .03, .5), (.31, .07, .45)))
-roll = band(noise(n), 24, 130) * (1 - np.exp(-q / .05)) * np.exp(-q / 1.7) * (1 + .7 * slow(n, 3.5)) + .5 * band(noise(n), 90, 500) * np.exp(-q / .7) * (1 + .6 * slow(n, 6))
-hit = np.sin(2 * np.pi * np.cumsum(28 + 50 * np.exp(-q / .1)) / R) * np.exp(-q / .6)
-add("storm", np.tanh(crack + 1.1 * roll + 1.2 * hit), FLASH + .03, .60, .30, .5, .011)
-add("storm", .8 * band(noise(int(4 * R)), 24, 110) * swell(axis(4), .8, 1.0), .15, .07, .8, .5, .02)      # an older thunder, far off
-add("storm", .8 * band(noise(int(5 * R)), 24, 140) * swell(axis(5), .5, 1.2) * (1 + .5 * slow(int(5 * R), 3)), when("fire", 176), .13, .25, .5, .02)
+def thunder(name, start, sec):
+    """Real thunder, untouched except for a soft end."""
+    x = recording(name)[0][int(start * R):int((start + sec) * R)]
+    x = x * np.clip((len(x) - np.arange(len(x))) / (.4 * len(x)), 0, 1)
+    return x / np.abs(x).max()
+
+
+add("storm", thunder("th_strike", .62, 6.5), FLASH + .03, .66, .36, .12, .011)                  # the strike itself
+add("storm", thunder("th_up", 6.6, 5), .1, .07, .8, .3, .02)                                    # an older thunder, far off
+add("storm", thunder("th_clap", .9, 7), when("fire", 176), .13, .25, .3, .02)
 
 # ---------------------------------------------------------------- battle: people, steel, crossbows, catapults
 here = env((0, .16), (FLASH, .18), (LEAP + .6, .25), (LEAP + 1.6, .6), (CUT - .01, .75), (CUT, 1), (when("fire", 200), .95), (T, .35))
@@ -376,7 +378,7 @@ for at, v in ((.25, .8), (2.35, 1)):
     add("dragons", (colour(noise(len(q)), [(170, 80, 1), (520, 170, .5), (1300, 500, .2)]) * swell(q, .75, .32)), at, .085 * v, .46, .15)
 deep_breath = lambda sec, top: colour(noise(int(sec * R)), [(210, 90, 1), (520, 170, .7), (top, 500, .35)]) * swell(axis(sec), sec * .62, sec * .14)
 add("dragons", deep_breath(1.1, 1500), FLASH - 1.15, .10, .45, .25, .004)                        # he fills his lungs before the leap
-add("dragons", roar(2.9, [62, 104, 96, 80, 46], 1, .35), LEAP + .02, .60, .46, .55, .007)       # the leap: he roars
+add("dragons", roar(2.9, [62, 104, 96, 80, 46], 1, .35), LEAP + .02, .60, .46, .40, .007)       # the leap: he roars
 # More voices: (time, seconds, pitch, near, wild, loudness, place). Tairn is the deepest, the others answer higher
 for at, sec, pitch, near, wild, vol, pan, wet in (
         (.55, 1.5, (92, 140, 125, 84), .25, .55, .085, .15, 1.0),                                   # a dragon in the fight behind the ridge
@@ -392,7 +394,7 @@ for at, sec, pitch, near, wild, vol, pan, wet in (
 for f, v in ((172, .9), (187 + 7, 1.0), (207 + 9, .85), (243 + 9, .8), (279 + 9, .75)):          # his strokes in the take-off
     add("dragons", wing(.95, 1), when("take", f) - .28, .34 * v, .55, .22, .006)
 q = axis(1.0)
-add("dragons", band(noise(len(q)), 30, 200) * np.exp(-q / .16) + .6 * band(noise(len(q)), 300, 3000) * np.exp(-q / .12), LEAP - .04, .36, .55, .3)        # claws break off the rock
+add("dragons", band(noise(len(q)), 30, 200) * np.exp(-q / .16) + .6 * band(noise(len(q)), 300, 3000) * np.exp(-q / .12), LEAP - .04, .16, .55, .2)        # claws break off the rock
 SHRIEK = [16.8, 24.5, 28.4, 36.1, 43.0]
 def cry(sec, p, r_=.4):
     """A wyvern: a young elephant's trumpet, thinner and more broken than the dragons, with a hoarse edge."""
@@ -432,7 +434,7 @@ for at, v in ((FLASH - .12, .075), (CUT, .060)):
     k = q / 2.4
     y = band(noise(len(q)), 300, 5000, 1) * k ** 3 + .8 * np.sin(2 * np.pi * np.cumsum(70 + 160 * k ** 2) / R) * k ** 2.5
     add("score", y * np.clip((2.4 - q) / .02, 0, 1), at - 2.4, v, .5, .2, .012)
-for at, v in ((CUT, .34), (FLASH + .03, .30), (T - .55, .30)):
+for at, v in ((CUT, .34), (FLASH + .03, .07), (T - .55, .30)):
     q = axis(3)
     add("score", np.sin(2 * np.pi * np.cumsum(27 + 34 * np.exp(-q / .16)) / R) * np.exp(-q / .7) * np.clip(q / .004, 0, 1), at, v, .5, .1)
 
@@ -480,6 +482,9 @@ for k in ("storm", "battle", "fire", "score", "music"):
 ends = np.clip(t / .25, 0, 1) * np.clip((T - t) / .45, 0, 1) ** .7
 for k in STEMS:
     STEMS[k] = np.stack([band(x, 24, 17000) * x.std() for x in STEMS[k]]) * ends
+takeoff = env((0, 1), (LEAP - .15, 1), (LEAP, .58), (CUT - 1.2, .66), (CUT, 1), (T, 1))          # the owner found the push-off too loud
+for k in ("dragons", "blasts"):
+    STEMS[k] = STEMS[k] * takeoff
 mix = sum(STEMS.values())
 gain = float(sys.argv[4]) if len(sys.argv) > 4 else .46
 mix *= gain
