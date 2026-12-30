@@ -4,7 +4,7 @@ An unofficial, non-commercial fan film made in Blender, set in the universe of R
 *Fourth Wing* books. It is not affiliated with or endorsed by the author or publisher. The battle shown is this
 project's own idea, not an event from the books.
 
-**Status: finished.** on 30 December 2026.
+**Status: finished** on 30 December 2026.
 
 ![Tairn above the battle at Basgiath](docs/fact-sheet/images/film_attack.jpg)
 
