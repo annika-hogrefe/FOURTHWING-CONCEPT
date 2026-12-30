@@ -493,3 +493,8 @@ Checked: number of pictures, brightness of every picture against preview v015, a
 From about picture 350 the film is brighter than v015 (at most 16 of 255), because the new, approved clouds are lighter high up in the sky.
 Not judged: how the sound comes across, since it can only be measured here. **The owner has not yet approved the finished film.**
 Open: a safe place for the pictures and the film; the cloud computer does not keep them.
+
+**Sound reworked (owner, 30 December 2026):** *"Can we work on the sound again? Especially the roaring and perhaps some background? You may use some
+license free sounds/music from the internet."* The roars are now layered from real animals (lion, tiger, bear, elephant), slowed down so the
+animals sound far larger. New behind them: charging warriors, blades, two war horns and music whose big entry falls on the cut to the attack.
+Two versions sent: A dark with choir, B fast with strings. Sources: [`sound-sources.md`](sound-sources.md). **Not yet approved.** The picture is unchanged.

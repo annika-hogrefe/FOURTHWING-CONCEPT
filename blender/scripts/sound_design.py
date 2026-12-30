@@ -1,8 +1,10 @@
-"""The sound of the film: every sound is built here from noise and tones. No recordings, no outside material.
+"""The sound of the film. Dragon voices, war cries, horns and music come from public domain (CC0) recordings, listed in
+docs/production/sound-sources.md; storm, fire, wings, explosions and weapons are built here from noise and tones.
 
-Run from the repository root:  python3 blender/scripts/sound_design.py FOLDER
+Run from the repository root:  python3 blender/scripts/sound_design.py FOLDER RECORDINGS [MUSIC]
+RECORDINGS holds the recordings as 48 kHz mono wav files. MUSIC is lament, pursuit or none.
 FOLDER holds ev_take.json and ev_fire.json (made by war_events.py). Writes FOLDER/sound.wav (48 kHz stereo) and
-FOLDER/stems/*.wav (storm, battle, dragons, fire, jet = Tairn's fire, blasts, score), so that each layer can be balanced later.
+FOLDER/stems/*.wav (storm, battle, dragons, fire, jet = Tairn's fire, blasts, score, music), so that each layer can be balanced later.
 Times follow the locked edit through the rhythm in render_war.py.
 """
 import ast, json, os, re, sys, wave
@@ -12,7 +14,8 @@ R, FPS, FRAMES = 48000, 24, 386
 T = FRAMES / FPS
 N = int(R * T)
 g = np.random.default_rng(12)
-folder = sys.argv[1]
+folder, library = sys.argv[1], sys.argv[2]
+MUSIC = sys.argv[3] if len(sys.argv) > 3 else "none"
 RHYTHM = ast.literal_eval(re.search(r"RHYTHM = (\{.*?\]\})", open("blender/scripts/render_war.py").read(), re.S).group(1))
 CLOCK = {}
 for shot, keys in RHYTHM.items():
@@ -22,7 +25,7 @@ for shot, keys in RHYTHM.items():
         a, b = next((p, q) for p, q in zip(keys, keys[1:]) if p[0] <= f <= q[0])
         f += a[1] + (b[1] - a[1]) * (f - a[0]) / (b[0] - a[0])
 CUT = len(CLOCK["take"]) / FPS
-STEMS = {k: np.zeros((2, N)) for k in ("storm", "battle", "dragons", "fire", "jet", "blasts", "score")}
+STEMS = {k: np.zeros((2, N)) for k in ("storm", "battle", "dragons", "fire", "jet", "blasts", "score", "music")}
 SEND = {k: np.zeros((2, N)) for k in STEMS}                       # goes to the echo of the valley
 
 
@@ -139,49 +142,58 @@ def smooth(x, sec):
     return np.convolve(np.pad(x, len(w) // 2, "edge"), w / w.sum(), "valid")[:len(x)]
 
 
-def call(sec, pitch, throat, tear, cry):
-    """One voice of a roar. A real throat is never even: the pitch leaps up, breaks, sinks and trembles, breath tears through it, and the
-    mouth shapes it from "oh" to "aah" to "ough". An even tone would sound like an engine.
-    throat: size, 1 = Tairn, smaller = higher resonances. tear: share of breath. cry: share of the upper voice."""
-    n = int(sec * R)
-    k = np.arange(n) / n
-    line = np.interp(k, np.linspace(0, 1, len(pitch)) ** 1.2, pitch)
-    leap = 1 + .38 * np.exp(-((k - g.uniform(.09, .13)) / .06) ** 2) + g.uniform(.12, .22) * np.exp(-((k - g.uniform(.36, .50)) / .07) ** 2)
-    breaks = np.ones(n)                                           # the voice cracks: sudden small jumps, up and down
-    for at in np.sort(g.uniform(.12, .85, 5)):
-        breaks[int(at * n):] = g.choice((.80, .88, 1.0, 1.10, 1.20))
-    line = line * leap * smooth(breaks, .022) * np.exp(.045 * drift(n, 5) + .030 * drift(n, 24))
-    open_ = np.interp(k, [0, .09, .20, .5, .72, 1], [.1, .75, 1, .85, .45, .05]) * np.exp(.10 * drift(n, 4))
-    ph = np.cumsum(line * (1 + (.22 + .30 * open_) * band(noise(n), 45, 700, 1))) / R                             # so torn that the overtones melt together
-    folds = np.tanh(2.2 * np.sin(2 * np.pi * ph) + .9 * np.sin(4 * np.pi * ph + 1))
-    gate = .35 + .65 * np.clip(folds, 0, 1)                       # breath comes in the rhythm of the torn voice, never by itself
-    air = band(noise(n), 180, 5200, 1) * gate
-    x = folds / folds.std() * (1 - tear) + 1.15 * tear * air / air.std()
-    shapes = ([(300, 120, 1), (560, 150, .7), (1700, 400, .10)], [(610, 170, 1), (980, 220, .95), (2200, 420, .50), (3300, 700, .22)],
-              [(560, 160, 1), (880, 200, .85), (2050, 420, .36), (3100, 700, .14)], [(360, 130, 1), (640, 170, .65), (1900, 420, .12)], [(250, 120, 1), (520, 170, .4), (1500, 400, .08)])
-    at, y = np.interp(k + .025 * drift(n, 2.5), [0, .14, .46, .74, 1], [0, 1, 2, 3, 4]), np.zeros(n)
-    for m, shape in enumerate(shapes):
-        y += colour(x, [(c / throat, w / throat, v) for c, w, v in shape]) * np.clip(1 - np.abs(at - m), 0, 1)
-    over = np.cumsum(line * 3.3 * np.exp(.05 * drift(n, 7)) * (1 + .16 * band(noise(n), 60, 500, 1))) / R
-    y += cry * colour(np.sin(2 * np.pi * over) + .5 * noise(n) * .6, [(1250 / throat, 300, 1), (2300 / throat, 500, .7)]) * np.interp(k, [0, .07, .2, .42, .66], [0, 1, .9, .5, 0])
-    chest = band(noise(n), 55, 210, 1) * (.6 + .4 * gate)         # weight without a hum
-    e = np.clip(k * sec / .045, 0, 1) ** 1.4 * np.interp(k, [0, .10, .30, .52, .76, 1], [.75, 1, .82, .88, .42, 0]) ** 1.2 * np.exp(.13 * drift(n, 6))
-    return np.tanh((.85 * y + .42 * chest) * 1.15) * e
+def recording(name):
+    with wave.open(f"{library}/{name}.wav") as w:
+        x = np.frombuffer(w.readframes(w.getnframes()), "<i2") / 32768
+        return x.reshape(-1, w.getnchannels()).T
+
+
+def played(name, start, sec, speed):
+    """A piece of a recording. Played slower it sounds deeper and lasts longer: the animal grows. Starts exactly where the call starts."""
+    x = recording(name)[0][int(start * R):int((start + sec) * R)]
+    k = np.arange(0, len(x) - 1, speed)
+    x = np.interp(k, np.arange(len(x)), x)
+    x = band(x, 60, 15000 * min(1, speed))
+    e = np.sqrt(np.convolve(x ** 2, np.ones(480) / 480, "same"))
+    x = x[max(0, int(np.argmax(e > .22 * e.max())) - 960):]
+    x = x * np.clip(np.arange(len(x)) / (.012 * R), 0, 1)
+    e = np.sqrt(np.convolve(x ** 2, np.ones(4800) / 4800, "same"))
+    x = x / (e + .25 * e.max()) ** .33                            # evens out loud and soft parts, so the call carries to its end
+    return x / x.std()
+
+
+LION = [("lion_a", .25, 1.7), ("lion_a", 4.95, 1.7), ("lion_a", 8.4, 1.6), ("lion_a", 11.35, 1.7)]
+MOAN = [("lion_c", 10.8, 2.1), ("lion_c", 13.5, 1.8), ("lion_b", 11.4, 1.6), ("lion_b", 13.9, 1.6)]
+BEAR = [("bear", 3.25, 2.5), ("bear", .3, 1.6), ("bear", 6.9, 2.1)]
+TRUNK = [("eletig", 12.7, 2.2), ("eletig", 8.0, 1.6), ("eletig", 24.0, 1.8), ("eletig", 57.0, 1.7)]
+TROLL = [("troll_roars", 3.55, 1.3), ("troll_roars", 1.8, 1.2), ("troll_roars", 9.35, 1.1), ("troll_roars", 7.0, 1.8)]
+turn = 0
 
 
 def roar(sec, pitch, near=1.0, wild=.5):
-    """A dragon's roar: three voices that start and end at slightly different moments. pitch: values in Hz over the call (scaled here).
-    near: 1 = in front of us, 0 = far away. wild: how much it cries out above the throat."""
-    big = max(.62, min(1.0, (100 / max(pitch)) ** .55))           # the deepest dragon has the largest throat
+    """A dragon's roar from layered animals: a lion as the body, a tiger or bear for the tear in the throat, an elephant for the cry on top.
+    pitch (Hz) only tells how large the dragon is: Tairn is the deepest. near: 1 = in front of us, 0 = far away. wild: strength of the cry."""
+    global turn
+    top = max(pitch)
+    i, turn = turn, turn + 1
+    if top <= 105:                                                # Tairn
+        parts = [(LION[(3, 0, 2)[i % 3]], .60, 1.0, 0), (("tigercreature", .35, 3.9), .80, .55, .02), (BEAR[0], .62, .50, .05), (TRUNK[i % 2], .50, .80 * wild + .25, .10)]
+    else:
+        size = (120 / top) ** .35                                 # the smaller the dragon, the faster its recordings play
+        parts = [((LION, TROLL)[i % 2][i // 2 % 4], .80 / size, 1.0, 0), (BEAR[i % 3], .78 / size, .45, .03), (MOAN[i % 4], .92 / size, .35, .02), (TRUNK[(i + 1) % 4], .66 / size, .85 * wild, .07)]
     n = int(sec * R)
     y = np.zeros(n)
-    for start, length, up, tear, cry, v in ((0, 1, 1.75, .46, .30 * wild, 1), (.035, .86, 2.45, .60, .55 * wild, .55), (.0, .95, 1.18, .55, 0, .50)):
-        x = call(sec * length, [p * up for p in pitch], big, tear, cry)
-        i = int(start * R)
-        x = x[:n - i]
-        y[i:i + len(x)] += v * x
-    y = y / y.std() * .5
-    return np.tanh(y * 1.25) if near > .8 else band(y, 60, 1800 + 4000 * near, 1) * .5
+    for (name, start, long), speed, v, late in parts:
+        x = played(name, start, long, speed * g.uniform(.97, 1.03))
+        j = int(late * R)
+        x = x[:n - j]
+        y[j:j + len(x)] += v * x * np.clip((len(x) - np.arange(len(x))) / (.35 * R), 0, 1)
+    k = np.arange(n) / n
+    y = y / y.std() * np.interp(k, [0, .04, .12, .55, .8, 1], [.6, 1, 1, .9, .5, 0])
+    f = np.fft.rfftfreq(n, 1 / R)                                 # slowed recordings lose their edge: bring teeth and breath back
+    y = np.fft.irfft(np.fft.rfft(y) * (.55 + 1.9 / (1 + (750 / np.maximum(f, 1)) ** 2.2)) / (1 + (90 / np.maximum(f, 1)) ** 2) ** .5, n)
+    y = np.tanh(y / y[:int(.6 * n)].std() * .85)
+    return y * .62 if near > .8 else band(y, 60, 1800 + 4000 * near, 1) * .5
 
 
 def shaped(x, up, down):
@@ -287,6 +299,18 @@ for f, pan in ((30, .12), (122, .12), (8, .88), (98, .88), (62, .42), (160, .42)
     q = axis(1.9)
     add("battle", band(noise(len(q)), 120, 1300) * swell(q, .35, .5) * (1 + .5 * slow(len(q), 16)), at + .12, .085, .5 * pan + .25, .3)
 
+# real voices: warriors who charge, blades, war horns
+def layer(name, start, sec, at, vol, shape, side):
+    x = band(recording(name)[0][int(start * R):int((start + sec) * R)], 140, 9000)
+    q = np.arange(len(x)) / len(x)
+    add("battle", x * np.interp(q, *shape), at, vol, side, .35, .013)
+layer("charge", 0, 8.2, LEAP + .5, .040, ([0, .35, .9, 1], [0, .7, 1, 0]), .3)                       # heard from the air, before the cut
+layer("charge2", .3, 9.5, CUT - .05, .105, ([0, .02, .6, .85, 1], [0, 1, .8, .4, 0]), .36)           # the charge itself
+layer("charge", 9.5, 8.6, CUT, .095, ([0, .05, .7, 1], [0, 1, .7, 0]), .68)
+layer("sword", 1, 9, CUT + .2, .030, ([0, .1, .7, 1], [0, 1, .8, 0]), .75)
+add("battle", shaped(played("horn3", 1.0, 3.2, .92), .25, 1.4), .75, .055, .74, 1.1, .01)   # a horn far away on the ridge
+add("battle", shaped(played("horn2", .35, 4.2, .84), .10, 2.0), CUT + .05, .105, .34, .7, .01)       # the signal to attack
+
 # ---------------------------------------------------------------- explosions
 for at, e, x, far in blasts:
     dull = float(np.clip((far - 60) / 330, .05, 1))
@@ -369,7 +393,16 @@ for f, v in ((172, .9), (187 + 7, 1.0), (207 + 9, .85), (243 + 9, .8), (279 + 9,
     add("dragons", wing(.95, 1), when("take", f) - .28, .34 * v, .55, .22, .006)
 q = axis(1.0)
 add("dragons", band(noise(len(q)), 30, 200) * np.exp(-q / .16) + .6 * band(noise(len(q)), 300, 3000) * np.exp(-q / .12), LEAP - .04, .36, .55, .3)        # claws break off the rock
-cry = lambda sec, p, r_=.4: shaped(voice(sec, p, SCREAM, r_ * .25, .5, 33), .05, sec * .55)
+SHRIEK = [16.8, 24.5, 28.4, 36.1, 43.0]
+def cry(sec, p, r_=.4):
+    """A wyvern: a young elephant's trumpet, thinner and more broken than the dragons, with a hoarse edge."""
+    x = played("elejoe", SHRIEK[int(p[0]) % 5], 1.25, float(np.clip(max(p) / 520, .72, 1.05)))
+    y = .28 * voice(sec, p, SCREAM, r_ * .25, .5, 33)
+    for at in np.arange(0, sec - .3, 1.05):                       # a long scream needs more than one breath
+        i = int(at * R)
+        m = min(len(x), len(y) - i)
+        y[i:i + m] += x[:m] * .55 * np.clip((m - np.arange(m)) / (.3 * R), 0, 1)
+    return shaped(y, .03, sec * .45)
 for at, v, pan, k in ((.7, .035, .14, 1), (2.9, .045, .15, .9), (when("take", 232), .08, .15, 1.1), (when("take", 262), .07, .8, .95), (when("fire", 14), .07, .3, 1), (when("fire", 48), .06, .75, 1.15), (when("fire", 190), .05, .8, .9)):
     add("dragons", cry(1.1, [260 * k, 430 * k, 390 * k, 240 * k]), at, v, pan, .9, .01)         # wyverns, far away
 m0, m1 = when("fire", 72), when("fire", 116)
@@ -403,6 +436,15 @@ for at, v in ((CUT, .34), (FLASH + .03, .30), (T - .55, .30)):
     q = axis(3)
     add("score", np.sin(2 * np.pi * np.cumsum(27 + 34 * np.exp(-q / .16)) / R) * np.exp(-q / .7) * np.clip(q / .004, 0, 1), at, v, .5, .1)
 
+# ---------------------------------------------------------------- music: its great entry falls exactly on the cut to the attack
+ENTRY = {"lament": ("m_lament", 12.0, 1.0), "pursuit": ("m_pursuit", 18.0, 1.0)}
+if MUSIC != "none":
+    name, entry, v = ENTRY[MUSIC]
+    x = recording(name)
+    x = x / x[:, int(entry * R):int((entry + 8) * R)].std()
+    i = int((entry - CUT) * R)
+    STEMS["music"] += .10 * v * x[:, i:i + N] * env((0, .75), (FLASH - .3, .9), (FLASH, .55), (FLASH + .8, 1), (T - 1.3, 1), (T, .55))
+
 # ---------------------------------------------------------------- the valley answers: late echoes from the cliffs and a long dull tail
 q = axis(3.4)
 tail = []
@@ -419,11 +461,11 @@ for k in STEMS:
     for c in range(2):
         STEMS[k][c] += .55 * np.fft.irfft(np.fft.rfft(SEND[k][c], size) * spectrum[c], size)[:N]
 
-BALANCE = {"storm": 1.5, "battle": 2.1, "dragons": .62, "fire": 1.25, "jet": .66, "blasts": .88, "score": .75}
+BALANCE = {"storm": 1.5, "battle": 1.55, "dragons": .80, "fire": 1.25, "jet": .66, "blasts": .88, "score": .75, "music": 2.3}
 f = np.fft.rfftfreq(N, 1 / R)
 tilt = (.72 + .28 / (1 + (55 / np.maximum(f, 1)) ** 4)) * (1 + 1.15 / (1 + (1700 / np.maximum(f, 1)) ** 2)) * (1 - .42 * np.exp(-((np.log2(np.maximum(f, 1) / 210)) / .9) ** 2))       # less mud, more air: must also work on small speakers
 for k in STEMS:
-    STEMS[k] = np.stack([np.fft.irfft(np.fft.rfft(x) * (tilt if k not in ("jet", "fire") else tilt ** .65), N) for x in STEMS[k]]) * BALANCE[k]
+    STEMS[k] = np.stack([np.fft.irfft(np.fft.rfft(x) * (1 if k == "music" else tilt if k not in ("jet", "fire") else tilt ** .65), N) for x in STEMS[k]]) * BALANCE[k]
 
 # ---------------------------------------------------------------- mix: great blows push the rest down for a moment, then a soft limiter
 loud = np.abs(STEMS["blasts"]).max(0) + .7 * np.abs(STEMS["dragons"]).max(0) + .8 * np.abs(STEMS["jet"]).max(0)
@@ -433,13 +475,13 @@ follow = np.zeros(len(steps))
 for i, x in enumerate(steps):
     follow[i] = max(x, follow[i - 1] * .93 if i else 0)
 duck = 1 / (1 + 1.5 * np.interp(np.arange(N), np.arange(len(steps)) * step, follow))
-for k in ("storm", "battle", "fire", "score"):
-    STEMS[k] *= duck if k != "score" else .5 + .5 * duck
+for k in ("storm", "battle", "fire", "score", "music"):
+    STEMS[k] *= duck if k not in ("score", "music") else .45 + .55 * duck
 ends = np.clip(t / .25, 0, 1) * np.clip((T - t) / .45, 0, 1) ** .7
 for k in STEMS:
     STEMS[k] = np.stack([band(x, 24, 17000) * x.std() for x in STEMS[k]]) * ends
 mix = sum(STEMS.values())
-gain = float(sys.argv[2]) if len(sys.argv) > 2 else .46
+gain = float(sys.argv[4]) if len(sys.argv) > 4 else .46
 mix *= gain
 peak = np.array([np.abs(mix[:, i:i + 240]).max() for i in range(0, N, 240)])                      # limiter that looks ahead
 need = np.minimum(1, .89 / np.maximum(peak, 1e-6))
