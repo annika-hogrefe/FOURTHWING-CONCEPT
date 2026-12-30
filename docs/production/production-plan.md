@@ -501,3 +501,7 @@ Two versions sent: A dark with choir, B fast with strings. Sources: [`sound-sour
 
 **Owner's choice:** *"B. But from 0:4 the lightning strike and pushing off is too loud. The lightning also doesn't sound realistic."* All thunder is now
 recorded, not computer-made. From the strike to shortly before the cut the sound is clearly quieter. **New version not yet approved.**
+
+**Owner:** *"Great. Now make all sounds that are not music, lightning or roasting 40% quieter"* (read as "roaring"). Rain, crowd, weapons, horns, wings,
+breath, fires, Tairn's fire, explosions and the deep ground tone are at 60 % of their earlier level; music, thunder, roars and wyvern screams are unchanged.
+Films with this sound: `renders/final/fourth_wing_the_gathering_4k_v2.mp4` and `_1080p_v2.mp4`. **This level is not yet approved.**
