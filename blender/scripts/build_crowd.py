@@ -305,7 +305,7 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=args[0], compress=True)
     if len(args) < 2:
         return
-    # A picture for the owner: riders left, infantry right, in rain light
+    # A picture for the director: riders left, infantry right, in rain light
     sc = bpy.context.scene
     for kind, x in (("riders", -13.2), ("infantry", 13.2)):
         for row, tag in ((0, "near"), (1, "middle"), (2, "middle"), (3, "far")):

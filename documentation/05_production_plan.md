@@ -19,12 +19,12 @@ Tairn, Sgaeyl, Andarna, Codagh or other characters from the books**, because the
 protected characters belonging to their author and publisher. No generic model will be
 presented as one of them.
 
-| Work | Owner |
+| Work | Done by |
 | --- | --- |
-| Models, rigs and animation of the book's dragons | **Open.** The project owner or a volunteer |
+| Models, rigs and animation of the book's dragons | **Open.** The director or a volunteer |
 | Documentation, canon checks, scheduling | Claude |
 | General tools: naming checks, file validation, render and backup scripts | Claude |
-| Original dragons with their own names and designs | Claude, if the owner wants them |
+| Original dragons with their own names and designs | Claude, if the director wants them |
 
 ## Execution environment
 
@@ -88,7 +88,7 @@ Each stage needs approval before the next.
 | 6. Remaining creatures | One at a time | Each repeats stages 2 to 5 |
 | 7. Shots | Layout, animation, lighting, render, grade | Shot-by-shot review |
 
-Stages 2 to 6 have no owner yet if they are to be the book's dragons.
+Stages 2 to 6 have nobody assigned yet if they are to be the book's dragons.
 
 ## Testing process
 

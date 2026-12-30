@@ -482,10 +482,10 @@ for k in ("storm", "thunder", "battle", "fire", "score", "music"):
 ends = np.clip(t / .25, 0, 1) * np.clip((T - t) / .45, 0, 1) ** .7
 for k in STEMS:
     STEMS[k] = np.stack([band(x, 24, 17000) * x.std() for x in STEMS[k]]) * ends
-takeoff = env((0, 1), (LEAP - .15, 1), (LEAP, .58), (CUT - 1.2, .66), (CUT, 1), (T, 1))          # the owner found the push-off too loud
+takeoff = env((0, 1), (LEAP - .15, 1), (LEAP, .58), (CUT - 1.2, .66), (CUT, 1), (T, 1))          # the director found the push-off too loud
 for k in ("dragons", "roars", "blasts"):
     STEMS[k] = STEMS[k] * takeoff
-for k in STEMS:                                                   # the owner: all but music, lightning and roars 40 % quieter
+for k in STEMS:                                                   # the director: all but music, lightning and roars 40 % quieter
     STEMS[k] = STEMS[k] * (1 if k in ("music", "thunder", "roars") else .6)
 mix = sum(STEMS.values())
 gain = float(sys.argv[4]) if len(sys.argv) > 4 else .46

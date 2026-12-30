@@ -5,7 +5,7 @@
 25 December 2026. The final target (24 fps, 4K, 2.39:1, Cycles, AgX) is unchanged and
 **provisional**: it has not been shown to be achievable yet.
 
-Based on the owner's summary. The full `blender_perf_results.txt` was not received, so exact
+Based on the director's summary. The full `blender_perf_results.txt` was not received, so exact
 memory readings, orbit versus playback figures and the stop messages are missing.
 
 ## 1. Facts and assumptions
@@ -73,7 +73,7 @@ Avoid "RAM booster" programs and registry changes.
 
 **Version:** the laptop has 5.3.1; the approved version is 5.2 LTS. Files saved in a newer
 version may not open correctly in an older one. Recommended: install 5.2.6 beside 5.3.1 and
-use it for this project. This needs the owner's decision.
+use it for this project. This needs the director's decision.
 
 ## 4. Provisional budgets for the laptop
 

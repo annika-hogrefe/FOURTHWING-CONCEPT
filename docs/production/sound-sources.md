@@ -1,6 +1,6 @@
 # Sound sources
 
-The owner allowed licence-free sounds and music from the internet on 30 December 2026. Every recording below was marked
+The director allowed licence-free sounds and music from the internet on 30 December 2026. Every recording below was marked
 **CC0 (public domain)** on its page that day: free to use and change, no credit required.
 
 | Name in `sound_design.py` | Source | Used for |
@@ -22,7 +22,7 @@ The owner allowed licence-free sounds and music from the internet on 30 December
 | `th_up` | [Thunder (close up) by Martineerok](https://freesound.org/s/264826/) | distant thunder, start |
 | `th_clap` | [Thunderclap by Fission9](https://freesound.org/s/534023/) | distant thunder, end |
 | `m_lament` | [Laments of the War](https://opengameart.org/content/laments-of-the-war) | music, version A (not chosen) |
-| `m_pursuit` | [Determined Pursuit](https://opengameart.org/content/determined-pursuit-epic-orchestra-loop) | music, version B (chosen by the owner) |
+| `m_pursuit` | [Determined Pursuit](https://opengameart.org/content/determined-pursuit-epic-orchestra-loop) | music, version B (chosen by the director) |
 
 The Freesound files are the site's public MP3 previews. The recordings are not in the repository. To rebuild the sound, save them as
 48 kHz wav files under the names above (animals and voices mono, music stereo).

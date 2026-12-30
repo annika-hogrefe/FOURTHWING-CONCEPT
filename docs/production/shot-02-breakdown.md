@@ -1,11 +1,11 @@
 # SHOT 02 — THE GATHERING
 ## Composition and Technical Breakdown · v0.1
 
-> **Record of an earlier plan.** The owner changed this shot to the battle over Basgiath on 26 December 2026. The finished film is
+> **Record of an earlier plan.** The director changed this shot to the battle over Basgiath on 26 December 2026. The finished film is
 > described in [`production-plan.md`](production-plan.md).
 
 25 December 2026. Working name `sh020`. Camera angle and vision are the
-owner's; composition approved for a grey layout. `sh020_layout_v001.blend` holds plain blocks and
+director's; composition approved for a grey layout. `sh020_layout_v001.blend` holds plain blocks and
 simple markers only. No final asset has been built.
 
 ![Composition sketch](images/sh020_composition_sketch.png)
@@ -13,7 +13,7 @@ simple markers only. No final asset has been built.
 *Flat planning drawing with calculated perspective. It shows size and position only, not the design
 of Tairn, the dragons or the people.*
 
-## 1. The owner's vision
+## 1. The director's vision
 
 - Camera slightly above and behind the assembled ranks.
 - Rows of soldiers and riders in the foreground.
@@ -49,7 +49,7 @@ wings make their widest shape from the front.
 | Distance | 330 m | 215 m | 120 m |
 | Width in the picture (90 m wings: 26%, 40%, 68%) | 17% | 26% | 46% |
 
-- Wingspan: **90 m, chosen by the owner on 25 December 2026** (first plan: about 60 m); frame widths below are for 60 m. The books
+- Wingspan: **90 m, chosen by the director on 25 December 2026** (first plan: about 60 m); frame widths below are for 60 m. The books
   give no figure, so this is an artistic choice.
 - Height above ground: 28 m falling to 24 m. Speed: about 26 m per second.
 
@@ -127,8 +127,8 @@ be measured. The SHOT 01 result does not apply.
 
 | # | Test | Passes if | If it fails |
 | --- | --- | --- | --- |
-| 1 | Grey layout: boxes for people, a plain marker for Tairn, 8-second preview. **Approved by the owner** | Owner likes framing, timing and sense of size | Change numbers; nothing is lost |
-| 2 | Tairn's wings open in three positions, plain grey. **Tested 25 December 2026 on three shapes; owner to choose** (production plan, section 11) | No tears, folds or gaps; strong shape from the front | Rework the skin; keep more glide |
+| 1 | Grey layout: boxes for people, a plain marker for Tairn, 8-second preview. **Approved by the director** | Director likes framing, timing and sense of size | Change numbers; nothing is lost |
+| 2 | Tairn's wings open in three positions, plain grey. **Tested 25 December 2026 on three shapes; director to choose** (production plan, section 11) | No tears, folds or gaps; strong shape from the front | Rework the skin; keep more glide |
 | 3 | Flight preview. **Draft made 25 December 2026, with the grey crowd; awaiting review** | He looks heavy, not floating | Slower beat, longer glide |
 | 4 | Crowd still at 4K, with time and memory | No visible repeats; memory fits the render computer | Lighter figures, more layers, denser mist |
 | 5 | 24 frames of the crowd at final size | No shimmering in the ranks | More samples, softer distance |
@@ -138,7 +138,7 @@ be measured. The SHOT 01 result does not apply.
 
 ## 9. Open decisions
 
-1. ~~Does Violet ride Tairn?~~ **No**, decided by the owner on 25 December 2026. Uniforms and details
+1. ~~Does Violet ride Tairn?~~ **No**, decided by the director on 25 December 2026. Uniforms and details
    only need the general vibe of the books.
 2. Do Sgaeyl, Andarna or Codagh appear recognisably? *Suggested: not in the first version.*
 3. Riders nearest the camera and infantry behind, as drawn, or the reverse?

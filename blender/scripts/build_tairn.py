@@ -167,7 +167,7 @@ WINGS = {
     "broad": dict(el=(-.5, 5.6, 9.2), wr=(2.3, 8.9, 9.8), hip=(-5.6, 1.0, 6.5), scallop=.17, thick=1.0, fingers=(
         ((-2.2, 20.2, 8.9), (2.0, 14.8, 10.3)), ((-6.6, 17.4, 8.4), (-1.4, 13.8, 10.0)),
         ((-9.4, 12.8, 7.9), (-3.4, 11.4, 9.6)), ((-9.6, 7.9, 7.4), (-3.8, 8.9, 9.1)))),
-    # Chosen by the owner: the broad shape, widened to 90 m. "arm" thickens arm, muscles and wrist claw.
+    # Chosen by the director: the broad shape, widened to 90 m. "arm" thickens arm, muscles and wrist claw.
     "broad90": dict(el=(-1.0, 7.7, 9.6), wr=(2.6, 12.7, 10.5), hip=(-6.6, .9, 6.1), scallop=.16, thick=1.45, arm=1.28, fingers=(
         ((-3.2, 30.0, 9.2), (2.2, 21.7, 11.2)), ((-8.8, 25.7, 8.5), (-2.2, 20.2, 10.8)),
         ((-12.4, 18.7, 7.8), (-4.7, 16.5, 10.2)), ((-12.7, 11.2, 7.1), (-5.3, 12.7, 9.5)))),

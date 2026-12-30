@@ -29,7 +29,7 @@ approval before modelling them.
 **Avoid:** metallic or glossy skin, grey highlights, glowing eyes, decorative armour, and any
 design copied from another film, game or artist.
 
-## 2. Size: enlarged at the owner's request, 25 December 2026
+## 2. Size: enlarged at the director's request, 25 December 2026
 
 **About 18 metres (60 feet) to the top of the head, a little more to the wing claws.** The first
 version was 12 m. The books give no
@@ -38,9 +38,9 @@ height for Tairn. *Fourth Wing* ch. 12, p. 194 says the dragons lined up there a
 
 In this shot he fills most of the space between the ridge and the top of the frame.
 
-**Look requested by the owner:** heavy, muscular body, thick arched neck with the head held low, short
+**Look requested by the director:** heavy, muscular body, thick arched neck with the head held low, short
 snout, small spikes over neck, shoulders, legs and tail, crown of horns, cheek spines, hooked wing
-claws, large talons and broad leathery wings. Fan art supplied by the owner was used for these
+claws, large talons and broad leathery wings. Fan art supplied by the director was used for these
 general qualities only; no artist's design is copied. The model is built by
 `blender/scripts/build_tairn.py`.
 
@@ -106,7 +106,7 @@ made from scratch. No paid assets.
 - [ ] Feet and claws sit on the rock without floating.
 - [ ] The file opens in Blender 5.2, and the laptop version is usable on the project laptop.
 
-## Open decisions for the project owner
+## Open decisions for the director
 
 1. Which wing carries the visible scars? The camera-facing one would show them best.
 2. Who makes the model, how they will be credited, and what each side may do with it.

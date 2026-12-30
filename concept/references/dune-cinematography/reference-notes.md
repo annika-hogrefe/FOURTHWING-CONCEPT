@@ -126,5 +126,5 @@ A combination of references 1, 2 and 3: a wide 2.39:1 frame, two pale mountain l
 near ridge, bright mist behind the subject, and a locked or barely moving camera. The only
 action is one slow movement by the dragon.
 
-**Approved by the owner on 25 December 2026** as the basis for the first shot. No scene or model
+**Approved by the director on 25 December 2026** as the basis for the first shot. No scene or model
 has been created.

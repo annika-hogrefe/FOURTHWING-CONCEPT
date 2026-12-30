@@ -135,7 +135,7 @@ grading belongs on the stronger computer.
 | One EEVEE still at 960 x 402 | Finishes without crashing |
 | Same action on proxy and final versions | Poses match |
 
-The first three need test files run on the laptop by the project owner.
+The first three need test files run on the laptop by the director.
 
 ## Sources
 

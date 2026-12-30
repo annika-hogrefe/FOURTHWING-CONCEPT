@@ -1,7 +1,7 @@
 # FOURTH WING — THE GATHERING
 ## Asset Inventory · v1.0
 
-> **The film is finished and was approved by the owner on 30 December 2026.** The table below lists what is in it. Sections A to G
+> **The film is finished and was approved by the director on 30 December 2026.** The table below lists what is in it. Sections A to G
 > record the status during production (25-26 December 2026) and are kept unchanged.
 
 ### WHAT IS IN THE FINISHED FILM
@@ -20,13 +20,13 @@
 
 All of this is approved as part of the finished film.
 
-Based on the project owner's planning document. Status checked against the repository on
+Based on the director's planning document. Status checked against the repository on
 30 December 2026. Blocker numbers (B1-B8): [`production-checklist.md`](production-checklist.md).
 
 Status key:
 - [ ] Not started
-- [~] In progress, or a draft exists that the owner has not approved
-- [x] Complete: the result exists **and** the owner approved it
+- [~] In progress, or a draft exists that the director has not approved
+- [x] Complete: the result exists **and** the director approved it
 - [!] Blocked / needs decision
 
 Sections A to D cover **SHOT 01 — THE REVEAL** (`sh010`). **SHOT 02 — THE GATHERING** has its own
@@ -38,24 +38,24 @@ this project, with no external source.
 
 | Asset | Priority | Status | Evidence and notes | Origin |
 |---|---|---|---|---|
-| Mountain ridge / foreground | High | [x] | `sh010_layout_v001.blend`; owner chose to keep it as it is | Script |
+| Mountain ridge / foreground | High | [x] | `sh010_layout_v001.blend`; director chose to keep it as it is | Script |
 | Distant mountain layers | High | [x] | Same file and review | Script |
 | Background landscape | Medium | [~] | Covered by the mountain layers and mist; may be enough, depends on B1 | Script |
 | Atmospheric mist | High | [x] | Same file and review; no simulation | Script |
-| Sky and clouds | Medium | [x] | Moving storm clouds in `sh010_anim_v003.blend`; approved by the owner on 25 December 2026 | Script |
+| Sky and clouds | Medium | [x] | Moving storm clouds in `sh010_anim_v003.blend`; approved by the director on 25 December 2026 | Script |
 | Ground and rocks | Medium | [~] | Rock is part of the ridge. No separate or close-up ground | Script |
 
 ### B. DRAGONS
 
-All Tairn rows stay blocked until the owner approves them. Drafts are not finished assets.
+All Tairn rows stay blocked until the director approves them. Drafts are not finished assets.
 
 | Asset | Priority | Status | What exists | What is missing | Origin |
 |---|---|---|---|---|---|
-| Tairn 3D model | Critical | [!] | Draft `tairn_model_v002.blend`: 197,196 faces, plus a 4,830-face laptop version. **Head shape approved by the owner on 25 December 2026.** `v001` is the older head | Approval of the rest of his look (B2). Too simple for close-ups | Script |
+| Tairn 3D model | Critical | [!] | Draft `tairn_model_v002.blend`: 197,196 faces, plus a 4,830-face laptop version. **Head shape approved by the director on 25 December 2026.** `v001` is the older head | Approval of the rest of his look (B2). Too simple for close-ups | Script |
 | Tairn rig | Critical | [!] | Draft, 42 bones, in the same file | Test beyond one standing pose (B3). No flight, walk, wing-fold or face controls | Script |
-| Tairn animation | Critical | [!] | Draft, 192 frames, in `sh010_anim_v002.blend` | Owner's review (B4); movements set by the shotlist (B1) | Script |
+| Tairn animation | Critical | [!] | Draft, 192 frames, in `sh010_anim_v002.blend` | Director's review (B4); movements set by the shotlist (B1) | Script |
 | Tairn materials and scales | High | [!] | Draft: black scales, dark wing skin, horns | Approval; test at final size | Script |
-| Tairn eyes and details | Medium | [!] | Draft: golden eyes, teeth, claws, spikes, wing scars | Approval. Horn and face shape are not in the books; the owner approved them with the head | Script |
+| Tairn eyes and details | Medium | [!] | Draft: golden eyes, teeth, claws, spikes, wing scars | Approval. Horn and face shape are not in the books; the director approved them with the head | Script |
 
 **Dependency:** model → rig → animation → final dragon shot. If the draft is rejected, all five
 rows start again; the ridge is not affected.
@@ -64,7 +64,7 @@ rows start again; the ridge is not affected.
 scarred wing, morningstar tail, golden eyes. See `documentation/dragon-design-bible.md`.
 
 SHOT 02 now requires additional dragons: see section G. Named dragons other than Tairn need the
-owner's decision. Nothing exists for any of them.
+director's decision. Nothing exists for any of them.
 
 ### C. LIGHTING AND ATMOSPHERE
 
@@ -116,20 +116,20 @@ All of this depends on final rendered clips (B1-B5).
 
 | Asset | Priority | Status | Notes |
 |---|---|---|---|
-| Tairn: fully open wings | Critical | [~] | `tairn_flight_v001.blend`: shape A at 90 m, chosen by the owner; not yet seen with final materials |
+| Tairn: fully open wings | Critical | [~] | `tairn_flight_v001.blend`: shape A at 90 m, chosen by the director; not yet seen with final materials |
 | Tairn: flight rig | Critical | [~] | 50 bones; one wingbeat and glide tested in `sh020_flight_v001.blend` (B3) |
-| Tairn: flight animation | Critical | [~] | Draft: one heavy beat, then a glide; owner reviews (B4) |
+| Tairn: flight animation | Critical | [~] | Draft: one heavy beat, then a glide; director reviews (B4) |
 | Tairn: underside detail | Medium | [ ] | Probably little needed: dark against the light |
-| Soldiers and officers, light and near versions | High | [~] | `crowd_v002.blend`, made by `build_crowd.py`; uniforms after the owner's pictures, navy as in the books; look approved by the owner on 26 December 2026 |
-| Riders, light and near versions | High | [~] | `crowd_v002.blend`; black as in the books, two swords; look approved by the owner on 26 December 2026 |
-| Other dragons, 3-4 body types | Critical | [~] | **All flying, in formation behind Tairn** (owner, 25 December 2026), so open wings and a wingbeat each. Different tails and colours; no black ones. `others_v001.blend`: four types built from Tairn, as the owner suggested on 26 December 2026; look approved by the owner on 26 December 2026 |
+| Soldiers and officers, light and near versions | High | [~] | `crowd_v002.blend`, made by `build_crowd.py`; uniforms after the director's pictures, navy as in the books; look approved by the director on 26 December 2026 |
+| Riders, light and near versions | High | [~] | `crowd_v002.blend`; black as in the books, two swords; look approved by the director on 26 December 2026 |
+| Other dragons, 3-4 body types | Critical | [~] | **All flying, in formation behind Tairn** (director, 25 December 2026), so open wings and a wingbeat each. Different tails and colours; no black ones. `others_v001.blend`: four types built from Tairn, as the director suggested on 26 December 2026; look approved by the director on 26 December 2026 |
 | Wyverns | Critical | [~] | `wyvern_v002.blend`, by `build_wyverns.py`; awaits approval |
 | Fighting soldiers, riders and venin | Critical | [~] | `fighters_v001.blend`, by `build_fighters.py`; awaits approval |
 | Battlefield, cliffs and pine trees | High | [~] | Built by `parade_ground.py` and `mountain_valley.py`; awaits approval |
 | Fire, smoke and explosions | High | [~] | Built by `build_war.py`; rough test |
-| Tairn: reworked wings (`war90`) | Critical | [~] | `tairn_takeoff_v002.blend`, `tairn_flight_v002.blend`; wings and old scars approved by the owner, 26 December 2026; motion not yet reviewed |
+| Tairn: reworked wings (`war90`) | Critical | [~] | `tairn_takeoff_v002.blend`, `tairn_flight_v002.blend`; wings and old scars approved by the director, 26 December 2026; motion not yet reviewed |
 | Tairn: take-off model | Critical | [~] | `tairn_takeoff_v001.blend`: standing, wings fold and open; rough test |
-| Basgiath War College, background picture | High | [~] | `basgiath_matte_v001.png`, made by our own script; look approved by the owner, 25 December 2026 |
+| Basgiath War College, background picture | High | [~] | `basgiath_matte_v001.png`, made by our own script; look approved by the director, 25 December 2026 |
 | Dust and grit | High | [~] | Soft flat cards and small stones; rough test |
 | Rain | High | [~] | Simple falling geometry; rough test |
 | Lightning strike | High | [~] | Bolt, flash and lit clouds at the leap; rough test |
@@ -139,8 +139,8 @@ All of this depends on final rendered clips (B1-B5).
 | Valley or plain | High | [ ] | Simple; mostly hidden by crowd and mist |
 | Sky, mist, mountains | High | [ ] | Adapt from SHOT 01 |
 | Lighting, with Tairn's shadow on the crowd | High | [ ] | Match SHOT 01 |
-| Camera and move | Critical | [ ] | Over the ranks, chosen by the owner; see `shot-02-breakdown.md` |
-| Violet riding Tairn | - | - | Not in the film; owner's decision, 25 December 2026 |
+| Camera and move | Critical | [ ] | Over the ranks, chosen by the director; see `shot-02-breakdown.md` |
+| Violet riding Tairn | - | - | Not in the film; director's decision, 25 December 2026 |
 | Grey layout | High | [~] | `sh020_layout_v001.blend`: blocks and markers for timing only |
 
 ### ASSET RULES
@@ -161,7 +161,7 @@ Add a row before using anything else external.
 | | | | | |
 
 Reference only, never part of the film and not stored in GitHub: the two Dune videos and the fan
-art supplied by the owner.
+art supplied by the director.
 
 ### WHERE FILES GO
 

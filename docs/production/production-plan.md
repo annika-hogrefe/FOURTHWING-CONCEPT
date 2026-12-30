@@ -1,24 +1,24 @@
 # FOURTH WING — THE GATHERING
 ## Production Plan · v1.0
 
-> **The film is finished. The owner approved it on 30 December 2026.** This file is the full log of how it got there. Early
+> **The film is finished. The director approved it on 30 December 2026.** This file is the full log of how it got there. Early
 > sections describe plans that were later changed; the last entries are the current state.
 
-25 December 2026. Sets the two-shot scope given by the project owner. Status and blockers:
+25 December 2026. Sets the two-shot scope given by the director. Status and blockers:
 [`production-checklist.md`](production-checklist.md). Assets: [`asset-inventory.md`](asset-inventory.md).
 
-SHOT 02 exists as a grey layout only; SHOT 03 as a test still. Everything marked *proposal* needs the owner's approval.
+SHOT 02 exists as a grey layout only; SHOT 03 as a test still. Everything marked *proposal* needs the director's approval.
 
-**The film was reordered by the owner on 25 December 2026: see section 13, which replaces the shot order
+**The film was reordered by the director on 25 December 2026: see section 13, which replaces the shot order
 and lengths in sections 1, 9 and 10.** Older sections are kept as a record.
 
-**Decided by the owner on 25 December 2026**
+**Decided by the director on 25 December 2026**
 - SHOT 01: the moving-clouds version (`sh010_anim_v003.blend`) is the approved visual direction.
 - SHOT 02: camera option A, over the ranks. Full design: [`shot-02-breakdown.md`](shot-02-breakdown.md).
 - SHOT 02: composition approved for a grey layout; **Violet does not appear.**
 - **General feeling over exact detail:** the film should have the general vibe of *Fourth Wing*; it
   does not have to match the books closely. Tairn's approved look stays as it is.
-- SHOT 03: the owner suggested a next shot over Tairn's shoulder, looking down. See section 9.
+- SHOT 03: the director suggested a next shot over Tairn's shoulder, looking down. See section 9.
 - **Overall framing and direction of all three shots approved**, from the rough cut.
 - SHOT 03 is in the film. Tairn's neck and spikes stay prominent, the gathering clearly visible below.
 - **Length: aim for about 18 seconds, 6 + 8 + 4,** unless shortening harms the storytelling. See section 10.
@@ -50,7 +50,7 @@ and lengths in sections 1, 9 and 10.** Older sections are kept as a record.
 | B. From the ground | Camera among the soldiers, looking up as he passes and blocks the light | His size against nearby heads | Lowest environment cost, but the gathering is barely seen, and he needs a detailed underside |
 | C. From above | Camera behind and above Tairn, looking down | The full pattern of the gathering | **Highest.** Ground and crowd are visible everywhere, with nowhere to hide repeats |
 
-**Chosen by the owner: A.** It shows both the crowd and Tairn. It also needs the least hidden trickery: mist
+**Chosen by the director: A.** It shows both the crowd and Tairn. It also needs the least hidden trickery: mist
 limits how far the crowd must reach, while the ranks still seem to go on without end.
 
 **Keeping it consistent with SHOT 01**
@@ -144,7 +144,7 @@ In order of risk:
 1. **Tairn's open wings and flight rig.** Everything visible in SHOT 02 depends on him flying
    convincingly. His wings and rig have never been tested open or flapping.
 2. **The flight animation itself.** Weight and power are the hardest things to get right by script.
-   It needs several rounds of owner review.
+   It needs several rounds of director review.
 3. **Gathered dragons.** No second dragon exists. They need different shapes, tails and colours.
 4. **Crowd at final size.** Whether it holds up without shimmer, and what it costs, can only be
    learned from a test.
@@ -172,12 +172,12 @@ Each step needs approval before the next.
 | 5 | Flight animation on the light version, as a preview |
 | 6 | Crowd and gathered dragons; one 4K test frame, with time and memory measured |
 | 7 | Render method chosen from real measurements of **both** shots |
-| 8 | Previews of both shots evaluated together by the owner |
+| 8 | Previews of both shots evaluated together by the director |
 | 9 | Final renders, edit, sound, grade |
 
 Steps 4 and 6 are the points where the plan could still fail, so they come before any detailed work.
 
-## 8. Decisions needed from the owner
+## 8. Decisions needed from the director
 
 1. ~~Camera option A, B or C.~~ Option A, chosen 25 December 2026.
 2. ~~Does Violet ride Tairn?~~ No, decided 25 December 2026.
@@ -186,7 +186,7 @@ Steps 4 and 6 are the points where the plan could still fail, so they come befor
 4. Mostly infantry in navy, mostly riders in black, or a mix?
 5. Is SHOT 02 at the same time and place as SHOT 01?
 
-## 9. SHOT 03 — OVER HIS SHOULDER *(composition approved by the owner; numbers are proposals)*
+## 9. SHOT 03 — OVER HIS SHOULDER *(composition approved by the director; numbers are proposals)*
 
 **Picture:** we fly just behind Tairn's neck and look down past his head at the ranks far below.
 SHOT 02 shows him as the crowd sees him; SHOT 03 shows the crowd as he sees it.
@@ -211,9 +211,9 @@ unknown and must be measured separately.
 
 SHOT 01 can become 6 seconds **without changing the shot**: use frames 25–168 of the 192. His head rises
 between about frames 40 and 150, so the whole reveal stays; only a quiet second at each end goes.
-The scene file is untouched. Shown in `rough_cut_v002_18s.mp4`; *awaiting the owner's approval*.
+The scene file is untouched. Shown in `rough_cut_v002_18s.mp4`; *awaiting the director's approval*.
 
-## 11. Open-wing test *(25 December 2026; owner chose A, widened to 90 m)*
+## 11. Open-wing test *(25 December 2026; director chose A, widened to 90 m)*
 
 Three shapes on Tairn's own body, each with wings up, level and down, seen from both shot cameras.
 
@@ -240,7 +240,7 @@ faces, slightly above the 5,000 target. The fingers would not fold into the stan
 Files: `build_tairn.py` (`flight broad`, `long` or `heavy`) and `test_wing_positions.py`. The three
 models are not stored; the script rebuilds each in under a minute.
 
-## 12. Tairn's 90 m wings and the flight test *(draft, awaiting the owner's review)*
+## 12. Tairn's 90 m wings and the flight test *(draft, awaiting the director's review)*
 
 `tairn_flight_v001.blend` (shape `broad90`), used by `sh020_flight_v001.blend`.
 
@@ -252,13 +252,13 @@ models are not stored; the script rebuilds each in under a minute.
   ground; the gathered dragons are up to about 9 m tall. He flies about 8 m higher at the start than in
   the grey layout, to leave room for the downstroke.
 - **SHOT 03:** the approved close framing still works, but the wrist claws leave the picture. A wider view
-  (21 mm lens) shows both claws, with a smaller neck. *Owner to choose; close framing is the default.*
+  (21 mm lens) shows both claws, with a smaller neck. *Director to choose; close framing is the default.*
 - **Difference from SHOT 01:** the folded wings there belong to a span of at most about 68 m. SHOT 01 stays
   unchanged. The difference should be hard to see, because he is never shown opening his wings.
 - **Not tested:** real materials and light, final size, and memory. The laptop version has 5,472 faces,
   above the 5,000 target, and must be lightened before laptop use.
 
-## 13. New structure *(owner, 25 December 2026; rough test made, awaiting review)*
+## 13. New structure *(director, 25 December 2026; rough test made, awaiting review)*
 
 **Order: gathering, take-off, overhead.** The shots are numbered in this order from here on.
 
@@ -268,10 +268,10 @@ models are not stored; the script rebuilds each in under a minute.
 | 2. The take-off | Approved ridge view and head raise (old SHOT 01); he crouches, opens his wings and leaps as lightning strikes. The camera turns over his shoulder and flies with him (old SHOT 03) above the gathering | 10.5 s | `sh010_take_test_v005` |
 | 3. Overhead | The soldiers again; he comes from far away leading the others (old SHOT 02); he comes in low, bends his head down to us, and the film ends as he passes close above our heads | 10 s | `sh020_overhead_test_v004` |
 
-Total 23.5 seconds, 564 frames. The owner approved this length on 25 December 2026. It replaces the earlier
+Total 23.5 seconds, 564 frames. The director approved this length on 25 December 2026. It replaces the earlier
 10-20 second scope.
 
-**Also decided by the owner:** rain; a lightning strike as he takes off; **the other dragons fly too, behind
+**Also decided by the director:** rain; a lightning strike as he takes off; **the other dragons fly too, behind
 Tairn in formation, and he is clearly their leader**.
 
 **How it works**
@@ -283,7 +283,7 @@ Tairn in formation, and he is clearly their leader**.
 - 20 other dragons in shots 2 and 3, a third to a half of Tairn's size, each with its own wingbeat. They fly in an
   arrowhead with Tairn at the point. In shot 2 the camera looks forward past his shoulder, so most of them are behind
   the camera; four climb out of the valley and he overtakes them. None stand in the ranks any more, so standing poses are no longer needed. The final 3-4 body types now need wings that open.
-- **Basgiath War College** (owner, 25 December 2026; look approved the same day) stands at the far end of the valley, opposite Tairn's ridge.
+- **Basgiath War College** (director, 25 December 2026; look approved the same day) stands at the far end of the valley, opposite Tairn's ridge.
   Shot 1 looks towards it. At the end of shot 2 the camera sinks a little and lifts its view until the college appears
   ahead of him; this changes the approved over-the-shoulder framing for the last two seconds. Shot 3 looks the other
   way, towards the ridge, so the college is not in it.
@@ -292,8 +292,8 @@ Tairn in formation, and he is clearly their leader**.
   round a high keep, a turret on each corner and one with the bells; across a ravine and higher up the Riders Quadrant
   on massive footings, with a rounded academic wing, a rotunda, dorms over the cliff and a turret where a fire always
   burns; the thin parapet between them. The gothic spires, lit windows and exact layout are our own choice. The
-  owner's two fan pictures were used for mood only.
-- **Notes on `rough_cut_v004`** (owner, 25 December 2026): "Otherwise it's good." Changed after it: Tairn much closer at
+  director's two fan pictures were used for mood only.
+- **Notes on `rough_cut_v004`** (director, 25 December 2026): "Otherwise it's good." Changed after it: Tairn much closer at
   the end, so his details show; faster and stronger wingbeats that fit his speed; dust to show his power.
   - Wingbeats now take about 1.5 seconds (3 before), with a hard, quick stroke down and half-closed wings on the way up.
     He beats all the way through shots 2 and 3 instead of gliding.
@@ -305,22 +305,22 @@ Tairn in formation, and he is clearly their leader**.
 - Measured at sampled frames, the camera stays at least 10 m from Tairn, and the other dragons' centres at least
   41 m from the camera and 63 m from his.
 
-- **Notes on `rough_cut_v005`** (owner, 26 December 2026): he should push off more with his legs; his wings look small
+- **Notes on `rough_cut_v005`** (director, 26 December 2026): he should push off more with his legs; his wings look small
   before he takes off; his head movement could be more visible. Changed after it:
   - A deeper crouch; the front feet leave first and he rears up; the hind legs push him off and stretch out behind him.
   - Before the leap the wings are held half open, nearly as long as the open wing, and wider as his head comes up. This
     changes the approved folded look for this take only; SHOT 01 keeps it.
   - The head starts low, comes up high, ducks with the crouch and is thrown up in the leap.
-- **Other dragons** (owner, 26 December 2026: "you can recycle a lot of Tairn, they don't need to look much different"):
+- **Other dragons** (director, 26 December 2026: "you can recycle a lot of Tairn, they don't need to look much different"):
   blue Daggertail, green Clubtail, red Scorpiontail, orange Swordtail, built from Tairn by `build_other_dragons.py` with
-  their own colours, tails, horns and slightly different proportions. None is black. The owner's pictures were used as
-  inspiration for the tails; no design is copied. **Look approved by the owner on 26 December 2026.**
-- **Uniforms** (owner's two pictures, 26 December 2026): infantry in a long belted coat with high collar and wide cuffs,
+  their own colours, tails, horns and slightly different proportions. None is black. The director's pictures were used as
+  inspiration for the tails; no design is copied. **Look approved by the director on 26 December 2026.**
+- **Uniforms** (director's two pictures, 26 December 2026): infantry in a long belted coat with high collar and wide cuffs,
   in the books' navy with dark red edges; one officer per infantry block in a pale tunic with silver epaulettes and a
   black cape over one shoulder; riders in the same coat in black with two swords. Own designs by `build_crowd.py`, three
-  levels of detail, linked into the scenes. Faces are very simple: the film shows backs or great distance. **Look approved by the owner on 26 December 2026.**
+  levels of detail, linked into the scenes. Faces are very simple: the film shows backs or great distance. **Look approved by the director on 26 December 2026.**
 - **Sky:** dark moving storm clouds in shots 1 and 3 too. In shot 2 they replace the flat cloud sheets from the flash on,
-  because the sheets had visible edges. The mountains of the ridge shot stand in shot 3. **Look approved by the owner on 26 December 2026.**
+  because the sheets had visible edges. The mountains of the ridge shot stand in shot 3. **Look approved by the director on 26 December 2026.**
 
 **Draft quality only:** the rough cut has a placeholder rain and thunder sound made by a script.
 
@@ -334,20 +334,20 @@ cores and no graphics card. The full 16:9 picture was rendered; the bars above a
 | 3. Overhead (30, 200, 235) | 3.4, 3.5, 2.8 | 4.4 GB | 240 frames, about 13 hours |
 
 Together about 38 hours: a calculation from nine frames, not a measurement of the film. It replaces the 14-hour estimate
-for the old ridge shot. Not tested: the owner's laptop. With 8 GB in total, shot 2 probably does not fit in its memory.
+for the old ridge shot. Not tested: the director's laptop. With 8 GB in total, shot 2 probably does not fit in its memory.
 
 **Faults seen only at 4K, to fix before any final render:** rain drops look like solid sticks; small gaps in Tairn's
 skin at the chest in shot 3; a straight line across the path between the soldiers; the path is bare and smooth; the
 nearest soldiers look like figurines (smooth cloth, stiff identical stance). Flicker between frames is not tested at 4K.
 
-**`rough_cut_v006`** (26 December 2026) contains all changes listed above; awaits the owner's review.
+**`rough_cut_v006`** (26 December 2026) contains all changes listed above; awaits the director's review.
 
-## 14. The battle for Basgiath *(owner, 26 December 2026; superseded by section 15)*
+## 14. The battle for Basgiath *(director, 26 December 2026; superseded by section 15)*
 
 **The calm gathering is replaced by war from the start.** Same three shots, order and length (23.5 seconds). Section 13
-stays as a record; its scenes and `rough_cut_v006` are kept. The owner's reason: the place looked empty and random.
+stays as a record; its scenes and `rough_cut_v006` are kept. The director's reason: the place looked empty and random.
 
-| Owner's decision | How it is built |
+| Director's decision | How it is built |
 | --- | --- |
 | War in all three shots, with fire and explosions | `build_war.py`: soft cards, small stones and lights; no simulation |
 | The enemy: wyverns and venin | `build_wyverns.py`, `build_fighters.py` |
@@ -368,9 +368,9 @@ stays as a record; its scenes and `rough_cut_v006` are kept. The owner's reason:
 - Scenes: `war_sh01_field_v001`, `war_sh02_take_v001`, `war_sh03_fire_v001`. Together about 200 MB; the scripts rebuild them in about a minute.
 - **Not tested:** 4K time and memory. The 38 hours of section 13 do not apply to this version.
 
-## 15. Two shots, open war *(owner, 26 December 2026; preview made, awaiting review)*
+## 15. Two shots, open war *(director, 26 December 2026; preview made, awaiting review)*
 
-The owner's words: "Quit shot 1 entirely and start with the takeoff. Look at the wings again, they still look off. Remove
+The director's words: "Quit shot 1 entirely and start with the takeoff. Look at the wings again, they still look off. Remove
 the flags and formation (squares) from the gathering. I want full on war atmosphere. The wyverns are attacking Basgiath."
 
 - **The film is now two shots:** take-off (10.5 s, frames 37-288) and Tairn's attack (10 s, frames 1-240). Together
@@ -378,23 +378,23 @@ the flags and formation (squares) from the gathering. I want full on war atmosph
 - **Wings, new version `war90`** (`tairn_takeoff_v002`, `tairn_flight_v002`; v001 is unchanged): the elbow lies further
   back, the arm is lean and bends smoothly, there is deep skin in front of it, the fingers are stronger and the edge is
   hardly torn. On the ridge he holds them half open instead of folded; folding made the skin bulge beside his neck. Span
-  stays 90 m. The other dragons and the wyverns have the same wings (`others_v002`, `wyvern_v002`). *Tairn's wings approved by the owner, 26 December 2026.*
+  stays 90 m. The other dragons and the wyverns have the same wings (`others_v002`, `wyvern_v002`). *Tairn's wings approved by the director, 26 December 2026.*
 - **No flags, road, squares, fire bowls, platform or gatehouse.** Churned, burnt earth; fighters stand in loose knots.
 - **The wyverns attack Basgiath:** they stream past behind Tairn towards the college, circle it, dive and breathe blue
   fire on the towers. The burning college now also stands behind him in the last shot.
 - Scenes: `war_sh02_take_v002`, `war_sh03_fire_v002`, built by `build_war.py`.
 
-**Added the same day, on the owner's wishes:**
+**Added the same day, on the director's wishes:**
 
 - *"All a bit faster and more hectic"*: `render_war.py` sets the rhythm. Build-up 1.45 times as fast, leap 1.1, flight 1.28,
   attack 1.3, the last look into his face at normal speed. The film is now **16.1 seconds (191 + 195 = 386 frames)**. The
   picture shakes as if held by hand, and explosions jolt it; the approved camera paths are unchanged.
 - *"Some old scars to Tairn's body"*: thin healed claw marks and cuts on neck, chest, shoulders, flanks, thighs and tail.
-  They lie in the skin material; shape and head are unchanged. *Approved by the owner, 26 December 2026.*
+  They lie in the skin material; shape and head are unchanged. *Approved by the director, 26 December 2026.*
 - *"Attack Basgiath with their fire and move it closer"*: the college stands at 560 m (take-off) and 540 m (attack)
   instead of 860 m and 800 m. Six wyverns each swoop at a tower of their own with blue fire; five more circle.
-- *Filling the empty space* (our ideas, invited by the owner): a broken outer wall, cross-bolts that shoot (the weapon is in
-  the books), fallen wyverns, burning barricades. The owner loves the cross-bolts.
+- *Filling the empty space* (our ideas, invited by the director): a broken outer wall, cross-bolts that shoot (the weapon is in
+  the books), fallen wyverns, burning barricades. The director loves the cross-bolts.
 - *"Catapults and more dragons and wyverns clawing into each other"*: catapults throw burning stones; dragons and wyverns
   fight in pairs in both shots; a dragon chases a wyvern. Catapults are our addition, not checked in the books.
 - **Not tested:** 4K time and memory of this version.
@@ -402,7 +402,7 @@ the flags and formation (squares) from the gathering. I want full on war atmosph
   frame exists and no jumps between pictures. Seen: the leap is very dark for about a second (take-off frames 112-124).
   The sound is a placeholder made by a script (`war_events.py`, `battle_sound.py`): rain, thunder, explosions, fire, wingbeats.
 
-**After the owner watched `rough_cut_v007` (26 December 2026):** *"there are too many dragons and wyverns now"*, and yes to
+**After the director watched `rough_cut_v007` (26 December 2026):** *"there are too many dragons and wyverns now"*, and yes to
 brightening the leap. Take-off: six followers instead of twenty, three passing wyverns instead of nine, two fighting pairs in the
 valley instead of five. Attack: six followers, two fighting pairs, no chase; the red dragon that slams a wyvern stays. In both,
 three wyverns attack the college and one circles; all its towers still burn. The leap has extra cool light (`LGT_leap*`), most
@@ -411,13 +411,13 @@ of it on Tairn only. Shapes, colours and camera are unchanged. **Preview `rough_
 
 **After `rough_cut_v008` (26 December 2026):** *"Still too many"*. Flying besides Tairn, now: attack 8 (his four followers, the
 red dragon with its prey, two wyverns at the college), take-off 11 (four followers, two fighting pairs, one passing wyvern, two at the
-college). The wyvern behind Tairn's neck is gone. No chase and no fighting pairs in the attack. *Number approved by the owner from
+college). The wyvern behind Tairn's neck is gone. No chase and no fighting pairs in the attack. *Number approved by the director from
 stills, 26 December 2026.* **Preview `rough_cut_v009`** made and sent, awaiting review: 386 frames, 16.1 s, no jumps.
 
-**Locked by the owner after `rough_cut_v009` (26 December 2026):** *"I approve both shots in terms of composition, content and the
+**Locked by the director after `rough_cut_v009` (26 December 2026):** *"I approve both shots in terms of composition, content and the
 number of dragons and wyverns. Please keep these decisions locked."* Edit, timing (386 frames), dragon count, camera movements and
 visual direction must not change. Allowed before the final render: better flames, clean creases at chest and front legs, cinematic
-sound. Then an updated preview and a full-quality time test. **No final render until the owner has reviewed the updated version.**
+sound. Then an updated preview and a full-quality time test. **No final render until the director has reviewed the updated version.**
 
 **Refinements after the lock (26 December 2026), preview being made:**
 
@@ -432,7 +432,7 @@ sound. Then an updated preview and a full-quality time test. **No final render u
 - *Check of the lock:* camera, lens, timing and the place and pose of every object were compared between the approved scenes (v002)
   and the new ones (`war_sh02_take_v003`, `war_sh03_fire_v003`) at 9 and 7 moments: no differences except flames and skin.
 
-**After the owner's first look at the refined preview (26 December 2026):** "The legs look extremely stiff during takeoff"; the sound is
+**After the director's first look at the refined preview (26 December 2026):** "The legs look extremely stiff during takeoff"; the sound is
 dull and needs more dragon roars. Changed, everything else compared and identical (camera, timing, blasts, all other objects):
 
 - *Legs in the leap* (`limber_legs` in `build_war.py`): feet roll off over the toes; elbows, wrists and knees fold; paws hang and swing late;
@@ -444,7 +444,7 @@ dull and needs more dragon roars. Changed, everything else compared and identica
 from the push-off on, knees almost straight, and swing like pendulums (thigh, shin, paw one after the other). Tairn's fire has its own sound
 layer: it catches with a blow, roars and crackles in surges, and flaps out. Not yet approved.
 
-**Back again:** the owner liked the legs better before. The legs of preview `rough_cut_v011` (folded, loose paws) are restored, in script
+**Back again:** the director liked the legs better before. The legs of preview `rough_cut_v011` (folded, loose paws) are restored, in script
 and scene; the new sound of Tairn's fire stays.
 
 **After preview `rough_cut_v012`:** "This doesn't sound like fire." Tairn's fire and the fires on the field are rebuilt: many bands of noise that
@@ -458,12 +458,12 @@ Preview `rough_cut_v014`, with three voices to choose from (A as in the preview,
 now three voices whose pitch leaps, breaks and trembles, with breath torn through them. Preview `rough_cut_v015` uses B1 (deep); B2 is the
 same voice with more scream. Not yet approved.
 
-**Roars settled:** the owner finds B1 and B2 both fine; B1 stays, as in preview `rough_cut_v015`. The fire sound was called "okay" before.
-The final render still needs the owner's explicit go-ahead, after the full-quality time test.
+**Roars settled:** the director finds B1 and B2 both fine; B1 stays, as in preview `rough_cut_v015`. The fire sound was called "okay" before.
+The final render still needs the director's explicit go-ahead, after the full-quality time test.
 (Given later, see below.)
 
-**After the first 4K test pictures:** the owner approved fixing the white diamond sparks and asked for more depth and detail in the sky,
-"maybe some clouds. But not distracting." Done in `build_war.py`. The owner on the new sky: "Looks good to me", no new preview needed:
+**After the first 4K test pictures:** the director approved fixing the white diamond sparks and asked for more depth and detail in the sky,
+"maybe some clouds. But not distracting." Done in `build_war.py`. The director on the new sky: "Looks good to me", no new preview needed:
 - `deep_sky`: cloud banks, a torn storm ceiling and thin mist at the horizon. Only the camera sees it; the approved light is unchanged.
 - `open_mountain`: the grey painted mountain that filled the sky behind Basgiath dissolves into cloud. The college keeps every pixel.
 - `richer_sheet`: finer, darker clouds behind Tairn on the ridge.
@@ -480,7 +480,7 @@ Lock check against the version before, at 16 moments of both shots: only the spa
 Together about 57 hours for 386 pictures, calculated from four pictures, not a measurement of the film. The new sky costs no extra time.
 Attack frame 180 took 17.0 minutes, but other work ran at the same time; if such frames are really slower, the total can reach about 70 hours.
 
-**Final render: approved by the owner ("Yes, start the final render") and started on the cloud computer.** 4K, 24 samples, 386 pictures, written to
+**Final render: approved by the director ("Yes, start the final render") and started on the cloud computer.** 4K, 24 samples, 386 pictures, written to
 `renders/final/` (not in the repository). First 12 pictures of each shot, to check that the new clouds move calmly, then the rest.
 Not finished until all pictures are checked and joined with the sound.
 
@@ -494,27 +494,27 @@ Joined with the approved sound of preview v015: 16.08 seconds, 24 fps, picture c
 
 Checked: number of pictures, brightness of every picture against preview v015, and a selection of pictures by eye.
 From about picture 350 the film is brighter than v015 (at most 16 of 255), because the new, approved clouds are lighter high up in the sky.
-Not judged: how the sound comes across, since it can only be measured here. **The owner has not yet approved the finished film.**
+Not judged: how the sound comes across, since it can only be measured here. **The director has not yet approved the finished film.**
 Open: a safe place for the pictures and the film; the cloud computer does not keep them.
 
-**Sound reworked (owner, 30 December 2026):** *"Can we work on the sound again? Especially the roaring and perhaps some background? You may use some
+**Sound reworked (director, 30 December 2026):** *"Can we work on the sound again? Especially the roaring and perhaps some background? You may use some
 license free sounds/music from the internet."* The roars are now layered from real animals (lion, tiger, bear, elephant), slowed down so the
 animals sound far larger. New behind them: charging warriors, blades, two war horns and music whose big entry falls on the cut to the attack.
 Two versions sent: A dark with choir, B fast with strings. Sources: [`sound-sources.md`](sound-sources.md). **Not yet approved.** The picture is unchanged.
 
-**Owner's choice:** *"B. But from 0:4 the lightning strike and pushing off is too loud. The lightning also doesn't sound realistic."* All thunder is now
+**Director's choice:** *"B. But from 0:4 the lightning strike and pushing off is too loud. The lightning also doesn't sound realistic."* All thunder is now
 recorded, not computer-made. From the strike to shortly before the cut the sound is clearly quieter. **New version not yet approved.**
 
-**Owner:** *"Great. Now make all sounds that are not music, lightning or roasting 40% quieter"* (read as "roaring"). Rain, crowd, weapons, horns, wings,
+**Director:** *"Great. Now make all sounds that are not music, lightning or roasting 40% quieter"* (read as "roaring"). Rain, crowd, weapons, horns, wings,
 breath, fires, Tairn's fire, explosions and the deep ground tone are at 60 % of their earlier level; music, thunder, roars and wyvern screams are unchanged.
 Films with this sound: `renders/final/fourth_wing_the_gathering_4k_v2.mp4` and `_1080p_v2.mp4`. **This level is not yet approved.**
 
-**Film approved.** Asked "Do you approve this as the finished film?", the owner answered *"Yes."* on 30 December 2026. This covers the picture,
+**Film approved.** Asked "Do you approve this as the finished film?", the director answered *"Yes."* on 30 December 2026. This covers the picture,
 the sound with everything except music, lightning and roars 40 % quieter, and the length of 16.08 seconds. The finished film is
 `fourth_wing_the_gathering_4k_v2.mp4` (and `_1080p_v2.mp4`). Notes further up that say "not yet approved" describe the moment they were written.
 
 **Still open after the approval:** a backup place for the film and the 386 original pictures (B7), and permission before any public release (B8).
 
-**Fact sheet and making-of (30 December 2026):** at the owner's request, in [`docs/fact-sheet/`](../fact-sheet/README.md).
+**Fact sheet and making-of (30 December 2026):** at the director's request, in [`docs/fact-sheet/`](../fact-sheet/README.md).
 The making-of (68 seconds) is stored there as a small 720p copy, the only video in the repository. It was put together from saved previews, model
 and scene files and the real finishing times of the 386 pictures. No scene or model file was changed for it.

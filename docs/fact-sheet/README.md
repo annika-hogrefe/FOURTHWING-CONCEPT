@@ -26,7 +26,7 @@ painted picture in the distance.
 | | |
 | --- | --- |
 | **5 days** | from the empty folder to the approved film, 25 to 30 December 2026 |
-| **About 100** | messages from the project owner to Claude |
+| **About 100** | messages to Claude, from first idea to final approval |
 | **15** | rough cuts before the final render |
 | **3 to 2** | shots: the gathering itself was cut when the story became a war |
 | **5** | dragon designs, plus wyverns, soldiers, riders and venin |

@@ -86,7 +86,7 @@ heaviest scenes in the viewport.
 
 ## Results: LAPTOP
 
-From the owner's summary, 25 December 2026. Blender 5.3.1, Intel UHD, 8 GB, Windows 11.
+From the director's summary, 25 December 2026. Blender 5.3.1, Intel UHD, 8 GB, Windows 11.
 
 | Test | Laptop result |
 | --- | --- |
