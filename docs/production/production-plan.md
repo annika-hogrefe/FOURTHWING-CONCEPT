@@ -480,3 +480,16 @@ Attack frame 180 took 17.0 minutes, but other work ran at the same time; if such
 **Final render: approved by the owner ("Yes, start the final render") and started on the cloud computer.** 4K, 24 samples, 386 pictures, written to
 `renders/final/` (not in the repository). First 12 pictures of each shot, to check that the new clouds move calmly, then the rest.
 Not finished until all pictures are checked and joined with the sound.
+
+**Final render: finished 30 December 2026, 04:33 UTC.** All 386 pictures exist (191 + 195), with no failed or repeated pictures.
+Joined with the approved sound of preview v015: 16.08 seconds, 24 fps, picture cut to 2.39:1 without black bars.
+
+| File in `renders/final/` (not in the repository) | Picture | Size |
+|---|---|---|
+| `fourth_wing_the_gathering_4k.mp4` | 3840 x 1606 | 151 MB |
+| `fourth_wing_the_gathering_1080p.mp4` | 1920 x 804 | 47 MB |
+
+Checked: number of pictures, brightness of every picture against preview v015, and a selection of pictures by eye.
+From about picture 350 the film is brighter than v015 (at most 16 of 255), because the new, approved clouds are lighter high up in the sky.
+Not judged: how the sound comes across, since it can only be measured here. **The owner has not yet approved the finished film.**
+Open: a safe place for the pictures and the film; the cloud computer does not keep them.

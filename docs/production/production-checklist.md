@@ -111,9 +111,9 @@ final dragon shot. Changing the model's proportions means checking rig and anima
 - [~] Test render settings. *SHOT 01: 1080p stills and one 4K frame. SHOT 02: nothing tested.*
 - [!] Confirm resolution and aspect ratio. *2.39:1 inside 16:9, 24 fps, Cycles and AgX approved.
   3840 x 2160 approved but provisional: B5.*
-- [!] Render final image sequences. *B1-B5. The owner has asked for no final render until both shots are evaluated together.*
-- [ ] Check for rendering errors and visual inconsistencies.
-- [ ] Export final video clips.
+- [~] Render final image sequences. *Rendered at 4K, 386 pictures, finished 30 December 2026 after the owner's go-ahead. Owner has not yet reviewed the finished film.*
+- [~] Check for rendering errors and visual inconsistencies. *Checked, no faults found; see the end of the production plan. Owner review open.*
+- [~] Export final video clips. *4K and 1080p film with sound exported 30 December 2026. Owner review open.*
 
 ### PHASE 6 — POST-PRODUCTION
 - [ ] Edit the clips together. *DaVinci Resolve may not run well on the laptop's 8 GB; Blender's
