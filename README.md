@@ -37,10 +37,7 @@ The film files are too large for this repository and are kept outside it, see "W
 | `blender/scenes` | All scenes. **In the film: `war_sh02_take_v003` and `war_sh03_fire_v003`** |
 | `blender/scripts` | The Python scripts that build the models, scenes, fire and sound |
 
-Files with lower version numbers are earlier steps, kept on purpose. These folders were planned at the start and hold
-no work: `assets/dragons/sgaeyl`, `andarna`, `codagh` and `background_dragons`, `assets/textures`, `assets/audio`,
-`blender/libraries`, `concept/moodboard` and `postproduction`. `renders` is where pictures and films are written; its content stays
-outside GitHub.
+Files with lower version numbers are earlier steps, kept on purpose.
 
 ## Open and render it
 
